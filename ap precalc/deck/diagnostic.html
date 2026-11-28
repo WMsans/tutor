@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — First Session Diagnostic</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; --t2:#58c4dd; --t3:#f4d345; --t4:#b07fd0; --t5:#fc6255;
+  --ok:#83c167;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+
+.slide{position:absolute;inset:0;padding:64px 76px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* ---------- motion vocabulary ---------- */
+.in{opacity:0;animation:in .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- chrome ---------- */
+.chrome{position:absolute;inset:56px 76px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.qnum{font-size:16px;letter-spacing:.1em;color:var(--faint);font-variant-numeric:tabular-nums}
+.qnum b{color:var(--ink);font-weight:400}
+
+.foot{position:absolute;left:76px;right:76px;bottom:36px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:4px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:10px}
+.rail i{display:block;background:#2f353b;width:9px;height:3px;border-radius:2px;transition:height .35s var(--ease),box-shadow .35s}
+.rail i.past{height:6px}
+.rail i.now{height:10px;box-shadow:0 0 12px -1px currentColor}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- title ---------- */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:26px}
+h1{font-weight:400;font-size:66px;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--t3)}
+.sub{margin-top:28px;font-size:24px;line-height:1.5;color:var(--dim);max-width:520px}
+.hint{margin-top:38px;font-size:17px;color:var(--faint)}
+.hint kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+
+svg .axis{stroke:#59616a;stroke-width:1.4;fill:none}
+svg .tread{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:140;stroke-dashoffset:140;animation:draw .55s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+svg text{font-family:'CM',Georgia,serif;font-size:11px;fill:#8b939c;letter-spacing:.06em}
+svg text.t{font-size:12px;letter-spacing:0}
+
+/* ---------- how it works ---------- */
+.slide.on.hiw{display:grid;grid-template-columns:1fr 340px;gap:64px;align-items:center;height:100%}
+.hiw h2{font-weight:400;font-size:40px;margin-bottom:34px}
+.rule-list>div{display:flex;gap:18px;align-items:baseline;padding:15px 0;border-top:1px solid #22282e}
+.rule-list>div:last-child{border-bottom:1px solid #22282e}
+.rule-list p{font-size:23px;line-height:1.45;color:#cfd6dd}
+.rule-list b{font-weight:400;color:#fff}
+.rule-list i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-4px)}
+.count{text-align:left}
+.count .big{font-size:74px;line-height:1;color:var(--t3)}
+.count .big span{font-size:26px;color:var(--dim);display:block;margin-top:14px;letter-spacing:.02em}
+.count .fine{font-size:18px;line-height:1.5;color:var(--dim);margin-top:26px;max-width:300px}
+
+/* ---------- tier card ---------- */
+.tier-wrap{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;height:100%}
+.tiercard .kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:12px}
+.tiercard .kicker i{width:10px;height:10px;border-radius:50%}
+.tiercard h2{font-weight:400;font-size:62px;margin:20px 0 0;letter-spacing:-.01em}
+.tiercard .line{height:2px;width:180px;margin:30px 0 26px}
+.tiercard .what{font-size:23px;line-height:1.5;color:var(--dim);max-width:640px}
+.tiercard .topics{font-size:18px;color:var(--faint);margin-top:26px;line-height:1.6}
+.tier-wrap .ladder{opacity:.95}
+.sketch{margin-top:32px;width:330px;height:152px}
+.sketch svg{width:100%;height:100%;overflow:hidden}
+.sketch .ax{stroke:#3d444c;stroke-width:1;fill:none}
+.sketch .cv{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.1s var(--ease) forwards;animation-delay:.5s}
+.sketch .tg{fill:none;stroke-width:1.4;stroke-dasharray:200;stroke-dashoffset:200;animation:draw .8s var(--ease) forwards;animation-delay:1.15s}
+
+/* ---------- question ---------- */
+.q{padding:96px 76px 40px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.prompt{font-size:30px;line-height:1.45;color:#cfd6dd;max-width:1000px}
+.math{margin-top:26px;font-size:56px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+.math .katex-display{margin:0}
+.answer-block{margin-top:40px;display:flex;flex-direction:column;gap:13px;min-height:126px}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:16px;opacity:0}
+.answer .lead{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none;transform:translateY(-2px)}
+.answer .val{font-size:48px;color:#fff}
+.answer .val .katex{font-size:1em}
+.note{font-size:21px;line-height:1.5;color:var(--dim);max-width:900px;opacity:0;padding-left:1px}
+.note b{font-weight:400;color:#c3cbd3}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.foot-right{display:flex;align-items:center;gap:26px}
+.slide.revealed .reveal-hint{opacity:0}
+.slide.revealed .answer.ready{animation:ansIn .5s var(--ease) forwards;animation-delay:.05s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .6s var(--ease) forwards;animation-delay:.34s}
+.slide.revealed .val .katex{opacity:1}
+
+/* ---------- scorecard ---------- */
+.score{justify-content:center}
+.score h2{font-weight:400;font-size:44px;margin-bottom:8px}
+.score .lede{font-size:20px;color:var(--dim);margin-bottom:30px}
+.rows>div{display:grid;grid-template-columns:26px 210px 1fr;gap:20px;align-items:baseline;padding:12px 0;border-top:1px solid #22282e}
+.rows>div:last-child{border-bottom:1px solid #22282e}
+.rows i{width:9px;height:9px;border-radius:50%;transform:translateY(-3px)}
+.rows .name{font-size:20px;color:#e6ebef}
+.rows .next{font-size:19px;color:var(--dim);line-height:1.4}
+.close{font-size:20px;color:#cfd6dd;margin-top:26px}
+
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  svg .tread{stroke-dashoffset:0;animation:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+/* ---------------- content ---------------- */
+const TIERS = [
+  { n:1, color:'var(--t1)', short:'Algebra', name:'Algebra you use all year',
+    what:'Factoring, function notation, lines. If this is shaky, every later tier gets harder than it needs to be.',
+    topics:'Quadratics, substitution into $f(x)$, slope' },
+  { n:2, color:'var(--t2)', short:'Functions', name:'Functions and how they behave',
+    what:'Domain, composition, average rate of change, symmetry. This is the language the whole CED is written in.',
+    topics:'Unit 1, sections 1.1–1.7' },
+  { n:3, color:'var(--t3)', short:'Log & exp', name:'Rational, exponential, logarithmic',
+    what:'Asymptotes, doubling and halving, log rules. The first place precalculus stops looking like algebra.',
+    topics:'Unit 1, 1.8–1.11 and Unit 2, 2.1–2.13' },
+  { n:4, color:'var(--t4)', short:'Trig', name:'Trigonometry',
+    what:'Unit circle values, solving equations, amplitude and period. The unit that eats the most study time.',
+    topics:'Unit 3, sections 3.1–3.12' },
+  { n:5, color:'var(--t5)', short:'Calc AB', name:'Into Calculus AB',
+    what:'Past the CED, onto limits and derivatives. This tier exists to find where you stop, not to be finished.',
+    topics:'Limits, derivative rules, tangent lines, definite integrals' }
+];
+
+const QS = [
+  /* ---- tier 1: algebra ---- */
+  { t:1, prompt:'Let $f(x)=3x^2-2x+1$.', math:'f(-2)=\\ ?',
+    ans:'17', note:'The double negative on $-2x$ is where this usually breaks.' },
+
+  { t:1, prompt:'Solve for $x$.', math:'2(3x-4)=10',
+    ans:'x=3', note:'Distributing first, then undoing: two clean steps.' },
+
+  { t:1, prompt:'Solve the inequality.', math:'5-2x>11',
+    ans:'x<-3', note:'Flipping the sign when dividing by $-2$ is the whole question.' },
+
+  { t:1, prompt:'Factor, then solve.', math:'x^2-5x+6=0',
+    ans:'x=2\\ \\text{ or }\\ x=3', note:'A monic quadratic should take under thirty seconds by now.' },
+
+  { t:1, prompt:'Simplify.', math:'(2x^{3})(3x^{4})',
+    ans:'6x^{7}', note:'Exponent rules, not exponent intuition. Fast or not at all.' },
+
+  { t:1, prompt:'A line passes through $(2,5)$ and $(6,13)$.', math:'m=\\ ?\\qquad y\\text{-intercept}=\\ ?',
+    ans:'m=2,\\quad y=2x+1', note:'Most students stop at the slope and never finish the line.' },
+
+  { t:1, prompt:'Solve.', math:'x^2=16',
+    ans:'x=\\pm 4', note:'Losing the negative root here predicts the lost root in the log tier.' },
+
+  { t:1, prompt:'Simplify, and say what $x$ may not be.', math:'\\frac{x^2-4}{x-2}',
+    ans:'x+2,\\quad x\\ne 2', note:'The hole, not the cancellation, is the point.' },
+
+  { t:1, prompt:'Solve.', math:'\\lvert x-3\\rvert = 7',
+    ans:'x=10\\ \\text{ or }\\ x=-4', note:'Two cases, written down, not guessed from a graph.' },
+
+  { t:1, prompt:'Write the line with slope $-2$ through $(3,-1)$.', math:'y=\\ ?',
+    ans:'y=-2x+5', note:'Point-slope to slope-intercept, in that order, out loud.' },
+
+  { t:1, prompt:'Solve by factoring.', math:'x^2+4x-5=0',
+    ans:'x=1\\ \\text{ or }\\ x=-5', note:'Signs are the test: $-5$ does not mean $x=-1$.' },
+
+  { t:1, prompt:'Write in vertex form.', math:'x^2-6x+5',
+    ans:'(x-3)^2-4', note:'Completing the square. Unit 1 leans on this shape constantly.' },
+
+  /* ---- tier 2: functions ---- */
+  { t:2, prompt:'Find the domain.', math:'f(x)=\\frac{\\sqrt{x-1}}{x-3}',
+    ans:'x\\ge 1,\\ x\\ne 3', note:'Two restrictions. Naming one is the common answer, and it predicts Unit 1 trouble.' },
+
+  { t:2, prompt:'Find the inverse.', math:'f(x)=2x+1',
+    ans:'f^{-1}(x)=\\frac{x-1}{2}', note:'Swap and solve. Should feel mechanical.' },
+
+  { t:2, prompt:'Let $f(x)=x^2$ and $g(x)=2x-1$.', math:'f\\big(g(3)\\big)=\\ ?\\qquad g\\big(f(3)\\big)=\\ ?',
+    ans:'f(g(3))=25,\\quad g(f(3))=17', note:'Inside-out. If both are 25, composition is being read as multiplication.' },
+
+  { t:2, prompt:'Find the average rate of change on $[1,3]$.', math:'f(x)=x^2',
+    ans:'4', note:'Saying "the slope of the secant line" is the better answer; both are right.' },
+
+  { t:2, prompt:'Even, odd, or neither?', math:'f(x)=x^3-3x',
+    ans:'\\text{odd}', note:'Substitute $-x$ and finish the argument. A guess from the graph is half an answer.' },
+
+  { t:2, prompt:'The graph of $y=f(x)$ moves 2 left and 3 up.', math:'y=\\ ?',
+    ans:'y=f(x+2)+3', note:'Inside the function means opposite. Getting this backwards costs weeks later.' },
+
+  { t:2, prompt:'Evaluate, given $f(x)=\\begin{cases}x+1 & x<0\\\\ x^2 & x\\ge 0\\end{cases}$', math:'f(-3)+f(2)=\\ ?',
+    ans:'2', note:'Reading the condition before the formula. Piecewise shows up in Unit 1 models.' },
+
+  { t:2, prompt:'Find the average rate of change on $[-1,2]$.', math:'f(x)=x^3',
+    ans:'3', note:'Same formula as before, with a negative endpoint to trip the arithmetic.' },
+
+  { t:2, prompt:'Find the inverse.', math:'f(x)=x^3+2',
+    ans:'f^{-1}(x)=\\sqrt[3]{x-2}', note:'Cube root, not square root, and no $\\pm$ in sight.' },
+
+  { t:2, prompt:'Let $f(x)=\\sqrt{x}$.', math:'f\\big(f(16)\\big)=\\ ?',
+    ans:'2', note:'Two applications, one domain each. Fast students overthink it.' },
+
+  /* ---- tier 3: rational, exponential, logarithmic ---- */
+  { t:3, prompt:'Find the horizontal asymptote.', math:'f(x)=\\frac{2x^2+3}{x^2-1}',
+    ans:'y=2', note:'Compare degrees first; the coefficients only matter when they tie.' },
+
+  { t:3, prompt:'Find the vertical asymptotes.', math:'f(x)=\\frac{x+1}{(x-2)(x+3)}',
+    ans:'x=2,\\ x=-3', note:'Denominator zeros. The numerator zero at $x=-1$ is a different event.' },
+
+  { t:3, prompt:'Find the horizontal asymptote.', math:'f(x)=\\frac{3x+1}{x^2-4}',
+    ans:'y=0', note:'Bigger on the bottom. Knowing all three degree cases is the tier’s real test.' },
+
+  { t:3, prompt:'Solve for $x$.', math:'3\\cdot 2^{x}=48',
+    ans:'x=4', note:'Divide first, then take a log. A calculator here usually means the structure is unseen.' },
+
+  { t:3, prompt:'A sample halves every 6 hours. How long until one eighth remains?', math:'A(t)=A_0\\left(\\tfrac12\\right)^{t/6}',
+    ans:'18\\ \\text{hours}', note:'The model, not the arithmetic. Three halvings is the fast route.' },
+
+  { t:3, prompt:'Solve for $x$, then say why one root dies.', math:'\\log_2 x+\\log_2 (x-2)=3',
+    ans:'x=4', note:'$x=-2$ falls out of the quadratic and has to be thrown away. Domain again.' },
+
+  { t:3, prompt:'Expand.', math:'\\log\\left(\\frac{a^2b}{c}\\right)',
+    ans:'2\\log a+\\log b-\\log c', note:'Every exponent forward, division as subtraction. Mechanical or not at all.' },
+
+  { t:3, prompt:'Solve for $x$.', math:'e^{2x}=5',
+    ans:'x=\\tfrac{\\ln 5}{2}\\approx 0.805', note:'Base $e$ is in the CED. Exact form matters more than the decimal.' },
+
+  { t:3, prompt:'Solve, and check the domain.', math:'\\frac{x+1}{x-2}=3',
+    ans:'x=\\tfrac72', note:'Cross-multiplying is fine; skipping the $x\\ne 2$ check is what gets marked.' },
+
+  { t:3, prompt:'An investment doubles every 12 years. When does it triple?', math:'A(t)=A_0\\,2^{t/12}',
+    ans:'t=12\\log_2 3\\approx 19.0\\ \\text{years}', note:'Correct model, then a log to solve. This is the hardest thing in Unit 2.' },
+
+  /* ---- tier 4: trigonometry ---- */
+  { t:4, prompt:'Convert to degrees.', math:'\\frac{\\pi}{12}',
+    ans:'15^\\circ', note:'Radians to degrees should be instant, not a formula lookup.' },
+
+  { t:4, prompt:'Exact value, no calculator.', math:'\\cos\\frac{\\pi}{3}=\\ ?',
+    ans:'\\tfrac12', note:'Warm-up. If this needs a circle, the rest of the tier will be slow.' },
+
+  { t:4, prompt:'Exact value, no calculator.', math:'\\sin\\frac{7\\pi}{6}=\\ ?',
+    ans:'-\\tfrac12', note:'Reference angle plus quadrant sign, in that order.' },
+
+  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'2\\sin x=1',
+    ans:'x\\in\\left\\{\\tfrac{\\pi}{6},\\ \\tfrac{5\\pi}{6}\\right\\}', note:'One answer means they are solving for a value, not over the interval.' },
+
+  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'\\cos x=0',
+    ans:'x=\\tfrac{\\pi}{2},\\ \\tfrac{3\\pi}{2}', note:'Easy value, interval discipline. Proof that the previous question was not a fluke.' },
+
+  { t:4, prompt:'State the amplitude and the period.', math:'y=3\\cos\\left(2x-\\pi\\right)',
+    ans:'3,\\quad \\pi', note:'Reading the period off $b=2$. Ask for the phase shift unprompted.' },
+
+  { t:4, prompt:'Exact value, no calculator.', math:'\\arccos\\left(-\\frac{\\sqrt3}{2}\\right)',
+    ans:'\\tfrac{5\\pi}{6}', note:'Inverse functions live in restricted ranges. The negative input is the point.' },
+
+  { t:4, prompt:'Simplify.', math:'\\tan x\\cdot\\cos x',
+    ans:'\\sin x', note:'Writing tangent as sine over cosine, without prompting. Unit 3 runs on this move.' },
+
+  { t:4, prompt:'$\\sin\\theta=-\\tfrac35$ and $\\theta$ ends in quadrant III.', math:'\\tan\\theta=\\ ?',
+    ans:'\\tfrac34', note:'Both legs negative, so the tangent turns positive. Sign discipline is the tell.' },
+
+  { t:4, prompt:'Convert to rectangular coordinates.', math:'\\left(r,\\theta\\right)=\\left(2,\\frac{\\pi}{3}\\right)',
+    ans:'\\left(1,\\sqrt3\\right)', note:'Polar conversion is Unit 3 material and often brand new.' },
+
+  /* ---- tier 5: AP Calc AB ---- */
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 3}\\frac{x^2-9}{x-3}',
+    ans:'6', note:'Factor, do not plug in. "It is $0/0$" means the idea is there and the technique is not.' },
+
+  { t:5, prompt:'Differentiate.', math:'\\frac{d}{dx}\\sin\\left(x^2\\right)',
+    ans:'2x\\cos\\left(x^2\\right)', note:'Chain rule. Returning $\\cos(x^2)$ alone is the classic near-miss.' },
+
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{\\sin x}{x}',
+    ans:'1', note:'A memorised limit, or a graph argument. Either is fine; a guess is not.' },
+
+  { t:5, prompt:'Find the tangent line to $y=x^2$ at $x=1$.', math:'y=\\ ?',
+    ans:'y=2x-1', note:'A tangent line needs a point and a slope. This is the bridge into Calc AB.' },
+
+  { t:5, prompt:'$s(t)=t^3-6t^2$ gives position in metres. When is the particle at rest?', math:'v(t)=\\ ?',
+    ans:'t=0\\ \\text{and}\\ t=4\\ \\text{seconds}', note:'Velocity is the derivative, rest means zero. Units left off is a scoring error.' },
+
+  { t:5, prompt:'Evaluate.', math:'\\int_0^2 3x^2\\,dx',
+    ans:'8', note:'An antiderivative and the endpoints. If integrals are new, this is the real ceiling.' },
+
+  { t:5, prompt:'Differentiate.', math:'\\frac{d}{dx}\\left(\\frac{x^3}{x+1}\\right)',
+    ans:'\\frac{2x^3+3x^2}{(x+1)^2}', note:'Quotient rule with the squared denominator kept. Unsquared is the usual slip.' },
+
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{1-\\cos x}{x^2}',
+    ans:'\\tfrac12', note:'Not in the table. Reaching for a series or a half-angle is calculus maturity.' },
+
+  { t:5, prompt:'$x^2+y^2=25$. Find $\\dfrac{dy}{dx}$.', math:'\\frac{dy}{dx}=\\ ?',
+    ans:'-\\frac{x}{y}', note:'Implicit differentiation: every $y$ drags a $y\\prime$ behind it.' },
+
+  { t:5, prompt:'Find the area between the curves.', math:'y=x\\ \\text{ and }\\ y=x^2,\\ 0\\le x\\le 1',
+    ans:'\\tfrac16', note:'Which curve is on top, and why that matters. The standard AB send-off.' }
+];
+
+
+
+/* ---------------- helpers ---------------- */
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: display, throwOnError: false, strict: false });
+  return span;
+}
+/* text with $...$ inline math */
+function rich(str){
+  const frag = document.createDocumentFragment();
+  str.split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- titleslide graph ---------------- */
+const TCOL = ['#5cd0b3','#58c4dd','#f4d345','#b07fd0','#fc6255'];
+
+/* a small graph preview of what a tier is about */
+function sketch(kind, color){
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 300, H = 150;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const X = x => 8 + (x + 2.2) * 64.5, Y = y => 100 - y * 26;
+  const path = (f, a, b)=>{
+    let d = '';
+    for (let i = 0; i <= 80; i++){
+      const x = a + (b - a) * i / 80;
+      d += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1);
+    }
+    return d;
+  };
+  svg.appendChild(mk('path', { class:'ax', d:`M6 ${Y(0)} H${W-4} M${X(0)} 6 V${H-6}` }));
+  const f = { parabola:x=>.55*x*x - 1.3, cubic:x=>.18*(x*x*x - 3*x), exp:x=>.35*Math.pow(2, x + .5) - .4,
+              sin:x=>1.5*Math.sin(2 * x), calc:x=>.55*x*x - 1.3 }[kind];
+  svg.appendChild(mk('path', { class:'cv', d:path(f, -2.2, 2.2), stroke:color }));
+  if (kind === 'calc'){
+    /* the tangent at x = 1 */
+    svg.appendChild(mk('path', { class:'tg',
+      d:`M${X(.25)} ${Y(f(1) + 1.1*(.25 - 1))} L${X(1.95)} ${Y(f(1) + 1.1*(1.95 - 1))}`,
+      stroke:color, opacity:.7 }));
+  }
+  return svg;
+}
+
+function staircase(active, delay){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 300');
+  svg.setAttribute('width', '100%');
+  const x0 = 46, y0 = 252, w = 66, h = 42;
+  const mk = (tag, attrs)=>{
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  const base = delay || 0;
+
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0} ${y0+6} V18` }));
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0-6} ${y0} H408` }));
+  const yl = mk('text', { x:12, y:28 }); yl.textContent = 'harder'; svg.appendChild(yl);
+  const xl = mk('text', { x:350, y:y0+18 }); xl.textContent = 'later'; svg.appendChild(xl);
+
+  for (let i = 0; i < 5; i++){
+    const x = x0 + w * i, y = y0 - h * i;
+    const on = !active || active === i + 1;
+    const tread = mk('path', { class:'tread', d:`M${x} ${y} H${x+w}`, stroke:TCOL[i] });
+    tread.style.setProperty('--d', (base + 0.3 + i * 0.22).toFixed(2));
+    tread.style.opacity = on ? 1 : .22;
+    svg.appendChild(tread);
+
+    if (i < 4){
+      const up = mk('path', { class:'tread', d:`M${x+w} ${y} V${y-h}`, stroke:TCOL[i], 'stroke-width':1.8 });
+      up.style.setProperty('--d', (base + 0.41 + i * 0.22).toFixed(2));
+      up.style.opacity = on ? .5 : .12;
+      svg.appendChild(up);
+    }
+    const lab = mk('text', { class:'t', x:x + 5, y:y - 7 });
+    lab.textContent = i + 1;
+    lab.style.fill = TCOL[i];
+    lab.style.opacity = 0;
+    lab.style.animation = 'in .5s var(--ease) forwards';
+    lab.style.animationDelay = (base + 0.62 + i * 0.22).toFixed(2) + 's';
+    svg.appendChild(lab);
+  }
+  const stop = active ? active - 1 : 4;
+  const dot = mk('circle', { cx:x0 + w * stop + (active ? w / 2 : w - 9), cy:y0 - h * stop - (active ? 6 : 5), r:4.5, fill:TCOL[stop] });
+  dot.style.opacity = 0;
+  dot.style.animation = 'pop .5s var(--ease) forwards';
+  dot.style.animationDelay = (base + 1.5 + (active ? 0 : .3)) + 's';
+  svg.appendChild(dot);
+  return svg;
+}
+
+QS.forEach(q=>{ q.tierColor = TIERS.find(t=>t.n === q.t).color; });
+
+/* ---------------- slide builders ---------------- */
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s); slides.push(s); return s;
+}
+
+/* title */
+(function(){
+  const s = baseSlide('title');
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05); eb.textContent = 'AP Precalculus — first session';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .15);
+  const em = el('em'); em.textContent = 'already';
+  h.append(document.createTextNode('What do you '), em, document.createTextNode(' know?'));
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .3);
+  sub.appendChild(rich('Fifty-two questions, easiest to hardest. We stop wherever it gets hard — that is the useful part.'));
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> reveals an answer';
+  left.append(eb, h, sub, hint);
+  const right = el('div'); right.appendChild(staircase(0, 0));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+})();
+
+/* how it works */
+(function(){
+  const s = baseSlide('hiw');
+  const left = el('div');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'This is not a test.';
+  const list = el('div', 'rule-list');
+  const rules = [
+    ['var(--t2)', 'No calculator.', 'Everything here can be reasoned out on paper. Reach for one and I learn something too.'],
+    ['var(--t3)', 'Skip anything.', 'A blank question is data. Guessing to be polite is not.'],
+    ['var(--t4)', 'Think out loud.', 'I am marking the reasoning, not the final number.']
+  ];
+  rules.forEach((r, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .15 + i * .12);
+    const dot = el('i'); dot.style.background = r[0];
+    const p = el('p');
+    const strong = el('b'); strong.textContent = r[1] + ' ';
+    p.append(strong, document.createTextNode(r[2]));
+    row.append(dot, p); list.appendChild(row);
+  });
+  left.append(h2, list);
+
+  const right = el('div', 'count in'); right.style.setProperty('--d', .35);
+  right.innerHTML = '<div class="big">52<span>questions</span></div>' +
+    '<div class="fine">in five tiers, roughly a minute each. The first is ninth-grade algebra; the last is Calc AB.</div>' +
+    '<div class="fine">We stop at the first tier that fights back. Everything past that is next month\'s problem.</div>';
+  s.append(left, right);
+})();
+
+/* tier card + its questions */
+TIERS.forEach(tier=>{
+  const s = baseSlide('tiercard');
+  const wrap = el('div', 'tier-wrap');
+  const left = el('div');
+  const kick = el('div', 'kicker in'); kick.style.setProperty('--d', .05);
+  kick.style.color = tier.color;
+  const dot = el('i'); dot.style.background = tier.color;
+  kick.append(dot, document.createTextNode('Tier ' + tier.n));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = tier.name;
+  const line = el('div', 'line rule'); line.style.background = tier.color; line.style.setProperty('--d', .3);
+  const what = el('div', 'what in'); what.style.setProperty('--d', .36);
+  what.append(rich(tier.what));
+  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46);
+  topics.append(rich(tier.topics));
+  left.append(kick, h2, line, what, topics);
+
+  const kinds = [0, 'parabola', 'cubic', 'exp', 'sin', 'calc'];
+  const fig = el('div', 'sketch in'); fig.style.setProperty('--d', .55);
+  fig.appendChild(sketch(kinds[tier.n] || 'parabola', tier.color.startsWith('var(')
+    ? getComputedStyle(document.documentElement).getPropertyValue(tier.color.slice(4, -1)).trim() || '#58c4dd'
+    : tier.color));
+  left.appendChild(fig);
+
+  const right = el('div', 'ladder');
+  right.appendChild(staircase(tier.n, .4));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+
+  QS.filter(q=>q.t === tier.n).forEach(q=>{
+    const qs = baseSlide('q');
+    const color = tier.color;
+
+    const chrome = el('div', 'chrome');
+    const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+    const cd = el('i'); cd.style.background = color;
+    chip.append(cd, document.createTextNode('Tier ' + tier.n + ' — ' + tier.short));
+    chrome.appendChild(chip);
+    qs.appendChild(chrome);
+
+    const body = el('div', 'body');
+    const head = el('div', 'qhead');
+    const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .1);
+    prompt.append(rich(q.prompt));
+    head.appendChild(prompt);
+    if (q.math){
+      const m = el('div', 'math wipe'); m.style.setProperty('--d', .24);
+      m.appendChild(tex(q.math, true));
+      head.appendChild(m);
+    }
+    body.appendChild(head);
+    const ab = el('div', 'answer-block');
+    const ansRule = el('div', 'ans-rule'); ansRule.style.background = color;
+    ab.appendChild(ansRule);
+    const answer = el('div', 'answer ready');
+    const lead = el('div', 'lead'); lead.textContent = 'answer';
+    const val = el('div', 'val');
+    val.appendChild(tex(q.ans, false));
+    answer.append(lead, val);
+    const note = el('div', 'note ready');
+    note.appendChild(rich(q.note));
+    ab.append(answer, note);
+    body.appendChild(ab);
+    qs.appendChild(body);
+
+    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+    const rail = el('div', 'rail');
+    QS.forEach((x, k)=>{
+      const btn = el('button');                                  /* click a tick to jump there */
+      btn.type = 'button';
+      btn.title = 'Q' + (k + 1) + ' — tier ' + x.t;
+      if (k && x.t !== QS[k - 1].t) btn.style.marginLeft = '7px'; /* one cluster per tier */
+      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+      const tick = el('i');
+      tick.style.background = x.tierColor;
+      btn.appendChild(tick);
+      rail.appendChild(btn);
+    });
+    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> to reveal';
+    const right = el('div', 'foot-right');
+    right.append(hint, el('div', 'counter'));
+    foot.append(rail, right);
+    qs.appendChild(foot);
+    q._slide = qs;
+  });
+});
+
+/* scorecard */
+(function(){
+  const s = baseSlide('score');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'Where we start next time';
+  const lede = el('div', 'lede in'); lede.style.setProperty('--d', .12);
+  lede.textContent = 'Read the first tier that made you work. That is the entry point — not the last one you cleared.';
+  const rows = el('div', 'rows');
+  const plan = [
+    ['var(--t1)', 'Tier 1 stops you', 'Two weeks of algebra repair before anything else. Polishing above a cracked base wastes the year.'],
+    ['var(--t2)', 'Tier 2 stops you', 'Start at Unit 1.1 and move fast through the review sections.'],
+    ['var(--t3)', 'Tier 3 stops you', 'Start Unit 2, but drill 1.7–1.11 first — domain and asymptotes keep coming back.'],
+    ['var(--t4)', 'Tier 4 stops you', 'Start Unit 3 on the unit circle alone, ten minutes a night, until it is instant.'],
+    ['var(--t5)', 'Nothing stops you', 'AP Precalculus is largely revision for you. Push straight into limits and derivative rules.']
+  ];
+  plan.forEach((p, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .2 + i * .09);
+    const dot = el('i'); dot.style.background = p[0];
+    const name = el('div', 'name', p[1]);
+    const next = el('div', 'next', p[2]);
+    row.append(dot, name, next); rows.appendChild(row);
+  });
+  const close = el('div', 'close in'); close.style.setProperty('--d', .8);
+  close.append(rich('Next session we build the plan around that one tier.'));
+  s.append(h2, lede, rows, close);
+})();
+
+/* ---------------- chrome: rail + counter ---------------- */
+let railEl, counterEl;
+
+function paintChrome(idx){
+  if (railEl){
+    [...railEl.querySelectorAll('i')].forEach((tick, i)=>{
+      tick.className = i < idx ? 'past' : i === idx ? 'now' : '';
+      tick.style.opacity = i > idx ? .3 : 1;
+    });
+  }
+  if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + QS.length;
+}
+
+/* ---------------- navigation ---------------- */
+let cur = -1;
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0) slides[cur].classList.remove('on');
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;            /* restart the entry animations */
+  s.classList.add('on');
+
+  /* footer rail state */
+  const qPos = QS.findIndex(q=> q._slide === s);
+  railEl = qPos >= 0 ? s.querySelector('.rail') : null;
+  counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
+  if (qPos >= 0) paintChrome(qPos);
+}
+
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  s.classList.add('revealed');
+}
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+});
+/* touch */
+let tx = null;
+stage.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, {passive:true});
+
+const h0 = location.hash.slice(1);
+show(Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1));
+if (/r$/i.test(h0)) reveal();
+</script>
+</body>
+</html>

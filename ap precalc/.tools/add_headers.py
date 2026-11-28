@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepend a provenance header to the poppler-converted docs: read the file in
-markdown-text-layer/ and write the copy used as primary into markdown/."""
+source/markdown-text-layer/ and write the copy used as primary into source/markdown/.
+Run from the repo root."""
 import pathlib
 import subprocess
 
@@ -32,8 +33,8 @@ def pages(pdf):
 
 
 for pdf, md, title, caveats in DOCS:
-    src = pathlib.Path("markdown-text-layer") / md
-    dst = pathlib.Path("markdown") / md
+    src = pathlib.Path("source/markdown-text-layer") / md
+    dst = pathlib.Path("source/markdown") / md
     body = src.read_text()
     if body.startswith("<!-- text-layer only"):
         body = body.split("-->\n\n", 1)[1]  # drop the note that belongs to the text-layer copy

@@ -1,20 +1,37 @@
-# AP Precalculus source material
+# AP Precalculus
 
-Markdown conversions of the four PDFs in this folder, so agents (and humans) can
-read the source material without opening a PDF. Text lives in `markdown/`; the
-original PDFs stay the source of truth for figures and for any formula that
-looks garbled.
+Two things live here: the source books (converted to markdown so agents and humans
+can read them without opening a PDF) and the diagnostic deck built from them.
+
+## Layout
+
+```
+source/pdfs/                  the four original PDFs — source of truth for figures and garbled formulas
+source/markdown/              the markdown conversions, with PDF page markers
+source/markdown-text-layer/   second conversion straight from the text layer, for cross-checking
+
+deck/diagnostic.html          the deck source: CSS, slide builders, and the QS question array
+deck/build.py                 inlines deck/vendor + diagnostic.html -> dist/
+deck/vendor/katex/            KaTeX css/js/fonts (the deck's only dependency)
+dist/                         built single-file decks — open these, don't edit them
+docs/polish-log.md            what was changed in the deck and why
+.tools/                       PDF converters for regenerating source/markdown (hidden, self-contained venv)
+```
+
+To add a slide, edit the `QS` array in `deck/diagnostic.html`, then run
+`python3 deck/build.py`, then open `dist/First Class Diagnostic.html`. The PDFs stay the
+source of truth for figures and for any formula that looks garbled.
 
 | PDF | Pages | What it is | Markdown |
 |---|---|---|---|
-| `openstax-precalculus-2e.pdf` | 1411 | OpenStax *Precalculus 2e* textbook — explanations, worked examples, exercises. CC BY-NC-SA. | `markdown/openstax-precalculus-2e.md` |
-| `AP Precalculus Premium, 2026 (Barrons Educational Series).pdf` | 645 | Barron's test-prep book: review chapters, practice questions, answer explanations. | `markdown/barrons-ap-precalculus-premium-2026.md` |
-| `ap-precalculus-CED-Fall2026.pdf` | 178 | College Board course and exam description: units, topics, learning objectives, essential knowledge, sample exam. The syllabus authority. | `markdown/ap-precalculus-ced-fall2026.md` |
-| `ap-precalculus-CED-clarifications-2026-27.pdf` | 5 | College Board corrections to the CED, effective Fall 2026. Read alongside it. | `markdown/ap-precalculus-ced-clarifications-2026-27.md` |
+| `source/pdfs/openstax-precalculus-2e.pdf` | 1411 | OpenStax *Precalculus 2e* textbook — explanations, worked examples, exercises. CC BY-NC-SA. | `source/markdown/openstax-precalculus-2e.md` |
+| `source/pdfs/AP Precalculus Premium, 2026 (Barrons Educational Series).pdf` | 645 | Barron's test-prep book: review chapters, practice questions, answer explanations. | `source/markdown/barrons-ap-precalculus-premium-2026.md` |
+| `source/pdfs/ap-precalculus-CED-Fall2026.pdf` | 178 | College Board course and exam description: units, topics, learning objectives, essential knowledge, sample exam. The syllabus authority. | `source/markdown/ap-precalculus-ced-fall2026.md` |
+| `source/pdfs/ap-precalculus-CED-clarifications-2026-27.pdf` | 5 | College Board corrections to the CED, effective Fall 2026. Read alongside it. | `source/markdown/ap-precalculus-ced-clarifications-2026-27.md` |
 
-`markdown-text-layer/` holds a second conversion of each PDF made straight from
+`source/markdown-text-layer/` holds a second conversion of each PDF made straight from
 the PDF text layer (poppler `pdftotext`). Prose there is verbatim and reliably
-ordered; it is the cross-check when a formula in `markdown/` looks wrong.
+ordered; it is the cross-check when a formula in `source/markdown/` looks wrong.
 
 ## Reading the page markers
 
@@ -26,13 +43,13 @@ Every file is split by markers pointing back into the PDF:
 To see a figure the markdown only captions, render the page:
 
 ```sh
-pdftoppm -f 42 -l 42 -r 150 -png openstax-precalculus-2e.pdf /tmp/page
+pdftoppm -f 42 -l 42 -r 150 -png source/pdfs/openstax-precalculus-2e.pdf /tmp/page
 ```
 
 ## Known limits
 
 - **OpenStax math is OCR.** In that PDF every equation is vector art with no text
-  layer, so the formulas in `markdown/openstax-precalculus-2e.md` were read by a
+  layer, so the formulas in `source/markdown/openstax-precalculus-2e.md` were read by a
   vision model: mostly right, occasionally wrong (`1 + 1` style damage, dropped
   function bodies, graph axes turned into junk tables). Treat any formula that
   matters as suspect and confirm it in the PDF. Infinity mis-reads (`œ`, `\omega`
@@ -60,11 +77,11 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python marker-p
 
 ```sh
 # text layer, all four PDFs (~1 min/page total, keep the PDF page markers)
-python3 .tools/pdftotext2md.py openstax-precalculus-2e.pdf /tmp/out.md
+python3 .tools/pdftotext2md.py source/pdfs/openstax-precalculus-2e.pdf /tmp/out.md
 # vision OCR, ~1.7 s/page on a GPU, resumable in chunks of 8 pages
-.tools/.venv/bin/python .tools/marker_chunk.py openstax-precalculus-2e.pdf markdown/openstax-precalculus-2e.md 8
-python3 .tools/fix_openstax_ocr.py markdown/openstax-precalculus-2e.md
-python3 .tools/add_headers.py    # re-applies provenance headers to the text-layer copies
+.tools/.venv/bin/python .tools/marker_chunk.py source/pdfs/openstax-precalculus-2e.pdf source/markdown/openstax-precalculus-2e.md 8
+python3 .tools/fix_openstax_ocr.py source/markdown/openstax-precalculus-2e.md
+python3 .tools/add_headers.py    # re-applies provenance headers to the text-layer copies (run from repo root)
 ```
 
 Why the split: measured on samples, marker wins only where the text layer has no

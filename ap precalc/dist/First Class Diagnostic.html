@@ -119,6 +119,31 @@ svg text.t{font-size:12px;letter-spacing:0}
 .answer .val .katex{font-size:1em}
 .note{font-size:21px;line-height:1.5;color:var(--dim);max-width:900px;opacity:0;padding-left:1px}
 .note b{font-weight:400;color:#c3cbd3}
+
+/* ---------- figures, tables, rubric ---------- */
+.q .qgrid{display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.q .fig{border-left:1px solid #22282e;padding-left:30px}
+.q .qgrid.solo .fig{border-left:0;padding-left:0;max-width:720px;margin:8px auto 0}
+.q .fig svg{display:block;width:100%;height:auto}
+.fig .ax{stroke:#4a5158;stroke-width:1.2;fill:none}
+.fig .grid{stroke:#ffffff0f;stroke-width:1}
+.fig .cv{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.fig .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.fig .pt.open{fill:#0a0b0d;stroke:#f4d345;stroke-width:2}
+.fig text{font-family:'KaTeX_Main',Georgia,serif;font-size:14px;fill:#8b939c}
+.fig text.tk{font-size:13px}
+.fig text.lb{font-size:15px;fill:#cfd6dd}
+.dtable{border-collapse:collapse;margin:0 auto;font-size:23px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:7px 14px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:16px;letter-spacing:.08em}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:20px}
+.why{display:flex;gap:12px;align-items:baseline;font-size:18px;line-height:1.45;color:var(--faint);max-width:980px;opacity:0}
+.why i{flex:none;width:16px;height:1px;background:currentColor;transform:translateY(-5px)}
+.slide.revealed .why{animation:in .6s var(--ease) forwards;animation-delay:.55s}
+.q.wide .answer-block{margin-top:22px;min-height:96px}
+.q .answer.long .val{font-size:30px}
 .reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
 .foot-right{display:flex;align-items:center;gap:26px}
 .slide.revealed .reveal-hint{opacity:0}
@@ -154,183 +179,295 @@ svg text.t{font-size:12px;letter-spacing:0}
 /* ---------------- content ---------------- */
 const TIERS = [
   { n:1, color:'var(--t1)', short:'Algebra', name:'Algebra you use all year',
-    what:'Factoring, function notation, lines. If this is shaky, every later tier gets harder than it needs to be.',
-    topics:'Quadratics, substitution into $f(x)$, slope' },
+    what:'Six items of pure fluency: substitution, a sign flip, an absolute value, a cancellation with a hole. If this fights back, every later tier is noise.',
+    topics:'Quadratics, substitution into $f(x)$, sign errors, removable singularities' },
   { n:2, color:'var(--t2)', short:'Functions', name:'Functions and how they behave',
-    what:'Domain, composition, average rate of change, symmetry. This is the language the whole CED is written in.',
-    topics:'Unit 1, sections 1.1–1.7' },
-  { n:3, color:'var(--t3)', short:'Log & exp', name:'Rational, exponential, logarithmic',
-    what:'Asymptotes, doubling and halving, log rules. The first place precalculus stops looking like algebra.',
-    topics:'Unit 1, 1.8–1.11 and Unit 2, 2.1–2.13' },
-  { n:4, color:'var(--t4)', short:'Trig', name:'Trigonometry',
-    what:'Unit circle values, solving equations, amplitude and period. The unit that eats the most study time.',
-    topics:'Unit 3, sections 3.1–3.12' },
-  { n:5, color:'var(--t5)', short:'Calc AB', name:'Into Calculus AB',
-    what:'Past the CED, onto limits and derivatives. This tier exists to find where you stop, not to be finished.',
-    topics:'Limits, derivative rules, tangent lines, definite integrals' }
+    what:'End behaviour, multiplicity, holes, concavity, ordered transformations. Read off graphs and tables, not just symbols.',
+    topics:'Unit 1, all fourteen topics: 1.1–1.14' },
+  { n:3, color:'var(--t3)', short:'Log & exp', name:'Exponential and logarithmic',
+    what:'Sequences, semi-log plots, domain loss, unit conversion inside an exponent. The unit where a right answer in the wrong units scores zero.',
+    topics:'Unit 2, all fifteen topics: 2.1–2.15' },
+  { n:4, color:'var(--t4)', short:'Trig', name:'Trigonometry and polar',
+    what:'Graph to equation, inequalities on an interval, secant and cosecant, rates of change in polar. The unit that eats the most study time.',
+    topics:'Unit 3, all fifteen topics: 3.1–3.15' },
+  { n:5, color:'var(--t5)', short:'Calc AB', name:'Past the first month of AB',
+    what:'Conjugate limits, related rates, a tangent line on a quotient, an accumulation. This tier exists to find where you stop, not to be finished.',
+    topics:'Limits, derivative rules, implicit differentiation, definite integrals' }
 ];
 
 const QS = [
-  /* ---- tier 1: algebra ---- */
+  /* ================= tier 1: algebra floor (6) ================= */
   { t:1, prompt:'Let $f(x)=3x^2-2x+1$.', math:'f(-2)=\\ ?',
-    ans:'17', note:'The double negative on $-2x$ is where this usually breaks.' },
+    ans:'17', note:'The double negative on $-2x$ is where this breaks.' },
 
-  { t:1, prompt:'Solve for $x$.', math:'2(3x-4)=10',
-    ans:'x=3', note:'Distributing first, then undoing: two clean steps.' },
+  { t:1, prompt:'Solve for $x$.', math:'3(x-2)=5x+8',
+    ans:'x=-7', note:'Distribute, collect, divide. The sign of the collected term is the whole question.' },
 
   { t:1, prompt:'Solve the inequality.', math:'5-2x>11',
-    ans:'x<-3', note:'Flipping the sign when dividing by $-2$ is the whole question.' },
+    ans:'x<-3', note:'Dividing by $-2$ flips the direction. Missing that flip predicts most of the sign errors listed later.' },
 
-  { t:1, prompt:'Factor, then solve.', math:'x^2-5x+6=0',
-    ans:'x=2\\ \\text{ or }\\ x=3', note:'A monic quadratic should take under thirty seconds by now.' },
-
-  { t:1, prompt:'Simplify.', math:'(2x^{3})(3x^{4})',
-    ans:'6x^{7}', note:'Exponent rules, not exponent intuition. Fast or not at all.' },
-
-  { t:1, prompt:'A line passes through $(2,5)$ and $(6,13)$.', math:'m=\\ ?\\qquad y\\text{-intercept}=\\ ?',
-    ans:'m=2,\\quad y=2x+1', note:'Most students stop at the slope and never finish the line.' },
-
-  { t:1, prompt:'Solve.', math:'x^2=16',
-    ans:'x=\\pm 4', note:'Losing the negative root here predicts the lost root in the log tier.' },
-
-  { t:1, prompt:'Simplify, and say what $x$ may not be.', math:'\\frac{x^2-4}{x-2}',
-    ans:'x+2,\\quad x\\ne 2', note:'The hole, not the cancellation, is the point.' },
+  { t:1, prompt:'Solve.', math:'x^2+4x-5=0',
+    ans:'x=1\\ \\text{ or }\\ x=-5', note:'The factors are $(x+5)(x-1)$; the roots are their negations. Reading the roots straight off the factors is the usual slip.' },
 
   { t:1, prompt:'Solve.', math:'\\lvert x-3\\rvert = 7',
-    ans:'x=10\\ \\text{ or }\\ x=-4', note:'Two cases, written down, not guessed from a graph.' },
+    ans:'x=10\\ \\text{ or }\\ x=-4', note:'Two cases, written down. One answer means the negative case was skipped.' },
 
-  { t:1, prompt:'Write the line with slope $-2$ through $(3,-1)$.', math:'y=\\ ?',
-    ans:'y=-2x+5', note:'Point-slope to slope-intercept, in that order, out loud.' },
+  { t:1, prompt:'Simplify, and give the domain of the original expression.', math:'\\frac{x^2-4}{x-2}',
+    ans:'x+2,\\quad x\\ne 2', note:'The hole at $x=2$ survives the cancellation. Naming only $x+2$ is the answer that costs marks all year.' },
 
-  { t:1, prompt:'Solve by factoring.', math:'x^2+4x-5=0',
-    ans:'x=1\\ \\text{ or }\\ x=-5', note:'Signs are the test: $-5$ does not mean $x=-1$.' },
+  /* ================= tier 2: Unit 1, 1.1-1.14 (14) ================= */
+  { t:2, prompt:'The graph of the polynomial $p$ is shown. Describe the end behaviour in limit notation, and state the sign of the leading coefficient and the parity of the degree.',
+    fig:{ xr:[-3.2,3.2], yr:[-8,8], xticks:[-3,-2,-1,0,1,2,3], yticks:[-6,-3,3,6],
+      curves:[{ f:x=>-0.5*x*x*x + 2*x, from:-3.2, to:3.2, color:'#58c4dd' }] },
+    ans:'\\lim_{x\\to-\\infty}p(x)=\\infty,\\quad \\lim_{x\\to\\infty}p(x)=-\\infty',
+    note:'Negative leading coefficient, odd degree. Say “odd degree, negative lead” before writing the limits — the shape alone does not pin down both ends.',
+    why:'Two marks: both limits, with notation. One mark: the shape described in words only. Zero: “goes down on the right”.' },
 
-  { t:1, prompt:'Write in vertex form.', math:'x^2-6x+5',
-    ans:'(x-3)^2-4', note:'Completing the square. Unit 1 leans on this shape constantly.' },
+  { t:2, prompt:'The graph of $f$ is shown on $0\\le x\\le 24$. On which intervals is $f$ increasing at a decreasing rate, and on which is it decreasing at a decreasing rate?',
+    fig:{ xr:[0,24], yr:[0,6], xticks:[0,4,8,12,16,20,24], yticks:[1,3,5],
+      curves:[{ f:x=>3 + 2*Math.sin(Math.PI*(x-1)/12), from:0, to:24, color:'#58c4dd' }] },
+    ans:'\\text{increasing: }(1,7)\\qquad \\text{decreasing: }(13,19)',
+    note:'Increasing at a decreasing rate means $f\\prime>0$ and concave down. Decreasing at a decreasing rate means $f\\prime<0$ and concave up — the curve is levelling out on the way down.',
+    why:'One mark per interval. Naming $(19,24)$ as well means concavity is being read as slope.' },
 
-  /* ---- tier 2: functions ---- */
-  { t:2, prompt:'Find the domain.', math:'f(x)=\\frac{\\sqrt{x-1}}{x-3}',
-    ans:'x\\ge 1,\\ x\\ne 3', note:'Two restrictions. Naming one is the common answer, and it predicts Unit 1 trouble.' },
+  { t:2, prompt:'The graph of a polynomial $p$ is shown. Write a possible expression for $p(x)$.',
+    fig:{ xr:[-2.8,3.5], yr:[-16,10], xticks:[-2,-1,0,1,2,3], yticks:[-10,0,10],
+      curves:[{ f:x=>-0.4*(x+2)*x*x*(x-3), from:-2.8, to:3.5, color:'#58c4dd' }] },
+    ans:'p(x)=a(x+2)x^{2}(x-3),\\quad a<0',
+    note:'Two crossings and one touch. The touch at $x=0$ is a double root; both ends pointing down means even degree with a negative lead, which is what fixes the sign of $a$.',
+    why:'One mark for the three factors, one for squaring the touching one, one for $a<0$. The value of $a$ is not marked.' },
 
-  { t:2, prompt:'Find the inverse.', math:'f(x)=2x+1',
-    ans:'f^{-1}(x)=\\frac{x-1}{2}', note:'Swap and solve. Should feel mechanical.' },
+  { t:2, prompt:'Find all zeros of $f$, real and non-real.', math:'f(x)=x^{3}+4x',
+    ans:'x=0,\\quad x=\\pm 2i',
+    note:'Factor out $x$ first. The quadratic factor has no real roots, and “no real roots” is not the same as “no roots”.',
+    why:'One mark for $x=0$, one for $\\pm 2i$. Writing “no other zeros” scores zero.' },
 
-  { t:2, prompt:'Let $f(x)=x^2$ and $g(x)=2x-1$.', math:'f\\big(g(3)\\big)=\\ ?\\qquad g\\big(f(3)\\big)=\\ ?',
-    ans:'f(g(3))=25,\\quad g(f(3))=17', note:'Inside-out. If both are 25, composition is being read as multiplication.' },
+  { t:2, prompt:'Let $g(x)=2f\\!\\left(\\frac{x}{3}\\right)-1$.', math:'g(6)=\\ ?\\qquad g(0)=\\ ?',
+    table:{ head:['$x$','$-4$','$-2$','$0$','$2$','$4$','$6$'],
+            rows:[['$f(x)$','$-2$','$1$','$5$','$-1$','$3$','$7$']] },
+    ans:'g(6)=-3,\\quad g(0)=9',
+    note:'Inside first: the $x/3$ shrinks the input, so $x=6$ asks for $f(2)$. Then double, then subtract. Reading the dilations in the wrong order is the standard error.' },
 
-  { t:2, prompt:'Find the average rate of change on $[1,3]$.', math:'f(x)=x^2',
-    ans:'4', note:'Saying "the slope of the secant line" is the better answer; both are right.' },
+  { t:2, prompt:'Let $k(x)=\\dfrac{x^{2}-4}{x(x+4)(x-2)}$. State the domain of $k$, and give the coordinates of any hole.',
+    ans:'x\\ne -4,\\ 0,\\ 2;\\quad \\text{hole at }\\left(2,\\tfrac13\\right)',
+    note:'$x=2$ zeroes the top and the bottom, so it is a hole, not an asymptote. $x=-2$ zeroes only the top, so it is a genuine zero. Those two get confused constantly.',
+    why:'One mark domain, one for locating the hole, one for its value. Leaving $x=2$ out of the domain is the most common answer.' },
 
-  { t:2, prompt:'Even, odd, or neither?', math:'f(x)=x^3-3x',
-    ans:'\\text{odd}', note:'Substitute $-x$ and finish the argument. A guess from the graph is half an answer.' },
+  { t:2, prompt:'Write one rational function with a zero at $x=3$, a vertical asymptote at $x=2$, a hole at $x=1$, and a horizontal asymptote $y=0$.',
+    ans:'f(x)=\\dfrac{(x-3)(x-1)}{(x-2)^{2}(x-1)}',
+    note:'The $(x-1)$ cancels — that is the hole. $y=0$ needs the bottom to win on degree, which is why the $(x-2)$ is squared rather than written once.',
+    why:'Four features, four marks. A vertical asymptote you were not asked for is a lost mark.' },
 
-  { t:2, prompt:'The graph of $y=f(x)$ moves 2 left and 3 up.', math:'y=\\ ?',
-    ans:'y=f(x+2)+3', note:'Inside the function means opposite. Getting this backwards costs weeks later.' },
+  { t:2, prompt:'$p$ is an odd function, and $p(3)=-4$ is a relative maximum of $p$. What must be true of $p(-3)$?',
+    ans:'p(-3)=4,\\ \\text{a relative minimum}',
+    note:'Odd symmetry rotates the graph. A peak at $(3,-4)$ becomes a valley at $(-3,4)$, and both coordinates change sign.' },
 
-  { t:2, prompt:'Evaluate, given $f(x)=\\begin{cases}x+1 & x<0\\\\ x^2 & x\\ge 0\\end{cases}$', math:'f(-3)+f(2)=\\ ?',
-    ans:'2', note:'Reading the condition before the formula. Piecewise shows up in Unit 1 models.' },
+  { t:2, prompt:'Find the average rate of change of $f$ on $[1,3]$, then say what that number measures.', math:'f(x)=x^{3}-3x',
+    ans:'10',
+    note:'$f(1)=-2$ and $f(3)=18$, so $20/2$. It is the slope of the secant line through those two points — “how fast it goes” is not the answer being asked for.',
+    why:'One mark for the value, one for “slope of the secant line”.' },
 
-  { t:2, prompt:'Find the average rate of change on $[-1,2]$.', math:'f(x)=x^3',
-    ans:'3', note:'Same formula as before, with a negative endpoint to trip the arithmetic.' },
+  { t:2, prompt:'Solve.', math:'\\frac{x-1}{x+3}\\le 0',
+    ans:'x\\in(-3,1]',
+    note:'A sign chart, or the two zeros and a test point. $-3$ is excluded because the denominator cannot be zero; $1$ is included because the fraction may equal zero.' },
 
-  { t:2, prompt:'Find the inverse.', math:'f(x)=x^3+2',
-    ans:'f^{-1}(x)=\\sqrt[3]{x-2}', note:'Cube root, not square root, and no $\\pm$ in sight.' },
+  { t:2, prompt:'The graph of $g(x)=\\dfrac{a}{x-h}+k$ has vertical asymptote $x=2$, horizontal asymptote $y=-3$, and passes through $(3,-1)$. Find $a$.',
+    ans:'a=2',
+    note:'Read $h$ and $k$ off the asymptotes first, then substitute the point. The vertical asymptote is $x=h$ — the opposite sign to what sits inside the denominator.' },
 
-  { t:2, prompt:'Let $f(x)=\\sqrt{x}$.', math:'f\\big(f(16)\\big)=\\ ?',
-    ans:'2', note:'Two applications, one domain each. Fast students overthink it.' },
+  { t:2, prompt:'Find the domain.', math:'f(x)=\\frac{\\sqrt{x^{2}-4}}{x-3}',
+    ans:'(-\\infty,-2]\\cup[2,3)\\cup(3,\\infty)',
+    note:'Two restrictions that behave differently: the square root admits both outer rays, and the denominator removes a single point from the middle of the positive one.' },
 
-  /* ---- tier 3: rational, exponential, logarithmic ---- */
-  { t:3, prompt:'Find the horizontal asymptote.', math:'f(x)=\\frac{2x^2+3}{x^2-1}',
-    ans:'y=2', note:'Compare degrees first; the coefficients only matter when they tie.' },
+  { t:2, prompt:'For $p(x)=-2x^{4}+5x^{2}-x+3$, state the end behaviour and the maximum number of turning points.',
+    ans:'\\lim_{x\\to\\pm\\infty}p(x)=-\\infty;\\quad \\le 3\\ \\text{turning points}',
+    note:'Degree and the sign of the lead decide the ends. Turning points top out at degree minus one — that is a ceiling, not a count.' },
 
-  { t:3, prompt:'Find the vertical asymptotes.', math:'f(x)=\\frac{x+1}{(x-2)(x+3)}',
-    ans:'x=2,\\ x=-3', note:'Denominator zeros. The numerator zero at $x=-1$ is a different event.' },
+  { t:2, prompt:'The table gives values of a single function at equally spaced inputs. What type of function is it, what is its rule, and what in the table tells you so?',
+    table:{ head:['$x$','$0$','$1$','$2$','$3$','$4$'], rows:[['$f(x)$','$2$','$3$','$6$','$11$','$18$']] },
+    ans:'\\text{quadratic}:\\quad f(x)=x^{2}+2',
+    note:'First differences grow by a constant amount, so the second differences are constant. Constant ratios would mean exponential instead.',
+    why:'One mark for “quadratic” with the second differences named, one for the rule. “It curves” is not a reason.' },
 
-  { t:3, prompt:'Find the horizontal asymptote.', math:'f(x)=\\frac{3x+1}{x^2-4}',
-    ans:'y=0', note:'Bigger on the bottom. Knowing all three degree cases is the tier’s real test.' },
+  /* ================= tier 3: Unit 2, 2.1-2.15 (15) ================= */
+  { t:3, prompt:'The second term of a geometric sequence is $6$ and the fifth term is $48$. Find the common ratio and the tenth term.',
+    ans:'r=2,\\quad a_{10}=1536',
+    note:'$48/6=r^{3}$, so $r=2$ and the first term is $3$. The tenth term is $3\\cdot2^{9}$, not $3\\cdot2^{10}$; the off-by-one is the usual error.' },
 
-  { t:3, prompt:'Solve for $x$.', math:'3\\cdot 2^{x}=48',
-    ans:'x=4', note:'Divide first, then take a log. A calculator here usually means the structure is unseen.' },
+  { t:3, prompt:'The table gives values of an exponential function. Write its rule.',
+    table:{ head:['$x$','$0$','$2$','$4$','$6$'], rows:[['$f(x)$','$3$','$12$','$48$','$192$']] },
+    ans:'f(x)=3\\cdot 2^{x}',
+    note:'The input steps by $2$ while the output multiplies by $4$, so the ratio per unit of input is $2$. Dividing the ratio by the input step is the part almost everyone skips.' },
 
-  { t:3, prompt:'A sample halves every 6 hours. How long until one eighth remains?', math:'A(t)=A_0\\left(\\tfrac12\\right)^{t/6}',
-    ans:'18\\ \\text{hours}', note:'The model, not the arithmetic. Three halvings is the fast route.' },
+  { t:3, prompt:'Solve.', math:'4^{x+1}=8^{x-1}',
+    ans:'x=5',
+    note:'Both sides to base $2$: $2^{2x+2}=2^{3x-3}$. Reaching for logs here makes the question three times longer for no gain.' },
 
-  { t:3, prompt:'Solve for $x$, then say why one root dies.', math:'\\log_2 x+\\log_2 (x-2)=3',
-    ans:'x=4', note:'$x=-2$ falls out of the quadratic and has to be thrown away. Domain again.' },
+  { t:3, prompt:'Write in the form $a\\cdot b^{x}$.', math:'5^{3x+1}',
+    ans:'5\\cdot 125^{x}',
+    note:'Split the exponent into a constant plus a multiple of $x$, then raise: $5^{3x}=(5^{3})^{x}$.' },
 
-  { t:3, prompt:'Expand.', math:'\\log\\left(\\frac{a^2b}{c}\\right)',
-    ans:'2\\log a+\\log b-\\log c', note:'Every exponent forward, division as subtraction. Mechanical or not at all.' },
+  { t:3, prompt:'An investment doubles every $12$ years. When does it triple?', math:'A(t)=A_0\\,2^{t/12}',
+    ans:'t=12\\log_2 3\\approx 19.0\\ \\text{years}',
+    note:'Set $2^{t/12}=3$ and solve. The answer is not $18$ — doubling twice overshoots, which is the point of the question.' },
 
-  { t:3, prompt:'Solve for $x$.', math:'e^{2x}=5',
-    ans:'x=\\tfrac{\\ln 5}{2}\\approx 0.805', note:'Base $e$ is in the CED. Exact form matters more than the decimal.' },
+  { t:3, prompt:'A linear regression was fitted to these data and the residuals are plotted. Is the linear model appropriate? Justify your answer.',
+    fig:{ xr:[0.4,7.6], yr:[-2.6,2.2], xticks:[1,2,3,4,5,6,7], yticks:[-2,-1,0,1,2], hline:[0],
+      pts:[{x:1,y:-1.8},{x:2,y:-0.2},{x:3,y:0.9},{x:4,y:1.2},{x:5,y:0.6},{x:6,y:-0.5},{x:7,y:-1.9}] },
+    ans:'\\text{No — the residuals follow a clear pattern.}',
+    note:'Residuals should look like noise around zero. A systematic curve in the residual plot means the shape of the data is not linear, however high $r^{2}$ comes out.',
+    why:'One mark for “not appropriate”, one for “because the residuals show a pattern”. “Because the line does not fit” is circular and scores zero.' },
 
-  { t:3, prompt:'Solve, and check the domain.', math:'\\frac{x+1}{x-2}=3',
-    ans:'x=\\tfrac72', note:'Cross-multiplying is fine; skipping the $x\\ne 2$ check is what gets marked.' },
+  { t:3, prompt:'Let $f(x)=x^{2}-1$ and $g(x)=\\sqrt{x}$. Write $f\\big(g(x)\\big)$ in closed form and give its domain.',
+    ans:'x-1,\\quad x\\ge 0',
+    note:'The composition simplifies to a line, but the domain of $g$ does not disappear with the square root. Simplifying away a restriction is the classic error.' },
 
-  { t:3, prompt:'An investment doubles every 12 years. When does it triple?', math:'A(t)=A_0\\,2^{t/12}',
-    ans:'t=12\\log_2 3\\approx 19.0\\ \\text{years}', note:'Correct model, then a log to solve. This is the hardest thing in Unit 2.' },
+  { t:3, prompt:'Find $f^{-1}$.', math:'f(x)=4\\cdot 2^{x}',
+    ans:'f^{-1}(x)=\\log_2 x-2',
+    note:'Swap, divide by $4$ first, then take the log. Undoing the operations in reverse order is the whole trick.' },
 
-  /* ---- tier 4: trigonometry ---- */
-  { t:4, prompt:'Convert to degrees.', math:'\\frac{\\pi}{12}',
-    ans:'15^\\circ', note:'Radians to degrees should be instant, not a formula lookup.' },
+  { t:3, prompt:'Expand completely.', math:'\\log\\!\\left(\\frac{a^{2}b}{\\sqrt{c}}\\right)',
+    ans:'2\\log a+\\log b-\\tfrac12\\log c',
+    note:'Powers come forward, division subtracts, and the square root is a $\\tfrac12$ power — not a radical left sitting in the answer.' },
 
-  { t:4, prompt:'Exact value, no calculator.', math:'\\cos\\frac{\\pi}{3}=\\ ?',
-    ans:'\\tfrac12', note:'Warm-up. If this needs a circle, the rest of the tier will be slow.' },
+  { t:3, prompt:'State the domain, the vertical asymptote, and the $x$-intercept.', math:'y=\\log_2(x+3)-1',
+    ans:'x>-3;\\quad x=-3;\\quad x=-1',
+    note:'The shift sets the asymptote; the intercept comes from solving for output zero, $\\log_2(x+3)=1$. Giving $-3$ as the intercept is a common answer.' },
 
-  { t:4, prompt:'Exact value, no calculator.', math:'\\sin\\frac{7\\pi}{6}=\\ ?',
-    ans:'-\\tfrac12', note:'Reference angle plus quadrant sign, in that order.' },
+  { t:3, prompt:'Solve.', math:'\\log_2(x+4)-\\log_2(x-1)=2',
+    ans:'x=\\tfrac{8}{3}',
+    note:'Condense to one log, then exponentiate to $(x+4)/(x-1)=4$. Check the answer against $x>1$ at the end, not the start.' },
 
-  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'2\\sin x=1',
-    ans:'x\\in\\left\\{\\tfrac{\\pi}{6},\\ \\tfrac{5\\pi}{6}\\right\\}', note:'One answer means they are solving for a value, not over the interval.' },
+  { t:3, prompt:'Describe the two transformations taking $y=\\ln x$ to $y=-\\ln(x+2)$. State the vertical asymptote and whether the function increases or decreases.',
+    ans:'x=-2;\\ \\text{decreasing}',
+    note:'The minus reflects over the $x$-axis, the $+2$ inside shifts left. Both change the read of the graph: nothing exists left of $x=-2$, and the curve falls.',
+    why:'One mark per transformation, one for the asymptote, one for “decreasing”. Naming the reflection but not the shift is half credit.' },
 
-  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'\\cos x=0',
-    ans:'x=\\tfrac{\\pi}{2},\\ \\tfrac{3\\pi}{2}', note:'Easy value, interval discipline. Proof that the previous question was not a fluke.' },
+  { t:3, prompt:'A data set produces a straight line when the log of the output is plotted against the input. What kind of model does that support, and why?',
+    ans:'\\text{exponential}:\\ \\log y=\\log a+x\\log b',
+    note:'A straight semi-log plot is linear growth in the log, which is exponential growth in the output. Naming “exponential” without the linearised equation is half an answer.',
+    why:'One mark for exponential, one for the linearised form. “It looks straight” alone earns the first.' },
 
-  { t:4, prompt:'State the amplitude and the period.', math:'y=3\\cos\\left(2x-\\pi\\right)',
-    ans:'3,\\quad \\pi', note:'Reading the period off $b=2$. Ask for the phase shift unprompted.' },
+  { t:3, prompt:'Iodine-131 has a half-life of $8$ days, and $h(d)=A_0(0.5)^{d/8}$ gives the amount left after $d$ days. Write the model for the amount left after $t$ hours.',
+    ans:'k(t)=A_0(0.5)^{t/192}',
+    note:'$d=t/24$, so the exponent becomes $t/(8\\cdot 24)$. Substituting into the exponent is where the $24$ has to multiply rather than divide.',
+    why:'One mark for the new exponent, one for the $192$. A model in the wrong units scores zero on the exam even when the reasoning is right.' },
 
-  { t:4, prompt:'Exact value, no calculator.', math:'\\arccos\\left(-\\frac{\\sqrt3}{2}\\right)',
-    ans:'\\tfrac{5\\pi}{6}', note:'Inverse functions live in restricted ranges. The negative input is the point.' },
+  { t:3, prompt:'Solve.', math:'\\left(\\tfrac13\\right)^{x-1}\\ge 27',
+    ans:'x\\le -2',
+    note:'Rewrite as $3^{-(x-1)}\\ge 3^{3}$. The base exceeds one, so the direction is preserved; then the minus sign turns $x-1\\ge -3$ into $x\\le -2$.' },
 
-  { t:4, prompt:'Simplify.', math:'\\tan x\\cdot\\cos x',
-    ans:'\\sin x', note:'Writing tangent as sine over cosine, without prompting. Unit 3 runs on this move.' },
+  /* ================= tier 4: Unit 3, 3.1-3.15 (15) ================= */
+  { t:4, prompt:'$f$ is periodic with period $7$, and $f(3)=5$, $f(10)=-2$. Find $f(24)$ and $f(-4)$.',
+    ans:'f(24)=5,\\quad f(-4)=5',
+    note:'$24-3=21=3\\cdot 7$ and $-4+7=3$. Subtract whole periods until the input lands on something you were given.' },
 
-  { t:4, prompt:'$\\sin\\theta=-\\tfrac35$ and $\\theta$ ends in quadrant III.', math:'\\tan\\theta=\\ ?',
-    ans:'\\tfrac34', note:'Both legs negative, so the tangent turns positive. Sign discipline is the tell.' },
+  { t:4, prompt:'Exact values, no calculator.', math:'\\sin\\!\\left(\\frac{11\\pi}{6}\\right)=\\ ?\\qquad \\cos\\!\\left(\\frac{5\\pi}{4}\\right)=\\ ?',
+    ans:'-\\tfrac12,\\quad -\\tfrac{\\sqrt2}{2}',
+    note:'Reference angle first, then the quadrant sign. Two answers means two sign decisions, and most students get one of them right.' },
 
-  { t:4, prompt:'Convert to rectangular coordinates.', math:'\\left(r,\\theta\\right)=\\left(2,\\frac{\\pi}{3}\\right)',
-    ans:'\\left(1,\\sqrt3\\right)', note:'Polar conversion is Unit 3 material and often brand new.' },
+  { t:4, prompt:'The graph of $g$ is shown, with its midline dashed. State the period, the amplitude and the midline, then write an equation for $g$.',
+    fig:{ xr:[-0.3,16.6], yr:[-3.2,5.2], xticks:[0,2,4,6,8,10,12,14,16], yticks:[-2,1,4], hline:[1],
+      curves:[{ f:x=>3*Math.cos(Math.PI*x/4) + 1, from:0, to:16, color:'#b07fd0' }] },
+    ans:'8,\\quad 3,\\quad y=1,\\quad g(x)=3\\cos\\!\\left(\\tfrac{\\pi x}{4}\\right)+1',
+    note:'Peak to peak is one period; half the peak-to-trough distance is the amplitude. A cosine with no phase shift starts at a peak, which is why this one needs no $c$.',
+    why:'One mark each for period, amplitude, midline; two for the equation. A sine here needs a phase shift, and a missing shift is a lost mark.' },
 
-  /* ---- tier 5: AP Calc AB ---- */
-  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 3}\\frac{x^2-9}{x-3}',
-    ans:'6', note:'Factor, do not plug in. "It is $0/0$" means the idea is there and the technique is not.' },
+  { t:4, prompt:'A wheel of radius $6$ m turns once every $8$ seconds. Its centre sits $20$ m above the ground, and point $P$ starts at the top. Write $h(t)$, the height of $P$ above the ground after $t$ seconds.',
+    ans:'h(t)=20+6\\cos\\!\\left(\\tfrac{\\pi t}{4}\\right)',
+    note:'$b=2\\pi/8$; the amplitude is the radius and the midline is the centre height. Starting at the top makes it a cosine with no shift.' },
 
-  { t:5, prompt:'Differentiate.', math:'\\frac{d}{dx}\\sin\\left(x^2\\right)',
-    ans:'2x\\cos\\left(x^2\\right)', note:'Chain rule. Returning $\\cos(x^2)$ alone is the classic near-miss.' },
+  { t:4, prompt:'State the amplitude, the period, the phase shift and the midline.', math:'y=3\\cos(2x-\\pi)',
+    ans:'3,\\quad \\pi,\\quad \\tfrac{\\pi}{2}\\ \\text{right},\\quad y=0',
+    note:'Factor out the $2$ before reading the shift: $2\\left(x-\\tfrac{\\pi}{2}\\right)$. Reading the shift as $\\pi$ is the standard error.' },
 
-  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{\\sin x}{x}',
-    ans:'1', note:'A memorised limit, or a graph argument. Either is fine; a guess is not.' },
+  { t:4, prompt:'Write the equations of all vertical asymptotes on $[0,\\pi)$.', math:'y=\\tan(2x)',
+    ans:'x=\\tfrac{\\pi}{4},\\ \\tfrac{3\\pi}{4}',
+    note:'$2x=\\tfrac{\\pi}{2}+k\\pi$, then divide by $2$. Skipping the division is why students offer $\\tfrac{\\pi}{2}$ and stop.' },
 
-  { t:5, prompt:'Find the tangent line to $y=x^2$ at $x=1$.', math:'y=\\ ?',
-    ans:'y=2x-1', note:'A tangent line needs a point and a slope. This is the bridge into Calc AB.' },
+  { t:4, prompt:'Exact value, no calculator — then explain why the answer is not $-\\tfrac{\\pi}{6}$.', math:'\\arccos\\!\\left(-\\tfrac{\\sqrt3}{2}\\right)',
+    ans:'\\tfrac{5\\pi}{6}',
+    note:'The range of arccosine is $[0,\\pi]$, and $-\\tfrac{\\pi}{6}$ is not in it. Range is the whole question on inverse trig.',
+    why:'One mark for the value, one for the range $[0,\\pi]$. The value alone is half credit.' },
 
-  { t:5, prompt:'$s(t)=t^3-6t^2$ gives position in metres. When is the particle at rest?', math:'v(t)=\\ ?',
-    ans:'t=0\\ \\text{and}\\ t=4\\ \\text{seconds}', note:'Velocity is the derivative, rest means zero. Units left off is a scoring error.' },
+  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'2\\csc x=-4',
+    ans:'x=\\tfrac{7\\pi}{6},\\ \\tfrac{11\\pi}{6}',
+    note:'Turn cosecant into sine before anything else: $\\sin x=-\\tfrac12$. Negative sine means quadrants III and IV, and both are needed.' },
 
-  { t:5, prompt:'Evaluate.', math:'\\int_0^2 3x^2\\,dx',
-    ans:'8', note:'An antiderivative and the endpoints. If integrals are new, this is the real ceiling.' },
+  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'\\sin x\\ge \\tfrac12',
+    ans:'\\left[\\tfrac{\\pi}{6},\\tfrac{5\\pi}{6}\\right]',
+    note:'An inequality on an interval, so the answer is an interval, not two points. Between the two solutions the sine sits above the line; outside them it is below.' },
 
-  { t:5, prompt:'Differentiate.', math:'\\frac{d}{dx}\\left(\\frac{x^3}{x+1}\\right)',
-    ans:'\\frac{2x^3+3x^2}{(x+1)^2}', note:'Quotient rule with the squared denominator kept. Unsquared is the usual slip.' },
+  { t:4, prompt:'Rewrite so that $\\cos x$ appears once and no other trigonometric function is involved. Then state the values excluded from the domain.', math:'h(x)=\\frac{\\sin^{2}x-1}{\\cos x}',
+    ans:'h(x)=-\\cos x,\\quad \\cos x\\ne 0',
+    note:'$\\sin^{2}x-1=-\\cos^{2}x$. The cancellation is legal only where $\\cos x\\ne 0$, and that restriction is a mark in its own right.',
+    why:'One mark for the rewrite, one for the restriction. Dropping the restriction is the near-full-marks answer.' },
 
-  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{1-\\cos x}{x^2}',
-    ans:'\\tfrac12', note:'Not in the table. Reaching for a series or a half-angle is calculus maturity.' },
+  { t:4, prompt:'Convert to rectangular coordinates.', math:'(r,\\theta)=\\left(-2,\\tfrac{\\pi}{6}\\right)',
+    ans:'\\left(-\\sqrt3,-1\\right)',
+    note:'Substitute the negative radius straight in: $x=r\\cos\\theta$, $y=r\\sin\\theta$. Both coordinates come out negative, which is what a negative $r$ does.' },
 
-  { t:5, prompt:'$x^2+y^2=25$. Find $\\dfrac{dy}{dx}$.', math:'\\frac{dy}{dx}=\\ ?',
-    ans:'-\\frac{x}{y}', note:'Implicit differentiation: every $y$ drags a $y\\prime$ behind it.' },
+  { t:4, prompt:'For $r=1+2\\cos\\theta$ on $0\\le\\theta<2\\pi$: at which values of $\\theta$ does the graph pass through the pole, and does the curve have an inner loop?',
+    ans:'\\theta=\\tfrac{2\\pi}{3},\\ \\tfrac{4\\pi}{3};\\quad \\text{yes, an inner loop}',
+    note:'The pole is $r=0$, so solve the equation rather than reading a picture. An inner loop exists exactly when the $2$ beats the $1$.',
+    why:'One mark per $\\theta$, one for “inner loop — yes”. Sketching without solving does not answer the first part.' },
 
-  { t:5, prompt:'Find the area between the curves.', math:'y=x\\ \\text{ and }\\ y=x^2,\\ 0\\le x\\le 1',
-    ans:'\\tfrac16', note:'Which curve is on top, and why that matters. The standard AB send-off.' }
+  { t:4, prompt:'Find the average rate of change of $r$ with respect to $\\theta$ on $\\left[0,\\tfrac{\\pi}{2}\\right]$.', math:'r=2+3\\sin\\theta',
+    ans:'\\dfrac{6}{\\pi}',
+    note:'$r$ goes from $2$ to $5$ while $\\theta$ covers $\\tfrac{\\pi}{2}$, so the rate is $3$ over $\\tfrac{\\pi}{2}$. Dividing by the angle interval rather than the angle value is the whole question.' },
+
+  { t:4, prompt:'$\\sin\\theta=-\\tfrac35$ and $\\theta$ terminates in quadrant III. Find $\\cos\\theta$ and $\\tan\\theta$.',
+    ans:'\\cos\\theta=-\\tfrac45,\\quad \\tan\\theta=\\tfrac34',
+    note:'Build the $3$-$4$-$5$ triangle, then apply quadrant III: cosine negative, tangent positive. Both signs, or it is guesswork.' },
+
+  { t:4, prompt:'Solve on $[0,2\\pi)$.', math:'2\\sin^{2}x+\\sin x-1=0',
+    ans:'x=\\tfrac{\\pi}{6},\\ \\tfrac{5\\pi}{6},\\ \\tfrac{3\\pi}{2}',
+    note:'Factor as a quadratic in $\\sin x$: $(2\\sin x-1)(\\sin x+1)=0$. Three solutions, and dropping the $\\sin x=-1$ branch is the common half-answer.' },
+
+  /* ================= tier 5: past the first month of AB (11) ================= */
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{1-\\cos x}{x^{2}}',
+    ans:'\\tfrac12',
+    note:'Not in the standard table. A series expansion, or multiplying by $1+\\cos x$ over itself, both get there.' },
+
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{\\sqrt{x+4}-2}{x}',
+    ans:'\\tfrac14',
+    note:'Multiply by the conjugate. Plugging in gives $0/0$, and $0/0$ is an instruction rather than an answer.' },
+
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to 0}\\frac{2^{x}-1}{x}',
+    ans:'\\ln 2',
+    note:'This is the derivative of $2^{x}$ at $x=0$. Recognising a limit as a derivative is the move being tested.' },
+
+  { t:5, prompt:'Find $\\dfrac{dy}{dx}$.', math:'x^{2}+y^{2}=25',
+    ans:'-\\dfrac{x}{y}',
+    note:'Every $y$ drags a $y\\prime$ behind it. Omitting the $y\\prime$ on the $y^{2}$ term is the whole error.' },
+
+  { t:5, prompt:'Differentiate.', math:'\\frac{d}{dx}\\left(\\frac{x^{3}}{x+1}\\right)',
+    ans:'\\frac{2x^{3}+3x^{2}}{(x+1)^{2}}',
+    note:'Quotient rule, denominator squared. An unsquared denominator is a wrong answer, not a tidiness problem.' },
+
+  { t:5, prompt:'A sphere’s radius grows at $2\\ \\text{cm/s}$. How fast is the volume growing when the radius is $5\\ \\text{cm}$?', math:'V=\\tfrac43\\pi r^{3}',
+    ans:'\\dfrac{dV}{dt}=200\\pi\\ \\text{cm}^{3}\\!\\big/\\text{s}',
+    note:'Differentiate with respect to $t$ first, then substitute. Plugging $r=5$ in early produces a constant and a wrong answer.' },
+
+  { t:5, prompt:'Evaluate.', math:'\\int_{1}^{4}\\sqrt{x}\\ dx',
+    ans:'\\dfrac{14}{3}',
+    note:'$\\sqrt{x}=x^{1/2}$, so the antiderivative carries $\\tfrac23$. Power rule on a radical, then the endpoints.' },
+
+  { t:5, prompt:'Find the area of the region between the curves.', math:'y=x\\ \\text{ and }\\ y=x^{2},\\ 0\\le x\\le 1',
+    ans:'\\tfrac16',
+    note:'Which curve is on top decides the order of subtraction. Reversed, the sign flips — a wrong answer even with the right antiderivative.' },
+
+  { t:5, prompt:'Find the tangent line to the curve at $x=1$. Give it in slope-intercept form.', math:'y=\\frac{x}{x+1}',
+    ans:'y=\\tfrac14 x+\\tfrac14',
+    note:'A point and a slope: $y(1)=\\tfrac12$ and $y\\prime(1)=\\tfrac14$. The point is the half that gets dropped under time pressure.' },
+
+  { t:5, prompt:'Evaluate the limit.', math:'\\lim_{x\\to\\infty}\\left(\\sqrt{x^{2}+3x}-x\\right)',
+    ans:'\\tfrac32',
+    note:'Multiply by the conjugate over itself. “Infinity minus infinity is zero” sounds confident and is wrong.' },
+
+  { t:5, prompt:'$s(t)=t^{3}-6t^{2}$ gives position in metres. At what times is the particle at rest, and at $t=1$ is it speeding up or slowing down?',
+    ans:'t=0,\\ 4\\ \\text{s};\\quad \\text{speeding up at }t=1',
+    note:'Rest means $v=0$; speeding up means velocity and acceleration share a sign. At $t=1$, $v=-9$ and $a=-6$, so both are negative.' }
 ];
 
 
@@ -362,6 +499,81 @@ function el(tag, cls, html){
 function fit(){
   const k = Math.min(innerWidth / 1280, innerHeight / 720);
   document.documentElement.style.setProperty('--k', k);
+}
+
+/* ---------------- question figures ---------------- */
+function fmt(v){ return Number.isInteger(v) ? String(v) : String(+v.toFixed(2)); }
+
+/* axes, curves and points from a small spec; curves are clipped to the plot rect */
+let figN = 0;
+function graph(spec){
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 520, H = spec.h || 300, pad = {l:40, r:18, t:14, b:28};
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const id = 'figclip' + (++figN);
+  const defs = mk('defs', {});
+  const cp = mk('clipPath', { id });
+  cp.appendChild(mk('rect', { x:pad.l, y:pad.t, width:pw, height:ph }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mk('g', { 'clip-path':`url(#${id})` });
+
+  (spec.xticks || []).forEach(x => g.appendChild(mk('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mk('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0, axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mk('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mk('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+
+  (spec.hline || []).forEach(h => g.appendChild(mk('line', { class:'dash', x1:pad.l, x2:pad.l + pw, y1:Y(h), y2:Y(h) })));
+
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    for (let i = 0; i <= 160; i++){
+      const x = c.from + (c.to - c.from) * i / 160, y = c.f(x);
+      if (!isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    g.appendChild(mk('path', { class:'cv', d, stroke:c.color || '#58c4dd' }));
+  });
+
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mk('circle', { class:'pt' + (p.open ? ' open' : ''), cx:X(p.x), cy:Y(p.y), r:4.5 }));
+    if (p.label){
+      const t = mk('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle' });
+      t.textContent = p.label; svg.appendChild(t);
+    }
+  });
+  svg.appendChild(g);
+
+  (spec.xticks || []).forEach(x => {
+    const t = mk('text', { class:'tk', x:X(x), y:pad.t + ph + 18, 'text-anchor':'middle' });
+    t.textContent = fmt(x); svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mk('text', { class:'tk', x:pad.l - 9, y:Y(y) + 4, 'text-anchor':'end' });
+    t.textContent = fmt(y); svg.appendChild(t);
+  });
+  return svg;
+}
+
+function dataTable(t){
+  const table = el('table', 'dtable');
+  const hr = el('tr');
+  t.head.forEach(h => { const th = el('th'); th.append(rich(String(h))); hr.appendChild(th); });
+  table.appendChild(hr);
+  t.rows.forEach(row => {
+    const tr = el('tr');
+    row.forEach(c => { const td = el('td'); td.append(rich(String(c))); tr.appendChild(td); });
+    table.appendChild(tr);
+  });
+  return table;
 }
 addEventListener('resize', fit); fit();
 
@@ -464,7 +676,7 @@ function baseSlide(cls){
   const em = el('em'); em.textContent = 'already';
   h.append(document.createTextNode('What do you '), em, document.createTextNode(' know?'));
   const sub = el('div', 'sub in'); sub.style.setProperty('--d', .3);
-  sub.appendChild(rich('Fifty-two questions, easiest to hardest. We stop wherever it gets hard — that is the useful part.'));
+  sub.appendChild(rich('Sixty-one questions, easiest to hardest. Every one is a fight. We stop wherever it gets hard — that is the useful part.'));
   const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
   hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> reveals an answer';
   left.append(eb, h, sub, hint);
@@ -480,9 +692,9 @@ function baseSlide(cls){
   const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'This is not a test.';
   const list = el('div', 'rule-list');
   const rules = [
-    ['var(--t2)', 'No calculator.', 'Everything here can be reasoned out on paper. Reach for one and I learn something too.'],
+    ['var(--t2)', 'No calculator.', 'Everything here can be reasoned out on paper, most of it slowly. Reach for one and I learn something too.'],
     ['var(--t3)', 'Skip anything.', 'A blank question is data. Guessing to be polite is not.'],
-    ['var(--t4)', 'Think out loud.', 'I am marking the reasoning, not the final number.']
+    ['var(--t4)', 'Think out loud.', 'I am marking the reasoning, not the final number. Where the rubric appears, I am marking it twice.']
   ];
   rules.forEach((r, i)=>{
     const row = el('div', 'in'); row.style.setProperty('--d', .15 + i * .12);
@@ -495,8 +707,8 @@ function baseSlide(cls){
   left.append(h2, list);
 
   const right = el('div', 'count in'); right.style.setProperty('--d', .35);
-  right.innerHTML = '<div class="big">52<span>questions</span></div>' +
-    '<div class="fine">in five tiers, roughly a minute each. The first is ninth-grade algebra; the last is Calc AB.</div>' +
+  right.innerHTML = '<div class="big">61<span>questions</span></div>' +
+    '<div class="fine">in five tiers, and none of them are warm-ups after the first six. The first tier is ninth-grade algebra; the last is past the first month of Calc AB.</div>' +
     '<div class="fine">We stop at the first tier that fights back. Everything past that is next month\'s problem.</div>';
   s.append(left, right);
 })();
@@ -531,7 +743,7 @@ TIERS.forEach(tier=>{
   s.appendChild(wrap);
 
   QS.filter(q=>q.t === tier.n).forEach(q=>{
-    const qs = baseSlide('q');
+    const qs = baseSlide('q' + ((q.fig || q.table) ? ' wide' : ''));
     const color = tier.color;
 
     const chrome = el('div', 'chrome');
@@ -542,6 +754,7 @@ TIERS.forEach(tier=>{
     qs.appendChild(chrome);
 
     const body = el('div', 'body');
+    const grid = el('div', 'qgrid' + ((q.fig || q.table) ? '' : ' solo'));
     const head = el('div', 'qhead');
     const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .1);
     prompt.append(rich(q.prompt));
@@ -551,11 +764,17 @@ TIERS.forEach(tier=>{
       m.appendChild(tex(q.math, true));
       head.appendChild(m);
     }
-    body.appendChild(head);
+    grid.appendChild(head);
+    if (q.fig || q.table){
+      const fig = el('div', 'fig in'); fig.style.setProperty('--d', .3);
+      fig.appendChild(q.fig ? graph(q.fig) : dataTable(q.table));
+      grid.appendChild(fig);
+    }
+    body.appendChild(grid);
     const ab = el('div', 'answer-block');
     const ansRule = el('div', 'ans-rule'); ansRule.style.background = color;
     ab.appendChild(ansRule);
-    const answer = el('div', 'answer ready');
+    const answer = el('div', 'answer ready' + (q.ans.length > 28 ? ' long' : ''));
     const lead = el('div', 'lead'); lead.textContent = 'answer';
     const val = el('div', 'val');
     val.appendChild(tex(q.ans, false));
@@ -563,6 +782,11 @@ TIERS.forEach(tier=>{
     const note = el('div', 'note ready');
     note.appendChild(rich(q.note));
     ab.append(answer, note);
+    if (q.why){
+      const why = el('div', 'why');
+      why.append(el('i'), rich(q.why));
+      ab.append(why);
+    }
     body.appendChild(ab);
     qs.appendChild(body);
 
@@ -597,9 +821,9 @@ TIERS.forEach(tier=>{
   const rows = el('div', 'rows');
   const plan = [
     ['var(--t1)', 'Tier 1 stops you', 'Two weeks of algebra repair before anything else. Polishing above a cracked base wastes the year.'],
-    ['var(--t2)', 'Tier 2 stops you', 'Start at Unit 1.1 and move fast through the review sections.'],
-    ['var(--t3)', 'Tier 3 stops you', 'Start Unit 2, but drill 1.7–1.11 first — domain and asymptotes keep coming back.'],
-    ['var(--t4)', 'Tier 4 stops you', 'Start Unit 3 on the unit circle alone, ten minutes a night, until it is instant.'],
+    ['var(--t2)', 'Tier 2 stops you', 'Start at Unit 1.1 and move fast through the review sections — and drill graph reading, which tier 2 grades separately.'],
+    ['var(--t3)', 'Tier 3 stops you', 'Start Unit 2, but drill 1.7–1.11 first — domain and asymptotes keep coming back, and tier 3 charges for them.'],
+    ['var(--t4)', 'Tier 4 stops you', 'Start Unit 3 on the unit circle alone, ten minutes a night, until it is instant. Then inequalities and polar rates.'],
     ['var(--t5)', 'Nothing stops you', 'AP Precalculus is largely revision for you. Push straight into limits and derivative rules.']
   ];
   plan.forEach((p, i)=>{

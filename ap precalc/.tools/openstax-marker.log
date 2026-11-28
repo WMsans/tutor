@@ -1,0 +1,524 @@
+2026-11-27 16:12:10,987 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:12:13,545 [INFO] marker: Table processing stats: {'tables_ocr': 3, 'tables_total': 3}
+openstax-precalculus-2e.pdf 1-8 (8s)
+2026-11-27 16:12:17,525 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:12:18,241 [INFO] marker: Table processing stats: {'tables_ocr': 4, 'tables_total': 1}
+openstax-precalculus-2e.pdf 9-16 (12s)
+2026-11-27 16:12:23,591 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:12:31,335 [INFO] marker: Table processing stats: {'tables_ocr': 17, 'tables_total': 13}
+openstax-precalculus-2e.pdf 17-24 (26s)
+2026-11-27 16:12:38,893 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:12:45,350 [INFO] marker: Table processing stats: {'tables_ocr': 23, 'tables_total': 6}
+openstax-precalculus-2e.pdf 25-32 (40s)
+2026-11-27 16:12:47,802 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:12:54,533 [INFO] marker: Table processing stats: {'tables_ocr': 29, 'tables_total': 6}
+openstax-precalculus-2e.pdf 33-40 (49s)
+2026-11-27 16:13:02,101 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:13:10,686 [INFO] marker: Table processing stats: {'tables_ocr': 38, 'tables_total': 9}
+openstax-precalculus-2e.pdf 41-48 (65s)
+2026-11-27 16:13:16,373 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:13:20,814 [INFO] marker: Table processing stats: {'tables_ocr': 43, 'tables_total': 5}
+openstax-precalculus-2e.pdf 49-56 (75s)
+2026-11-27 16:13:29,191 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:13:37,428 [INFO] marker: Table processing stats: {'tables_ocr': 47, 'tables_total': 4}
+openstax-precalculus-2e.pdf 57-64 (92s)
+2026-11-27 16:13:41,726 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:13:49,251 [INFO] marker: Table processing stats: {'tables_ocr': 49, 'tables_total': 2}
+openstax-precalculus-2e.pdf 65-72 (103s)
+2026-11-27 16:13:55,676 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:14:02,787 [INFO] marker: Table processing stats: {'tables_ocr': 56, 'tables_total': 7}
+openstax-precalculus-2e.pdf 73-80 (117s)
+2026-11-27 16:14:08,896 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:14:16,352 [INFO] marker: Table processing stats: {'tables_ocr': 59, 'tables_total': 3}
+openstax-precalculus-2e.pdf 81-88 (131s)
+2026-11-27 16:14:27,586 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:14:36,864 [INFO] marker: Table processing stats: {'tables_ocr': 68, 'tables_total': 9}
+openstax-precalculus-2e.pdf 89-96 (151s)
+2026-11-27 16:14:42,642 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:14:49,352 [INFO] marker: Table processing stats: {'tables_ocr': 73, 'tables_total': 5}
+openstax-precalculus-2e.pdf 97-104 (164s)
+2026-11-27 16:14:56,683 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:15:03,982 [INFO] marker: Table processing stats: {'tables_ocr': 81, 'tables_total': 8}
+openstax-precalculus-2e.pdf 105-112 (178s)
+2026-11-27 16:15:10,547 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:15:18,738 [INFO] marker: Table processing stats: {'tables_ocr': 92, 'tables_total': 11}
+openstax-precalculus-2e.pdf 113-120 (193s)
+2026-11-27 16:15:26,968 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:15:34,370 [INFO] marker: Table processing stats: {'tables_ocr': 101, 'tables_total': 9}
+openstax-precalculus-2e.pdf 121-128 (209s)
+2026-11-27 16:15:38,590 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:15:46,420 [INFO] marker: Table processing stats: {'tables_ocr': 105, 'tables_total': 4}
+openstax-precalculus-2e.pdf 129-136 (221s)
+2026-11-27 16:15:56,686 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:16:06,913 [INFO] marker: Table processing stats: {'tables_ocr': 113, 'tables_total': 8}
+openstax-precalculus-2e.pdf 137-144 (241s)
+2026-11-27 16:16:12,678 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:16:19,728 [INFO] marker: Table processing stats: {'tables_ocr': 117, 'tables_total': 4}
+openstax-precalculus-2e.pdf 145-152 (254s)
+2026-11-27 16:16:28,275 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:16:33,552 [INFO] marker: Table processing stats: {'tables_ocr': 120, 'tables_total': 3}
+openstax-precalculus-2e.pdf 153-160 (268s)
+2026-11-27 16:16:41,496 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:16:47,371 [INFO] marker: Table processing stats: {'tables_ocr': 122, 'tables_total': 2}
+openstax-precalculus-2e.pdf 161-168 (282s)
+2026-11-27 16:16:51,219 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:16:58,207 [INFO] marker: Table processing stats: {'tables_ocr': 125, 'tables_total': 3}
+openstax-precalculus-2e.pdf 169-176 (292s)
+2026-11-27 16:17:04,345 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:17:12,162 [INFO] marker: Table processing stats: {'tables_ocr': 127, 'tables_total': 2}
+openstax-precalculus-2e.pdf 177-184 (306s)
+2026-11-27 16:17:21,767 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:17:28,919 [INFO] marker: Table processing stats: {'tables_ocr': 142, 'tables_total': 15}
+openstax-precalculus-2e.pdf 185-192 (323s)
+2026-11-27 16:17:34,060 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:17:41,476 [INFO] marker: Table processing stats: {'tables_ocr': 143, 'tables_total': 1}
+openstax-precalculus-2e.pdf 193-200 (336s)
+2026-11-27 16:17:47,449 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:17:53,433 [INFO] marker: Table processing stats: {'tables_ocr': 145, 'tables_total': 2}
+openstax-precalculus-2e.pdf 201-208 (348s)
+2026-11-27 16:17:59,898 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:18:06,239 [INFO] marker: Table processing stats: {'tables_ocr': 149, 'tables_total': 4}
+openstax-precalculus-2e.pdf 209-216 (360s)
+2026-11-27 16:18:10,767 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:18:19,160 [INFO] marker: Table processing stats: {'tables_ocr': 153, 'tables_total': 4}
+openstax-precalculus-2e.pdf 217-224 (374s)
+2026-11-27 16:18:24,628 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:18:28,508 [INFO] marker: Table processing stats: {'tables_ocr': 163, 'tables_total': 10}
+openstax-precalculus-2e.pdf 225-232 (383s)
+2026-11-27 16:18:35,330 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:18:42,503 [INFO] marker: Table processing stats: {'tables_ocr': 174, 'tables_total': 11}
+openstax-precalculus-2e.pdf 233-240 (397s)
+2026-11-27 16:18:51,655 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:19:00,099 [INFO] marker: Table processing stats: {'tables_ocr': 189, 'tables_total': 15}
+openstax-precalculus-2e.pdf 241-248 (414s)
+2026-11-27 16:19:09,177 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:19:16,892 [INFO] marker: Table processing stats: {'tables_ocr': 203, 'tables_total': 14}
+openstax-precalculus-2e.pdf 249-256 (431s)
+2026-11-27 16:19:20,499 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:19:29,222 [INFO] marker: Table processing stats: {'tables_ocr': 206, 'tables_total': 3}
+openstax-precalculus-2e.pdf 257-264 (443s)
+2026-11-27 16:19:35,045 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:19:43,085 [INFO] marker: Table processing stats: {'tables_ocr': 209, 'tables_total': 3}
+openstax-precalculus-2e.pdf 265-272 (457s)
+2026-11-27 16:19:45,882 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:19:53,573 [INFO] marker: Table processing stats: {'tables_ocr': 210, 'tables_total': 1}
+openstax-precalculus-2e.pdf 273-280 (468s)
+2026-11-27 16:20:02,424 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:20:10,538 [INFO] marker: Table processing stats: {'tables_ocr': 216, 'tables_total': 6}
+openstax-precalculus-2e.pdf 281-288 (485s)
+2026-11-27 16:20:16,632 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:20:24,630 [INFO] marker: Table processing stats: {'tables_ocr': 218, 'tables_total': 2}
+openstax-precalculus-2e.pdf 289-296 (499s)
+2026-11-27 16:20:32,356 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:20:41,275 [INFO] marker: Table processing stats: {'tables_ocr': 222, 'tables_total': 4}
+openstax-precalculus-2e.pdf 297-304 (515s)
+2026-11-27 16:20:44,697 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:20:52,186 [INFO] marker: Table processing stats: {'tables_ocr': 224, 'tables_total': 2}
+openstax-precalculus-2e.pdf 305-312 (526s)
+2026-11-27 16:20:58,288 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:21:04,728 [INFO] marker: Table processing stats: {'tables_ocr': 226, 'tables_total': 2}
+openstax-precalculus-2e.pdf 313-320 (539s)
+2026-11-27 16:21:13,128 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:21:22,989 [INFO] marker: Table processing stats: {'tables_ocr': 233, 'tables_total': 7}
+openstax-precalculus-2e.pdf 321-328 (557s)
+2026-11-27 16:21:30,112 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:21:39,895 [INFO] marker: Table processing stats: {'tables_ocr': 237, 'tables_total': 4}
+openstax-precalculus-2e.pdf 329-336 (574s)
+2026-11-27 16:21:42,834 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:21:51,528 [INFO] marker: Table processing stats: {'tables_ocr': 238, 'tables_total': 1}
+openstax-precalculus-2e.pdf 337-344 (586s)
+2026-11-27 16:21:59,239 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:22:09,450 [INFO] marker: Table processing stats: {'tables_ocr': 246, 'tables_total': 8}
+openstax-precalculus-2e.pdf 345-352 (604s)
+2026-11-27 16:22:18,095 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 353-360 (620s)
+2026-11-27 16:22:31,471 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:22:38,263 [INFO] marker: Table processing stats: {'tables_ocr': 247, 'tables_total': 1}
+openstax-precalculus-2e.pdf 361-368 (632s)
+2026-11-27 16:22:44,990 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:22:52,657 [INFO] marker: Table processing stats: {'tables_ocr': 248, 'tables_total': 1}
+openstax-precalculus-2e.pdf 369-376 (647s)
+2026-11-27 16:22:55,674 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:23:03,993 [INFO] marker: Table processing stats: {'tables_ocr': 249, 'tables_total': 1}
+openstax-precalculus-2e.pdf 377-384 (658s)
+2026-11-27 16:23:14,685 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:23:24,352 [INFO] marker: Table processing stats: {'tables_ocr': 255, 'tables_total': 6}
+openstax-precalculus-2e.pdf 385-392 (679s)
+2026-11-27 16:23:33,624 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:23:40,090 [INFO] marker: Table processing stats: {'tables_ocr': 257, 'tables_total': 2}
+openstax-precalculus-2e.pdf 393-400 (694s)
+2026-11-27 16:23:53,687 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:24:02,344 [INFO] marker: Table processing stats: {'tables_ocr': 259, 'tables_total': 2}
+openstax-precalculus-2e.pdf 401-408 (717s)
+2026-11-27 16:24:09,084 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:24:16,620 [INFO] marker: Table processing stats: {'tables_ocr': 266, 'tables_total': 7}
+openstax-precalculus-2e.pdf 409-416 (731s)
+2026-11-27 16:24:23,332 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:24:33,291 [INFO] marker: Table processing stats: {'tables_ocr': 279, 'tables_total': 13}
+openstax-precalculus-2e.pdf 417-424 (748s)
+2026-11-27 16:24:42,668 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:24:50,381 [INFO] marker: Table processing stats: {'tables_ocr': 286, 'tables_total': 7}
+openstax-precalculus-2e.pdf 425-432 (765s)
+2026-11-27 16:24:59,955 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:25:08,416 [INFO] marker: Table processing stats: {'tables_ocr': 295, 'tables_total': 9}
+openstax-precalculus-2e.pdf 433-440 (783s)
+2026-11-27 16:25:17,199 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:25:24,804 [INFO] marker: Table processing stats: {'tables_ocr': 302, 'tables_total': 7}
+openstax-precalculus-2e.pdf 441-448 (799s)
+2026-11-27 16:25:31,797 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:25:39,347 [INFO] marker: Table processing stats: {'tables_ocr': 308, 'tables_total': 6}
+openstax-precalculus-2e.pdf 449-456 (814s)
+2026-11-27 16:25:43,542 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:25:52,016 [INFO] marker: Table processing stats: {'tables_ocr': 311, 'tables_total': 3}
+openstax-precalculus-2e.pdf 457-464 (826s)
+2026-11-27 16:25:57,341 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:26:05,072 [INFO] marker: Table processing stats: {'tables_ocr': 313, 'tables_total': 2}
+openstax-precalculus-2e.pdf 465-472 (839s)
+2026-11-27 16:26:06,378 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:26:15,603 [INFO] marker: Table processing stats: {'tables_ocr': 315, 'tables_total': 2}
+openstax-precalculus-2e.pdf 473-480 (850s)
+2026-11-27 16:26:20,024 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:26:30,611 [INFO] marker: Table processing stats: {'tables_ocr': 323, 'tables_total': 8}
+openstax-precalculus-2e.pdf 481-488 (865s)
+2026-11-27 16:26:35,131 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:26:44,574 [INFO] marker: Table processing stats: {'tables_ocr': 333, 'tables_total': 10}
+openstax-precalculus-2e.pdf 489-496 (879s)
+2026-11-27 16:26:46,135 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:26:56,744 [INFO] marker: Table processing stats: {'tables_ocr': 340, 'tables_total': 7}
+openstax-precalculus-2e.pdf 497-504 (891s)
+2026-11-27 16:27:02,791 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:27:10,813 [INFO] marker: Table processing stats: {'tables_ocr': 352, 'tables_total': 12}
+openstax-precalculus-2e.pdf 505-512 (905s)
+2026-11-27 16:27:14,650 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:27:20,222 [INFO] marker: Table processing stats: {'tables_ocr': 359, 'tables_total': 7}
+openstax-precalculus-2e.pdf 513-520 (914s)
+2026-11-27 16:27:27,043 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:27:34,749 [INFO] marker: Table processing stats: {'tables_ocr': 373, 'tables_total': 14}
+openstax-precalculus-2e.pdf 521-528 (929s)
+2026-11-27 16:27:43,366 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:27:52,545 [INFO] marker: Table processing stats: {'tables_ocr': 379, 'tables_total': 6}
+openstax-precalculus-2e.pdf 529-536 (947s)
+2026-11-27 16:28:00,703 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:28:06,725 [INFO] marker: Table processing stats: {'tables_ocr': 384, 'tables_total': 5}
+openstax-precalculus-2e.pdf 537-544 (961s)
+2026-11-27 16:28:13,871 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:28:19,038 [INFO] marker: Table processing stats: {'tables_ocr': 386, 'tables_total': 2}
+openstax-precalculus-2e.pdf 545-552 (973s)
+2026-11-27 16:28:25,634 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:28:32,343 [INFO] marker: Table processing stats: {'tables_ocr': 387, 'tables_total': 1}
+openstax-precalculus-2e.pdf 553-560 (987s)
+2026-11-27 16:28:38,788 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:28:46,803 [INFO] marker: Table processing stats: {'tables_ocr': 393, 'tables_total': 6}
+openstax-precalculus-2e.pdf 561-568 (1001s)
+2026-11-27 16:28:49,136 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:28:54,400 [INFO] marker: Table processing stats: {'tables_ocr': 394, 'tables_total': 1}
+openstax-precalculus-2e.pdf 569-576 (1009s)
+2026-11-27 16:29:00,590 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:29:08,566 [INFO] marker: Table processing stats: {'tables_ocr': 397, 'tables_total': 3}
+openstax-precalculus-2e.pdf 577-584 (1023s)
+2026-11-27 16:29:14,772 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:29:22,680 [INFO] marker: Table processing stats: {'tables_ocr': 402, 'tables_total': 5}
+openstax-precalculus-2e.pdf 585-592 (1037s)
+2026-11-27 16:29:27,098 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:29:34,512 [INFO] marker: Table processing stats: {'tables_ocr': 403, 'tables_total': 1}
+openstax-precalculus-2e.pdf 593-600 (1049s)
+2026-11-27 16:29:41,913 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:29:50,530 [INFO] marker: Table processing stats: {'tables_ocr': 409, 'tables_total': 6}
+openstax-precalculus-2e.pdf 601-608 (1065s)
+2026-11-27 16:29:54,574 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:30:00,265 [INFO] marker: Table processing stats: {'tables_ocr': 411, 'tables_total': 2}
+openstax-precalculus-2e.pdf 609-616 (1074s)
+2026-11-27 16:30:06,071 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:30:11,291 [INFO] marker: Table processing stats: {'tables_ocr': 416, 'tables_total': 5}
+openstax-precalculus-2e.pdf 617-624 (1086s)
+2026-11-27 16:30:17,841 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:30:23,638 [INFO] marker: Table processing stats: {'tables_ocr': 418, 'tables_total': 2}
+openstax-precalculus-2e.pdf 625-632 (1098s)
+2026-11-27 16:30:33,041 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:30:39,947 [INFO] marker: Table processing stats: {'tables_ocr': 419, 'tables_total': 1}
+openstax-precalculus-2e.pdf 633-640 (1114s)
+2026-11-27 16:30:50,418 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:30:59,461 [INFO] marker: Table processing stats: {'tables_ocr': 426, 'tables_total': 7}
+openstax-precalculus-2e.pdf 641-648 (1134s)
+2026-11-27 16:31:07,868 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 649-656 (1149s)
+2026-11-27 16:31:24,924 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:31:32,866 [INFO] marker: Table processing stats: {'tables_ocr': 428, 'tables_total': 2}
+openstax-precalculus-2e.pdf 657-664 (1167s)
+2026-11-27 16:31:38,464 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:31:45,508 [INFO] marker: Table processing stats: {'tables_ocr': 429, 'tables_total': 1}
+openstax-precalculus-2e.pdf 665-672 (1180s)
+2026-11-27 16:31:53,352 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:32:02,063 [INFO] marker: Table processing stats: {'tables_ocr': 433, 'tables_total': 4}
+openstax-precalculus-2e.pdf 673-680 (1196s)
+2026-11-27 16:32:08,382 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:32:16,097 [INFO] marker: Table processing stats: {'tables_ocr': 436, 'tables_total': 3}
+openstax-precalculus-2e.pdf 681-688 (1210s)
+2026-11-27 16:32:20,595 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:32:30,152 [INFO] marker: Table processing stats: {'tables_ocr': 438, 'tables_total': 2}
+openstax-precalculus-2e.pdf 689-696 (1224s)
+2026-11-27 16:32:31,579 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 697-704 (1236s)
+2026-11-27 16:32:48,020 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:32:58,022 [INFO] marker: Table processing stats: {'tables_ocr': 439, 'tables_total': 1}
+openstax-precalculus-2e.pdf 705-712 (1252s)
+2026-11-27 16:32:59,146 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:33:09,551 [INFO] marker: Table processing stats: {'tables_ocr': 440, 'tables_total': 1}
+openstax-precalculus-2e.pdf 713-720 (1264s)
+2026-11-27 16:33:15,038 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:33:25,531 [INFO] marker: Table processing stats: {'tables_ocr': 450, 'tables_total': 10}
+openstax-precalculus-2e.pdf 721-728 (1280s)
+2026-11-27 16:33:33,650 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:33:42,337 [INFO] marker: Table processing stats: {'tables_ocr': 451, 'tables_total': 1}
+openstax-precalculus-2e.pdf 729-736 (1297s)
+2026-11-27 16:33:50,390 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:34:01,048 [INFO] marker: Table processing stats: {'tables_ocr': 463, 'tables_total': 12}
+openstax-precalculus-2e.pdf 737-744 (1315s)
+2026-11-27 16:34:10,250 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:34:19,902 [INFO] marker: Table processing stats: {'tables_ocr': 469, 'tables_total': 6}
+openstax-precalculus-2e.pdf 745-752 (1334s)
+2026-11-27 16:34:27,143 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:34:37,353 [INFO] marker: Table processing stats: {'tables_ocr': 472, 'tables_total': 3}
+openstax-precalculus-2e.pdf 753-760 (1352s)
+2026-11-27 16:34:41,277 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:34:51,381 [INFO] marker: Table processing stats: {'tables_ocr': 489, 'tables_total': 17}
+openstax-precalculus-2e.pdf 761-768 (1366s)
+2026-11-27 16:35:00,471 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:35:06,197 [INFO] marker: Table processing stats: {'tables_ocr': 492, 'tables_total': 3}
+openstax-precalculus-2e.pdf 769-776 (1380s)
+2026-11-27 16:35:09,303 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:35:17,442 [INFO] marker: Table processing stats: {'tables_ocr': 494, 'tables_total': 2}
+openstax-precalculus-2e.pdf 777-784 (1392s)
+2026-11-27 16:35:23,968 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:35:28,376 [INFO] marker: Table processing stats: {'tables_ocr': 498, 'tables_total': 4}
+openstax-precalculus-2e.pdf 785-792 (1403s)
+2026-11-27 16:35:29,710 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:35:37,979 [INFO] marker: Table processing stats: {'tables_ocr': 500, 'tables_total': 2}
+openstax-precalculus-2e.pdf 793-800 (1412s)
+2026-11-27 16:35:42,929 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:35:47,600 [INFO] marker: Table processing stats: {'tables_ocr': 505, 'tables_total': 5}
+openstax-precalculus-2e.pdf 801-808 (1422s)
+2026-11-27 16:35:50,657 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:36:00,146 [INFO] marker: Table processing stats: {'tables_ocr': 508, 'tables_total': 3}
+openstax-precalculus-2e.pdf 809-816 (1435s)
+2026-11-27 16:36:07,786 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:36:17,720 [INFO] marker: Table processing stats: {'tables_ocr': 517, 'tables_total': 9}
+openstax-precalculus-2e.pdf 817-824 (1452s)
+2026-11-27 16:36:22,658 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:36:33,294 [INFO] marker: Table processing stats: {'tables_ocr': 524, 'tables_total': 7}
+openstax-precalculus-2e.pdf 825-832 (1467s)
+2026-11-27 16:36:41,593 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:36:51,291 [INFO] marker: Table processing stats: {'tables_ocr': 530, 'tables_total': 6}
+openstax-precalculus-2e.pdf 833-840 (1486s)
+2026-11-27 16:36:53,220 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:37:02,332 [INFO] marker: Table processing stats: {'tables_ocr': 531, 'tables_total': 1}
+openstax-precalculus-2e.pdf 841-848 (1497s)
+2026-11-27 16:37:08,017 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:37:15,957 [INFO] marker: Table processing stats: {'tables_ocr': 535, 'tables_total': 4}
+openstax-precalculus-2e.pdf 849-856 (1510s)
+2026-11-27 16:37:23,681 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:37:32,811 [INFO] marker: Table processing stats: {'tables_ocr': 538, 'tables_total': 3}
+openstax-precalculus-2e.pdf 857-864 (1527s)
+2026-11-27 16:37:41,973 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:37:50,112 [INFO] marker: Table processing stats: {'tables_ocr': 542, 'tables_total': 4}
+openstax-precalculus-2e.pdf 865-872 (1544s)
+2026-11-27 16:37:54,633 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:38:02,910 [INFO] marker: Table processing stats: {'tables_ocr': 543, 'tables_total': 1}
+openstax-precalculus-2e.pdf 873-880 (1557s)
+2026-11-27 16:38:07,770 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 881-888 (1571s)
+2026-11-27 16:38:23,820 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:38:29,037 [INFO] marker: Table processing stats: {'tables_ocr': 546, 'tables_total': 3}
+openstax-precalculus-2e.pdf 889-896 (1583s)
+2026-11-27 16:38:40,173 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:38:45,633 [INFO] marker: Table processing stats: {'tables_ocr': 549, 'tables_total': 3}
+openstax-precalculus-2e.pdf 897-904 (1600s)
+2026-11-27 16:38:49,768 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:38:57,720 [INFO] marker: Table processing stats: {'tables_ocr': 551, 'tables_total': 2}
+openstax-precalculus-2e.pdf 905-912 (1612s)
+2026-11-27 16:39:01,138 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 913-920 (1623s)
+2026-11-27 16:39:15,485 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:39:22,418 [INFO] marker: Table processing stats: {'tables_ocr': 555, 'tables_total': 4}
+openstax-precalculus-2e.pdf 921-928 (1637s)
+2026-11-27 16:39:28,111 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:39:34,807 [INFO] marker: Table processing stats: {'tables_ocr': 561, 'tables_total': 6}
+openstax-precalculus-2e.pdf 929-936 (1649s)
+2026-11-27 16:39:38,261 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:39:45,143 [INFO] marker: Table processing stats: {'tables_ocr': 562, 'tables_total': 1}
+openstax-precalculus-2e.pdf 937-944 (1659s)
+2026-11-27 16:39:52,010 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:40:02,872 [INFO] marker: Table processing stats: {'tables_ocr': 563, 'tables_total': 1}
+openstax-precalculus-2e.pdf 945-952 (1677s)
+2026-11-27 16:40:06,634 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:40:17,381 [INFO] marker: Table processing stats: {'tables_ocr': 568, 'tables_total': 5}
+openstax-precalculus-2e.pdf 953-960 (1692s)
+2026-11-27 16:40:18,656 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:40:29,159 [INFO] marker: Table processing stats: {'tables_ocr': 584, 'tables_total': 16}
+openstax-precalculus-2e.pdf 961-968 (1703s)
+2026-11-27 16:40:30,418 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:40:38,891 [INFO] marker: Table processing stats: {'tables_ocr': 592, 'tables_total': 8}
+openstax-precalculus-2e.pdf 969-976 (1713s)
+2026-11-27 16:40:43,703 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:40:52,619 [INFO] marker: Table processing stats: {'tables_ocr': 599, 'tables_total': 7}
+openstax-precalculus-2e.pdf 977-984 (1727s)
+2026-11-27 16:40:53,616 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:41:02,195 [INFO] marker: Table processing stats: {'tables_ocr': 608, 'tables_total': 9}
+openstax-precalculus-2e.pdf 985-992 (1736s)
+2026-11-27 16:41:07,745 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:41:18,184 [INFO] marker: Table processing stats: {'tables_ocr': 614, 'tables_total': 6}
+openstax-precalculus-2e.pdf 993-1000 (1752s)
+2026-11-27 16:41:22,664 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:41:32,148 [INFO] marker: Table processing stats: {'tables_ocr': 619, 'tables_total': 5}
+openstax-precalculus-2e.pdf 1001-1008 (1766s)
+2026-11-27 16:41:40,814 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:41:49,857 [INFO] marker: Table processing stats: {'tables_ocr': 625, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1009-1016 (1784s)
+2026-11-27 16:41:55,025 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:42:02,979 [INFO] marker: Table processing stats: {'tables_ocr': 627, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1017-1024 (1797s)
+2026-11-27 16:42:13,436 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:42:22,140 [INFO] marker: Table processing stats: {'tables_ocr': 628, 'tables_total': 1}
+openstax-precalculus-2e.pdf 1025-1032 (1816s)
+2026-11-27 16:42:27,539 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:42:35,025 [INFO] marker: Table processing stats: {'tables_ocr': 631, 'tables_total': 3}
+openstax-precalculus-2e.pdf 1033-1040 (1829s)
+2026-11-27 16:42:43,546 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:42:51,460 [INFO] marker: Table processing stats: {'tables_ocr': 632, 'tables_total': 1}
+openstax-precalculus-2e.pdf 1041-1048 (1846s)
+2026-11-27 16:42:59,255 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:43:05,559 [INFO] marker: Table processing stats: {'tables_ocr': 634, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1049-1056 (1860s)
+2026-11-27 16:43:10,054 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:43:17,620 [INFO] marker: Table processing stats: {'tables_ocr': 636, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1057-1064 (1872s)
+2026-11-27 16:43:27,166 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:43:34,885 [INFO] marker: Table processing stats: {'tables_ocr': 642, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1065-1072 (1889s)
+2026-11-27 16:43:38,534 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:43:50,454 [INFO] marker: Table processing stats: {'tables_ocr': 644, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1073-1080 (1905s)
+2026-11-27 16:43:55,472 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:44:01,220 [INFO] marker: Table processing stats: {'tables_ocr': 645, 'tables_total': 1}
+openstax-precalculus-2e.pdf 1081-1088 (1915s)
+2026-11-27 16:44:12,943 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:44:23,637 [INFO] marker: Table processing stats: {'tables_ocr': 649, 'tables_total': 4}
+openstax-precalculus-2e.pdf 1089-1096 (1938s)
+2026-11-27 16:44:28,459 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:44:36,930 [INFO] marker: Table processing stats: {'tables_ocr': 655, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1097-1104 (1951s)
+2026-11-27 16:44:42,029 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:44:52,460 [INFO] marker: Table processing stats: {'tables_ocr': 660, 'tables_total': 5}
+openstax-precalculus-2e.pdf 1105-1112 (1967s)
+2026-11-27 16:44:57,024 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:45:05,816 [INFO] marker: Table processing stats: {'tables_ocr': 665, 'tables_total': 5}
+openstax-precalculus-2e.pdf 1113-1120 (1980s)
+2026-11-27 16:45:13,386 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:45:22,406 [INFO] marker: Table processing stats: {'tables_ocr': 667, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1121-1128 (1997s)
+2026-11-27 16:45:26,395 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:45:35,372 [INFO] marker: Table processing stats: {'tables_ocr': 669, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1129-1136 (2010s)
+2026-11-27 16:45:38,924 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 1137-1144 (2023s)
+2026-11-27 16:45:55,715 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:46:02,628 [INFO] marker: Table processing stats: {'tables_ocr': 675, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1145-1152 (2037s)
+2026-11-27 16:46:10,032 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:46:18,971 [INFO] marker: Table processing stats: {'tables_ocr': 680, 'tables_total': 5}
+openstax-precalculus-2e.pdf 1153-1160 (2053s)
+2026-11-27 16:46:24,093 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:46:34,246 [INFO] marker: Table processing stats: {'tables_ocr': 685, 'tables_total': 5}
+openstax-precalculus-2e.pdf 1161-1168 (2068s)
+2026-11-27 16:46:39,099 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:46:45,759 [INFO] marker: Table processing stats: {'tables_ocr': 691, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1169-1176 (2080s)
+2026-11-27 16:46:52,966 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:46:59,226 [INFO] marker: Table processing stats: {'tables_ocr': 698, 'tables_total': 7}
+openstax-precalculus-2e.pdf 1177-1184 (2093s)
+2026-11-27 16:47:06,948 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:47:15,393 [INFO] marker: Table processing stats: {'tables_ocr': 702, 'tables_total': 4}
+openstax-precalculus-2e.pdf 1185-1192 (2110s)
+2026-11-27 16:47:22,361 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:47:31,717 [INFO] marker: Table processing stats: {'tables_ocr': 707, 'tables_total': 5}
+openstax-precalculus-2e.pdf 1193-1200 (2126s)
+2026-11-27 16:47:37,908 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:47:46,639 [INFO] marker: Table processing stats: {'tables_ocr': 709, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1201-1208 (2141s)
+2026-11-27 16:47:54,815 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:48:02,037 [INFO] marker: Table processing stats: {'tables_ocr': 710, 'tables_total': 1}
+openstax-precalculus-2e.pdf 1209-1216 (2156s)
+2026-11-27 16:48:09,457 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:48:17,132 [INFO] marker: Table processing stats: {'tables_ocr': 711, 'tables_total': 1}
+openstax-precalculus-2e.pdf 1217-1224 (2171s)
+2026-11-27 16:48:22,141 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:48:30,673 [INFO] marker: Table processing stats: {'tables_ocr': 713, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1225-1232 (2185s)
+2026-11-27 16:48:37,305 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:48:44,367 [INFO] marker: Table processing stats: {'tables_ocr': 717, 'tables_total': 4}
+openstax-precalculus-2e.pdf 1233-1240 (2199s)
+2026-11-27 16:48:55,769 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:49:03,293 [INFO] marker: Table processing stats: {'tables_ocr': 719, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1241-1248 (2217s)
+2026-11-27 16:49:05,707 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:49:14,770 [INFO] marker: Table processing stats: {'tables_ocr': 727, 'tables_total': 8}
+openstax-precalculus-2e.pdf 1249-1256 (2229s)
+2026-11-27 16:49:25,427 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:49:35,333 [INFO] marker: Table processing stats: {'tables_ocr': 734, 'tables_total': 7}
+openstax-precalculus-2e.pdf 1257-1264 (2250s)
+2026-11-27 16:49:44,703 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:49:50,612 [INFO] marker: Table processing stats: {'tables_ocr': 738, 'tables_total': 4}
+openstax-precalculus-2e.pdf 1265-1272 (2265s)
+2026-11-27 16:50:01,102 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:50:08,750 [INFO] marker: Table processing stats: {'tables_ocr': 745, 'tables_total': 7}
+openstax-precalculus-2e.pdf 1273-1280 (2283s)
+2026-11-27 16:50:20,850 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:50:30,604 [INFO] marker: Table processing stats: {'tables_ocr': 751, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1281-1288 (2305s)
+2026-11-27 16:50:39,870 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:50:51,778 [INFO] marker: Table processing stats: {'tables_ocr': 762, 'tables_total': 11}
+openstax-precalculus-2e.pdf 1289-1296 (2326s)
+2026-11-27 16:51:04,472 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:51:13,127 [INFO] marker: Table processing stats: {'tables_ocr': 768, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1297-1304 (2347s)
+2026-11-27 16:51:24,409 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:51:34,281 [INFO] marker: Table processing stats: {'tables_ocr': 776, 'tables_total': 8}
+openstax-precalculus-2e.pdf 1305-1312 (2368s)
+2026-11-27 16:51:43,510 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:51:50,848 [INFO] marker: Table processing stats: {'tables_ocr': 780, 'tables_total': 4}
+openstax-precalculus-2e.pdf 1313-1320 (2385s)
+2026-11-27 16:52:02,787 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:52:08,744 [INFO] marker: Table processing stats: {'tables_ocr': 787, 'tables_total': 7}
+openstax-precalculus-2e.pdf 1321-1328 (2403s)
+2026-11-27 16:52:17,491 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:52:24,290 [INFO] marker: Table processing stats: {'tables_ocr': 789, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1329-1336 (2418s)
+2026-11-27 16:52:32,090 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:52:42,775 [INFO] marker: Table processing stats: {'tables_ocr': 793, 'tables_total': 4}
+openstax-precalculus-2e.pdf 1337-1344 (2437s)
+2026-11-27 16:52:52,268 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:53:00,763 [INFO] marker: Table processing stats: {'tables_ocr': 799, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1345-1352 (2455s)
+2026-11-27 16:53:09,288 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:53:15,724 [INFO] marker: Table processing stats: {'tables_ocr': 800, 'tables_total': 1}
+openstax-precalculus-2e.pdf 1353-1360 (2470s)
+2026-11-27 16:53:24,975 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:53:32,536 [INFO] marker: Table processing stats: {'tables_ocr': 806, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1361-1368 (2487s)
+2026-11-27 16:53:44,403 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:53:54,625 [INFO] marker: Table processing stats: {'tables_ocr': 814, 'tables_total': 8}
+openstax-precalculus-2e.pdf 1369-1376 (2509s)
+2026-11-27 16:54:09,926 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+openstax-precalculus-2e.pdf 1377-1384 (2532s)
+2026-11-27 16:54:29,870 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:54:38,566 [INFO] marker: Table processing stats: {'tables_ocr': 816, 'tables_total': 2}
+openstax-precalculus-2e.pdf 1385-1392 (2553s)
+2026-11-27 16:54:51,059 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:55:02,893 [INFO] marker: Table processing stats: {'tables_ocr': 832, 'tables_total': 16}
+openstax-precalculus-2e.pdf 1393-1400 (2577s)
+2026-11-27 16:55:11,711 [WARNING] marker: Surya inference server unavailable (Neither docker nor podman binary found. Install Docker (https://docs.docker.com/get-docker/) or Podman (https://podman.io/) and ensure the runtime is available.); falling back to Indra full-page OCR.
+2026-11-27 16:55:16,175 [INFO] marker: Table processing stats: {'tables_ocr': 842, 'tables_total': 10}
+openstax-precalculus-2e.pdf 1401-1408 (2590s)
+2026-11-27 16:55:18,447 [INFO] marker: Table processing stats: {'tables_ocr': 848, 'tables_total': 6}
+openstax-precalculus-2e.pdf 1409-1411 (2593s)
+-> markdown/openstax-precalculus-2e.md (2960 KB)

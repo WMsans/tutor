@@ -59,7 +59,7 @@ cherry-picking only the items that match the day's sections.
 | # | Week | Class | CED topics | Homework (~2 h) |
 |---|---|---|---|---|
 | 1 | Dec 1 | **Four curve behaviours: increase, decrease, and the rate of each** | 1.1 | See below — spelled out in full. |
-| 2 | Dec 8 | Average rate of change is a secant; tables name the function type | 1.2–1.3 | OpenStax §1.3 ex 5, 7, 9, 14 — average rate of change on $[1,b]$, $[2,2+h]$, $[x,x+h]$, $[2,2+h]$. Harder than the CED's own items on purpose. Barron's §1.2–1.4; Ch. 1 MC #3, #4, #6, #7 (skip #1, which requires logs). Write-out: same table, linear or quadratic, and what in the differences tells you. |
+| 2 | Dec 8 | Average rate of change is a secant; tables name the function type | 1.2–1.3 | OpenStax §1.3 ex 5, 7, 9, 14 — average rate of change on $[1,b]$, $[2,2+h]$, $[x,x+h]$, $[2,2+h]$. Harder than the CED's own items on purpose. Barron's §1.2–1.4; Ch. 1 MC #3, #4, #6 (skip #1, which requires logs). Write-out: same table, linear or quadratic, and what in the differences tells you. |
 | 3 | Dec 15 | Polynomials: relative extrema, rates of change, and end behaviour | 1.4, 1.6 | OpenStax §3.3–3.4 selected (end behaviour, turning points); Barron's §2.1, §2.3 and matching Ch. 2 MC items. Write-out: from degree and leading coefficient, argue both ends in limit notation and the ceiling on turning points. |
 | 4 | Dec 22 | Polynomials: real & complex zeros, multiplicities, graph shape, and inequalities | 1.5 | OpenStax §3.4 and §3.6 exercises (factoring, multiplicities, complex zeros); Barron's §2.2, §2.4 (seven-step graphing procedure), §2.6 (polynomial inequalities — OpenStax omits these), and remaining Ch. 2 MC. Write-out: graph → possible expression, ends and multiplicities argued. |
 | 5 | Dec 29 | Rational functions: end behaviour, zeros, and rational inequalities | 1.7–1.8 | OpenStax §3.7 exercises on end behaviour and zeros; Barron's §3.2, §3.5, §3.7 (rational inequalities — OpenStax omits these), and selected Ch. 3 MC. |
@@ -150,14 +150,15 @@ and the rate of that change; both are readable from the factors — then the hom
 ### Class 1 homework, in full
 
 - **Drill, 3 × 10 min:** sign flip in an inequality, absolute value with two cases, and
-  factoring into $(x-r)$ form. Two minutes each, five items each, answers on the back.
-- **Graph reading:** OpenStax §1.3 exercises 18–25 (pdf p.77–78; skip 16–17, which are
-  AROC for Class 2). The graphs are images, not text, so hand over the rendered pages —
-  the markdown has only figure placeholders. Add a concavity / rate-of-change label to
-  each interval yourself, since OpenStax §1.3 asks only for increasing/decreasing.
-- **AP wording:** three custom or CED sample-exam (pdf p.141) multiple-choice items in
-  the CED's own voice on concavity and rate-of-change wording (do not use Barron's Ch. 1
-  MC #1–5 here: #1 needs logarithms and #3–4 are Class 2 material).
+  factoring (Barron's Prior Knowledge examples). Two minutes each, five items each,
+  answers on the back.
+- **Graph reading:** Barron's Figure 1.15 (pdf p.63) opens the set, answered the way
+  Barron's answers it, then OpenStax §1.3 exercises 18–25 (pdf p.77–78; skip 16–17, which
+  are AROC for Class 2). The graphs are images, not text, so hand over the rendered pages.
+  Ask for the rate-of-change label on each interval as well, since neither book asks for it.
+- **Multiple choice:** the CED sample exam's own #2 (pdf p.141), then Barron's Ch. 1 MC #7
+  and Practice Test 1 #24. Barron's has no graph-concavity item, and #1 and #3–4 are not
+  Class 1 material (#1 needs logarithms; #3–4 are average rates of change).
 - **Write-out:** sketch a graph on $[0,6]$ that is increasing at a decreasing rate on
   $(0,3)$ and decreasing at an increasing rate on $(3,6)$, then describe both ends in
   limit notation. The CED asks this in reverse, so he answers it in reverse.

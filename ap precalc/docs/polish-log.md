@@ -54,3 +54,69 @@ limit before implicit differentiation.
    quote instead of the first folded the note into the answer string. Rebuilt the
    whole question array from source rather than patching it, then re-verified:
    52 questions, 52 answers, 52 notes, every slide screenshotted.
+
+---
+
+# Polish log — Lecture 1 (`Lecture 1 - Four Curve Behaviours.html`)
+
+Inherited the approved Manim near-black / Computer Modern (`KaTeX_Main`) / `1280×720`
+system from `First Class Diagnostic.html` (recorded in `direction-approved.md`).
+Added two real time-driven `requestAnimationFrame` 3b1b scenes (Play/Pause, interactive
+scrubber, live tangent slope & regime readout), 1 interactive Worked Example, 6 ramped
+Practice slides with keypress `A` reveal, and 1 Closing Summary & Homework slide.
+
+## Round 1 — first render, critical fixes
+
+1. **Stray IIFE `()` after `PRACTICES.forEach(...)`** threw a `TypeError` before Slide 12
+   and the navigation setup ran, leaving `#stage` blank on initial load. Caught via
+   Node DOM-stub check and fixed.
+2. **Slide 8 (`Practice 3`) & Slide 4 (`Explain 3`) vertical collision**: `.q .body`
+   centered tall MC + answer stacks onto the top `.chrome` chip and bottom `.rail`, and
+   Slide 4's limit box overlapped the footer hint. Tightened `.explain` / `.q.has-choices`
+   padding, prompt/choice sizes, and `.wstep` spacing.
+3. **Black-filled SVG curves & invisible ticks on Slides 1 & 9**: `.fig .cv` and
+   `.fig text` only matched inside `.fig`, leaving SVGs in `.title-fig` and `.mc-figs`
+   with default black fill. Unified under `.gsvg`.
+
+Also fixed `.why` flex-child splitting around inline `$math$` by wrapping `rich(q.why)` in
+a single `<span>`, and added `minmax(0, ...)` on `.qgrid` so wide KaTeX answers never squash
+the right-hand graph.
+
+## Round 2 — after fixes (all 12 slides inspected in headless Chromium)
+
+1. **Slide 6 (`Practice 1`) answer clipped on right**: 2-column `\begin{aligned}` pushed
+   past the left column divider. Stacked the 4 intervals vertically at compact `23px`.
+2. **Slide 4 (`Explain 3`) limit wrap & Slide 3 orphan `).`**: Wrapped each limit in its own
+   `white-space: nowrap` container inside `.limit-box`, and tightened Slide 3 card copy to
+   eliminate the orphan `).`.
+3. **Slide 2 (`Explain 1`) live `m = +0.72` label touched tangent line**: Added `#0a0b0d`
+   halo (`paint-order: stroke`) and slope-sign horizontal offset on `slopeTag`.
+
+Also shortened Slide 12 footer line to eliminate the trailing `1.1.` orphan line.
+
+## Round 3 — final inspection
+
+Rebuilt `dist/Lecture 1 - Four Curve Behaviours.html` (0.7 MB, single self-contained
+offline file with inlined KaTeX CSS/JS/woff2) and verified all updated slides (`2`, `3`,
+`4`, `6`, `12` plus regime 4 at `t=0.82`) in headless Chromium at `1280×720`. Zero
+overlaps, zero clipping, and clean legibility across all 12 slides. Note: `design_lint.py`
+automated DOM check skipped because Python `playwright` is not installed in this
+environment; verification performed via Node JS checks + headless Chromium screenshots.
+
+## Round 4 — expanded to 26 slides for a full 60-minute class + Rate of Change bridge
+
+Added diagnostic debrief + 2 algebra warm-ups (inequality sign flip, cancelled hole domain),
+2 new interactive 3b1b rate-of-change scenes (Secant → Tangent `h → 0`, and Equal-Step
+Secants Prove Concavity with live slope bar chart), 2 new Worked Examples, and 4 new
+Rate of Change practice slides (total: 26 slides across 3 structured blocks + opener/close).
+
+Inspected all new/updated slides in headless Chromium and fixed:
+1. **Slide 7 (`Explain 2`) bar-label collision & equal adjacent steps**: switched from
+   8 symmetric cosine steps to 6 steps of `Δx = 1` on `0.2x³ - 0.9x² + 3.5` (inflection
+   at `x = 1.5`), giving strictly decreasing slopes (`+1.1 → -0.7 → -1.3`) then strictly
+   increasing slopes (`-1.3 → -0.7 → +1.1 → +4.1`), and moved the bar-chart caption into
+   its own clear band above the `+4.1` bar.
+2. **Slide 6 (`Explain 1`) & Slide 7 headings**: tightened to single lines.
+3. **Slides 8, 9, 23 (`Example 1`, `Practice 1`, `Example 3`)**: aligned multi-part
+   answers with `\begin{aligned}` so `[3, 6]: 1/3` and `concave down` never split across
+   lines, and nudged `(0, 1)` label into clear space on Slide 23.

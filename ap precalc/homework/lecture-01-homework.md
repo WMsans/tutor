@@ -1,9 +1,5 @@
 # Lecture 1 Homework
 
-CED 1.1. Two hours, in four sessions of 30 minutes. Do one session a night. Mark your own work with the answer key before Class 2, which opens with an eight-minute check on this packet. A score of 80% or better banks the topic.
-
-## Session 1 (30 minutes)
-
 ### Inequalities
 
 Solve each inequality. No calculator.
@@ -16,20 +12,20 @@ Solve each inequality. No calculator.
 
 ### Reading a graph
 
-Use the graph of the function shown in Figure 1.15.
+Use the graph of the function shown below.
 
 1. Identify the intervals where the function is increasing and the intervals where it is decreasing.
 2. State whether the rate of change is increasing or decreasing on each of those intervals.
 
-![Figure 1.15](figures/barrons-fig-1.15.png){height=4.2in}
+![Graph of a function](figures/barrons-fig-1.15.png){height=4.2in}
 
 <!-- pagebreak -->
 
-Exercises 18 to 21 of OpenStax *Precalculus 2e*, §1.3 (page 77). Do the same two things for each graph. Skip 16 and 17, which ask for average rates of change and belong to Class 2.
+Exercises 18 to 21 below. Do the same two things for each graph. Skip 16 and 17, which ask for average rates of change and belong to Class 2.
 
-![OpenStax §1.3 Exercises 18–23](figures/openstax-1.3-ex18-23.png){height=5.1in}
+![Exercises 18–23](figures/openstax-1.3-ex18-23.png){height=5.1in}
 
-## Session 2 (30 minutes)
+<!-- pagebreak -->
 
 ### Absolute value equations
 
@@ -43,16 +39,16 @@ Solve each equation. Write both cases before you solve either one.
 
 ### Reading more graphs
 
-Exercises 22 to 25 of OpenStax *Precalculus 2e*, §1.3 (pages 77–78). Figure 16 is used for 22 and 23; Figure 17, below, for 24 and 25.
+Exercises 22 to 25 below. The figure below is used for 24 and 25.
 
 - **22.** Estimate the intervals where the function is increasing or decreasing. Then state whether the rate of change is increasing or decreasing on each interval.
 - **23.** Estimate the point or points at which the graph of $f$ has a local maximum or a local minimum.
 - **24.** Assuming the complete graph is shown, estimate the intervals where the function is increasing or decreasing. Then state whether the rate of change is increasing or decreasing on each interval.
 - **25.** Assuming the complete graph is shown, estimate the absolute maximum and the absolute minimum. Give both coordinates.
 
-![OpenStax §1.3 Figure 17 (Exercises 24–25)](figures/openstax-1.3-ex24-25.png){height=2.9in}
+![Graph (Exercises 24–25)](figures/openstax-1.3-ex24-25.png){height=2.9in}
 
-## Session 3 (30 minutes)
+<!-- pagebreak -->
 
 ### Factoring
 
@@ -68,7 +64,7 @@ Factor each of the following polynomials.
 
 No calculator. Read all four choices before you choose.
 
-**1.** *(CED sample exam, #2)*
+**1.**
 
 ![Graph of y = W(t)](figures/ced-q2-graph-w.png){height=2.6in}
 
@@ -79,7 +75,7 @@ The depth of water, in feet, at a certain place in a lake is modeled by a functi
 - (C) $(0, 3)$ and $(18, 30)$ only
 - (D) $(0, 6)$ and $(18, 30)$
 
-**2.** *(Barron's, Chapter 1 Multiple-Choice, #7)*
+**2.**
 
 Given the table of values below, which of the following best describes the behavior of the graph of the function in the interval $1 \le x \le 6$?
 
@@ -92,7 +88,7 @@ Given the table of values below, which of the following best describes the behav
 - (C) decreasing, concave down
 - (D) decreasing, concave up
 
-**3.** *(Barron's, Practice Test 1, #24)*
+**3.**
 
 Use the graph of $h(x)$ below to determine the intervals where $h(x)$ is increasing and where $h(x)$ is decreasing.
 
@@ -103,7 +99,7 @@ Use the graph of $h(x)$ below to determine the intervals where $h(x)$ is increas
 - (C) Increasing: $(0, \infty)$; decreasing: $(-\infty, 0)$
 - (D) Increasing: $(-1, \infty)$; decreasing: $(-\infty, -1)$
 
-## Session 4 (30 minutes)
+<!-- pagebreak -->
 
 ### Write-out
 

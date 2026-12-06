@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — Lecture 2: Polynomials, Relative Extrema &amp; End Behaviour</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<!--
+  Form 5 Questions (huashu-design):
+  - Narrative role: Full 60-minute Class 3 deck (22 slides), format explain -> example -> practice:
+      Opener, bridge, spaced warm-ups (1-4)
+      -> Part I: relative extrema & rates of change, CED 1.4 (5-13)
+      -> Part II: end behaviour, CED 1.6 (14-21)
+      -> Closing grammar & homework (22)
+  - Source spine: Barron's Ch. 2 (§2.1, §2.3, §2.4, Ch. 2 MC) and OpenStax §3.3, with the CED's
+    own sample items. Every stem and every number is the book's.
+  - Viewing distance: Laptop / screen-share (~1 m), 1280x720 scaled canvas (--k), matching First Class Diagnostic.html.
+  - Visual temperature: Quiet chalkboard authority (#0a0b0d), Computer Modern (KaTeX_Main) across prose & math, Manim accents encoding direction & end behaviour.
+  - Capacity: 22 slides, 1 core visual event per slide, zero scroll, generous margins.
+  - Visual motif: A tangent slope crossing zero stamps a turning point; a zoom-out collapses Barron's cubic onto its leading term.
+-->
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; /* inc + inc (concave up) */
+  --t2:#58c4dd; /* inc + dec (concave down) */
+  --t3:#f4d345; /* dec + dec (concave up) */
+  --t4:#b07fd0; /* accent / example / limits */
+  --t5:#fc6255; /* dec + inc (concave down) */
+  --ok:#83c167;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+
+.slide{position:absolute;inset:0;padding:56px 72px 48px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* ---------- motion vocabulary ---------- */
+.in{opacity:0;animation:in .58s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(8px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .58s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .68s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- chrome & footer ---------- */
+.chrome{position:absolute;inset:40px 72px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+.slide-tag{font-size:16px;letter-spacing:.08em;color:var(--faint)}
+
+.foot{position:absolute;left:72px;right:72px;bottom:26px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:4px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:11px}
+.rail i{display:block;background:#2f353b;width:11px;height:3px;border-radius:2px;transition:height .3s var(--ease),box-shadow .3s}
+.rail i.past{height:6px}
+.rail i.now{height:11px;box-shadow:0 0 12px -1px currentColor}
+.foot-right{display:flex;align-items:center;gap:22px}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.reveal-hint kbd,.kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+.slide.revealed .reveal-hint{opacity:0}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- Slide 1: Title ---------- */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:20px}
+.title h1{font-weight:400;font-size:58px;line-height:1.08;letter-spacing:-.01em}
+.title h1 em{font-style:italic;color:var(--t3)}
+.title .sub{margin-top:22px;font-size:23px;line-height:1.48;color:var(--dim);max-width:560px}
+.title .pact{margin-top:22px;padding:13px 18px;border-left:2px solid var(--t1);background:#ffffff05;font-size:20px;line-height:1.44;color:#cfd6dd;max-width:560px}
+.title .pact b{font-weight:400;color:var(--t1)}
+.title .hint{margin-top:24px;font-size:17px;color:var(--faint)}
+
+/* ---------- Diagnostic Debrief & Section Dividers ---------- */
+.debrief{padding:80px 72px 64px;justify-content:center}
+.debrief-grid{display:grid;grid-template-columns:1fr 340px;gap:52px;align-items:center}
+.debrief h2{font-weight:400;font-size:40px;margin-bottom:24px}
+.rule-list>div{display:flex;gap:16px;align-items:baseline;padding:14px 0;border-top:1px solid #22282e}
+.rule-list>div:last-child{border-bottom:1px solid #22282e}
+.rule-list i{width:8px;height:8px;border-radius:50%;flex:none;transform:translateY(-3px)}
+.rule-list p{font-size:22px;line-height:1.45;color:#cfd6dd}
+.rule-list b{font-weight:400;color:#fff}
+.arc-box{padding:22px 24px;border:1px solid #222830;border-radius:6px;background:#ffffff04}
+.arc-box .big{font-size:64px;line-height:1;color:var(--t2)}
+.arc-box .big span{font-size:22px;color:var(--dim);display:block;margin-top:10px}
+.arc-box .fine{font-size:19px;line-height:1.48;color:var(--dim);margin-top:18px}
+
+.sec-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;height:100%}
+.sec-kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.sec-kicker i{width:10px;height:10px;border-radius:50%}
+.sec-wrap h2{font-weight:400;font-size:56px;line-height:1.1;margin:18px 0 0;letter-spacing:-.01em}
+.sec-line{height:2px;width:160px;margin:26px 0 22px}
+.sec-what{font-size:23px;line-height:1.48;color:var(--dim);max-width:600px}
+.sec-meta{font-size:18px;color:var(--faint);margin-top:22px;line-height:1.5}
+
+/* ---------- Explain Scenes (time-driven 3b1b) ---------- */
+.explain{padding:74px 72px 64px}
+.explain-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:12px}
+.explain-head h2{font-weight:400;font-size:33px;line-height:1.15;letter-spacing:-.01em}
+.explain-head .lede{font-size:19px;color:var(--dim);white-space:nowrap}
+
+.scene-grid{flex:1;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,.82fr);gap:28px;min-height:0;align-items:stretch}
+.plot-card{display:flex;flex-direction:column;justify-content:space-between;background:#ffffff04;border:1px solid #1f252c;border-radius:6px;padding:12px 18px 12px;min-height:0}
+.plot-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.plot-wrap svg{width:100%;height:100%;max-height:405px;overflow:visible}
+
+.transport{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid #1d2329}
+.tbtn{background:#15191f;border:1px solid #323942;color:var(--ink);font-family:'CM',serif;font-size:16px;padding:5px 14px;border-radius:4px;cursor:pointer;transition:border-color .2s,background .2s}
+.tbtn:hover{border-color:var(--t2);background:#1b2129}
+.scrub{flex:1;accent-color:var(--t2);cursor:pointer;height:5px}
+.treadout{font-size:16px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+
+.margin-panel{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0}
+.telemetry{background:#ffffff04;border:1px solid #1f252c;border-radius:6px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.tel-row{display:flex;justify-content:space-between;align-items:baseline;font-size:21px;font-variant-numeric:tabular-nums}
+.tel-row span.lbl{font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tel-formula{font-size:20px;color:#dce2e8;padding-top:6px;border-top:1px solid #1d2329;line-height:1.45}
+.meter-wrap{display:flex;flex-direction:column;gap:4px}
+.meter-bar{position:relative;height:8px;background:#191e24;border-radius:4px;overflow:hidden}
+.meter-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#59616a}
+.meter-fill{position:absolute;top:0;bottom:0;border-radius:4px;transition:background .1s}
+.meter-cap{display:flex;justify-content:space-between;font-size:16px;color:var(--faint)}
+
+.regime-list{display:flex;flex-direction:column;gap:7px;flex:1;justify-content:space-between}
+.reg-item{padding:9px 13px;border:1px solid #1f252c;border-left:3px solid #2e3640;border-radius:4px;background:#0f1216;opacity:.42;transition:opacity .25s,border-color .25s,background .25s;cursor:pointer;text-align:left;font-family:'CM',serif;color:var(--ink)}
+.reg-item:hover{opacity:.78}
+.reg-item.active{opacity:1;background:#141920}
+.reg-item .rtitle{font-size:20px;line-height:1.22;display:flex;align-items:center;gap:9px}
+.reg-item .rtitle i{width:8px;height:8px;border-radius:50%;flex:none}
+.reg-item .rsub{font-size:16px;color:var(--dim);margin-top:3px;padding-left:17px}
+
+.info-card{padding:12px 16px;border:1px solid #1f252c;border-left:3px solid var(--t2);border-radius:4px;background:#0f1216}
+.info-card .ih{font-size:19px;color:#fff;margin-bottom:4px}
+.info-card p{font-size:17px;line-height:1.42;color:var(--dim)}
+
+/* ---------- Explain 4: 2x2 Grammar ---------- */
+.matrix-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:0}
+.matrix-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mcard{display:grid;grid-template-columns:145px 1fr;gap:16px;align-items:center;padding:15px 18px;border:1px solid #222830;border-left-width:3px;border-radius:6px;background:#ffffff04}
+.mcard svg{width:145px;height:94px;overflow:visible}
+.mcard h3{font-weight:400;font-size:24px;line-height:1.2;margin-bottom:5px}
+.mcard p{font-size:19px;line-height:1.38;color:var(--dim)}
+.mcard .tag{font-size:16px;letter-spacing:.08em;text-transform:uppercase;margin-top:5px}
+.ced-rule{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:12px 18px;border-top:1px solid #22282e;border-bottom:1px solid #22282e;font-size:19px;color:#cfd6dd}
+.ced-rule b{font-weight:400;color:var(--t3)}
+
+/* ---------- Explain 5: Words -> Curve ---------- */
+.words-list{display:flex;flex-direction:column;gap:9px}
+.wstep{padding:10px 14px;border:1px solid #1f252c;border-left:3px solid #2e3640;border-radius:4px;background:#0f1216;opacity:.42;transition:opacity .25s,background .25s;cursor:pointer;text-align:left;font-family:'CM',serif;color:var(--ink)}
+.wstep.active{opacity:1;background:#141920}
+.wstep .wt{font-size:19px;line-height:1.28;margin-bottom:3px}
+.wstep .wd{font-size:16px;color:var(--dim);line-height:1.35}
+.limit-box{padding:11px 14px;border:1px solid #222830;border-radius:6px;background:#ffffff04}
+.limit-box .lbl{font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:4px}
+.limit-box .eq{font-size:20px;line-height:1.4;color:#fff}
+
+/* ---------- Worked Examples & Practice Q slides ---------- */
+.q{padding:76px 72px 60px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.q .qgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:36px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.qhead{min-width:0}
+.prompt{font-size:27px;line-height:1.38;color:#dce2e8;max-width:960px}
+.q.has-choices .prompt{font-size:24px;line-height:1.35}
+.math{margin-top:16px;font-size:40px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+
+.choices{margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:22px;color:#cfd6dd}
+.choice{display:flex;align-items:baseline;gap:12px;padding:4px 10px;border-radius:4px;border:1px solid transparent;transition:border-color .3s,background .3s}
+.choice .ck{color:var(--dim);min-width:34px}
+.slide.revealed .choice.correct{border-color:var(--ok);background:#83c16714;color:#fff}
+.slide.revealed .choice.correct .ck{color:var(--ok)}
+
+.mc-figs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mc-fig-box{border:1px solid #222830;border-radius:6px;padding:8px 12px;background:#ffffff03;transition:border-color .3s,background .3s}
+.mc-fig-box .mflab{font-size:17px;color:var(--dim);margin-bottom:2px}
+.slide.revealed .mc-fig-box.correct{border-color:var(--ok);background:#83c16712}
+.slide.revealed .mc-fig-box.correct .mflab{color:var(--ok)}
+
+.q .fig{border-left:1px solid #22282e;padding-left:28px;min-width:0}
+.q .fig svg,.title-fig svg,.mc-fig-box svg,.sec-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.gsvg .ax{stroke:#59616a;stroke-width:1.3;fill:none}
+.gsvg .grid{stroke:#ffffff0f;stroke-width:1}
+.gsvg .cv{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.gsvg .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.gsvg .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.gsvg .pt.inf{fill:#ffffff;stroke:#0a0b0d;stroke-width:1.6}
+.gsvg text{font-family:'CM',Georgia,serif;font-size:16px;fill:#8b939c}
+.gsvg text.tk{font-size:16px}
+.gsvg text.lb{font-size:17px;fill:#cfd6dd}
+
+.dtable{border-collapse:collapse;margin:12px 0 4px;font-size:23px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:8px 16px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:17px;letter-spacing:.08em}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:20px;color:var(--dim)}
+
+.answer-block{margin-top:20px;display:flex;flex-direction:column;gap:9px;min-height:104px}
+.q.has-choices .answer-block{margin-top:14px;gap:7px;min-height:90px}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:14px;opacity:0}
+.answer .lead{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none}
+.answer .val{font-size:29px;line-height:1.3;color:#fff;min-width:0}
+.q.has-choices .answer .val{font-size:25px}
+.answer .val.compact{font-size:22px}
+.answer .val .katex{font-size:1em}
+.answer .val .katex-display{margin:0;text-align:left}
+.answer .val .katex-display>.katex{text-align:left}
+.note{font-size:21px;line-height:1.4;color:var(--dim);max-width:960px;opacity:0}
+.q.has-choices .note{font-size:19px}
+.why{display:flex;gap:12px;align-items:baseline;font-size:18px;line-height:1.38;color:var(--faint);max-width:980px;opacity:0}
+.why i{flex:none;width:16px;height:1px;background:currentColor;transform:translateY(-5px)}
+.why span{min-width:0}
+.slide.revealed .answer.ready{animation:ansIn .48s var(--ease) forwards;animation-delay:.04s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .55s var(--ease) forwards;animation-delay:.28s}
+.slide.revealed .why.ready{animation:in .55s var(--ease) forwards;animation-delay:.46s}
+
+.ex-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ex-pill{background:#141920;border:1px solid #2b333d;color:#dce2e8;font-family:'CM',serif;font-size:17px;padding:5px 11px;border-radius:4px;cursor:pointer;transition:border-color .2s,background .2s}
+.ex-pill:hover,.ex-pill.on{border-color:var(--t2);background:#1b242d}
+
+/* ---------- Closing slide ---------- */
+.close-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.close-quote{font-size:40px;line-height:1.25;max-width:1000px}
+.close-quote em{font-style:italic;color:var(--t3)}
+.close-quote span{color:var(--t2)}
+.hw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hw-card{padding:16px 18px;border:1px solid #222830;border-top:2px solid var(--t2);border-radius:4px;background:#ffffff04}
+.hw-card .hwt{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.hw-card h4{font-weight:400;font-size:23px;color:#fff;margin-bottom:6px}
+.hw-card p{font-size:19px;line-height:1.42;color:var(--dim)}
+.close-foot{font-size:20px;color:var(--dim)}
+.close-foot b{font-weight:400;color:var(--t1)}
+
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready,.slide.revealed .why.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: !!display, throwOnError: false, strict: false });
+  return span;
+}
+function rich(str){
+  const frag = document.createDocumentFragment();
+  String(str).split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+addEventListener('resize', fit); fit();
+
+function mkSvg(tag, attrs){
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+let figN = 0;
+function makeGraph(spec){
+  const W = spec.w || 520, H = spec.h || 320;
+  const pad = { l:46, r:20, t:18, b:34 };
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+
+  const svg = mkSvg('svg', { class:'gsvg', viewBox:`0 0 ${W} ${H}` });
+  const cid = 'clip' + (++figN);
+  const defs = mkSvg('defs', {});
+  const cp = mkSvg('clipPath', { id:cid });
+  cp.appendChild(mkSvg('rect', { x:pad.l - 2, y:pad.t - 2, width:pw + 4, height:ph + 4 }));
+  defs.appendChild(cp); svg.appendChild(defs);
+
+  const g = mkSvg('g', { 'clip-path':`url(#${cid})` });
+  (spec.xticks || []).forEach(x => g.appendChild(mkSvg('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mkSvg('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0;
+  const axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mkSvg('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mkSvg('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+
+  (spec.vlines || []).forEach(v => g.appendChild(mkSvg('line', { class:'dash', x1:X(v), x2:X(v), y1:pad.t, y2:pad.t + ph })));
+
+  const curveEls = [];
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    const N = 160;
+    for (let i = 0; i <= N; i++){
+      const x = c.from + (c.to - c.from) * i / N, y = c.f(x);
+      if (!isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    const p = mkSvg('path', { class:'cv', d, stroke:c.color || '#58c4dd' });
+    if (c.opacity != null) p.setAttribute('opacity', c.opacity);
+    if (c.width != null) p.setAttribute('stroke-width', c.width);
+    if (c.dashed) p.setAttribute('stroke-dasharray', '6 5');
+    g.appendChild(p);
+    curveEls.push(p);
+  });
+
+  (spec.segs || []).forEach(sg => {
+    const p = mkSvg('line', { x1:X(sg.x1), y1:Y(sg.y1), x2:X(sg.x2), y2:Y(sg.y2),
+      stroke:sg.color || '#f4d345', 'stroke-width':sg.width || 2.2, 'stroke-dasharray':sg.dashed ? '5 4' : '' });
+    g.appendChild(p);
+  });
+
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mkSvg('circle', { class:'pt' + (p.inf ? ' inf' : ''), cx:X(p.x), cy:Y(p.y), r:p.r || 5 }));
+    if (p.label){
+      const t = mkSvg('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle',
+        'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 });
+      t.textContent = p.label;
+      svg.appendChild(t);
+    }
+  });
+
+  svg.appendChild(g);
+  (spec.xticks || []).forEach(x => {
+    const t = mkSvg('text', { class:'tk', x:X(x), y:pad.t + ph + 20, 'text-anchor':'middle' });
+    t.textContent = x; svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mkSvg('text', { class:'tk', x:pad.l - 10, y:Y(y) + 5, 'text-anchor':'end' });
+    t.textContent = y; svg.appendChild(t);
+  });
+  svg._curves = curveEls;
+  return svg;
+}
+
+function addChrome(s, chipColor, chipText, rightText){
+  const chrome = el('div', 'chrome');
+  const chip = el('div', 'chip in'); chip.style.color = chipColor; chip.style.setProperty('--d', .02);
+  chip.append(el('i'), document.createTextNode(chipText));
+  const tag = el('div', 'slide-tag in', rightText || 'CED 1.1 · Class 1');
+  tag.style.setProperty('--d', .04);
+  chrome.append(chip, tag);
+  s.appendChild(chrome);
+}
+
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s);
+  slides.push(s);
+  return s;
+}
+
+function makeDivider(color, kicker, title, what, meta, graphSpec){
+  const s = baseSlide('');
+  const wrap = el('div', 'sec-wrap');
+  const left = el('div');
+  const kick = el('div', 'sec-kicker in'); kick.style.color = color; kick.style.setProperty('--d', .05);
+  const dot = el('i'); dot.style.background = color;
+  kick.append(dot, document.createTextNode(kicker));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .14); h2.textContent = title;
+  const line = el('div', 'sec-line rule'); line.style.background = color; line.style.setProperty('--d', .26);
+  const w = el('div', 'sec-what in'); w.style.setProperty('--d', .32); w.append(rich(what));
+  const m = el('div', 'sec-meta in'); m.style.setProperty('--d', .42); m.append(rich(meta));
+  left.append(kick, h2, line, w, m);
+  const right = el('div', 'sec-fig in'); right.style.setProperty('--d', .24);
+  right.appendChild(makeGraph(graphSpec));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+}
+
+function buildQuestionSlide(q){
+  const s = baseSlide('q' + (q.choices ? ' has-choices' : ''));
+  addChrome(s, q.color, q.badge, q.rightTag || 'Practice');
+
+  const body = el('div', 'body');
+  const hasRight = !!(q.fig || q.mcFigs);
+  const grid = el('div', 'qgrid' + (hasRight ? '' : ' solo'));
+
+  const head = el('div', 'qhead');
+  const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .08);
+  prompt.append(rich(q.prompt.replace(/\*\*(.+?)\*\*/g, '$1')));
+  head.appendChild(prompt);
+
+  if (q.math){
+    const m = el('div', 'math wipe'); m.style.setProperty('--d', .18);
+    m.appendChild(tex(q.math, true));
+    head.appendChild(m);
+  }
+
+  if (q.table){
+    const tbl = el('table', 'dtable in'); tbl.style.setProperty('--d', .18);
+    const hr = el('tr');
+    q.table.head.forEach(h => { const th = el('th'); th.append(rich(h)); hr.appendChild(th); });
+    tbl.appendChild(hr);
+    q.table.rows.forEach(r => {
+      const tr = el('tr');
+      r.forEach(c => { const td = el('td'); td.append(rich(c)); tr.appendChild(td); });
+      tbl.appendChild(tr);
+    });
+    head.appendChild(tbl);
+  }
+
+  if (q.choices){
+    const cl = el('div', 'choices in'); cl.style.setProperty('--d', .18);
+    q.choices.forEach(ch => {
+      const row = el('div', 'choice' + (ch[2] ? ' correct' : ''));
+      /* one wrapper span: bare text + math spans would become separate flex items and split the sentence */
+      const body = el('span'); body.append(rich(ch[1]));
+      row.append(el('span', 'ck', ch[0]), body);
+      cl.appendChild(row);
+    });
+    head.appendChild(cl);
+  }
+
+  const ab = el('div', 'answer-block');
+  const rule = el('div', 'ans-rule'); rule.style.background = q.color;
+  const answer = el('div', 'answer ready');
+  answer.append(el('div', 'lead', 'answer'));
+  const val = el('div', 'val' + (q.compactAns ? ' compact' : '')); val.appendChild(tex(q.ans, false));
+  answer.appendChild(val);
+  const note = el('div', 'note ready'); note.append(rich(q.note));
+  const why = el('div', 'why ready');
+  const whyText = el('span'); whyText.append(rich(q.why));
+  why.append(el('i'), whyText);
+  ab.append(rule, answer, note, why);
+  head.appendChild(ab);
+  grid.appendChild(head);
+
+  if (q.fig){
+    const fig = el('div', 'fig in'); fig.style.setProperty('--d', .2);
+    fig.appendChild(makeGraph(q.fig));
+    grid.appendChild(fig);
+  } else if (q.mcFigs){
+    const box = el('div', 'mc-figs in'); box.style.setProperty('--d', .2);
+    q.mcFigs.forEach(mf => {
+      const item = el('div', 'mc-fig-box' + (mf.correct ? ' correct' : ''));
+      item.appendChild(el('div', 'mflab', mf.label));
+      item.appendChild(makeGraph({
+        w:240, h:145, xr:[0,8], yr:[0,6],
+        xticks:[0,4,8], yticks:[2,4], vlines:[4],
+        curves:[{ f:mf.f, from:0, to:8, color:mf.color, width:2.8 }]
+      }));
+      box.appendChild(item);
+    });
+    grid.appendChild(box);
+  }
+
+  body.appendChild(grid);
+  s.appendChild(body);
+  return s;
+}
+/* ==================== SLIDE 1: TITLE ==================== */
+(function(){
+  const s = baseSlide('title');
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05);
+  eb.textContent = 'AP Precalculus — Lecture 2 · Class 3 · 1.4 + 1.6';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .14);
+  h.append(document.createTextNode('Polynomials: bends and '), el('em', '', 'ends'));
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .26);
+  sub.append(rich('Degree and leading term decide the picture before you draw it: how many times the curve may turn, and where both ends go.'));
+  const pact = el('div', 'pact in'); pact.style.setProperty('--d', .38);
+  pact.innerHTML = '<b>This week’s rhythm:</b> 2 hours of homework split across four 30-minute sessions — not crammed Monday night.';
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd class="kbd">→</kbd> next slide &nbsp;·&nbsp; <kbd class="kbd">Space</kbd> play / pause animations &nbsp;·&nbsp; <kbd class="kbd">A</kbd> reveal';
+  left.append(eb, h, sub, pact, hint);
+
+  const fig = el('div', 'title-fig in'); fig.style.setProperty('--d', .25);
+  const f = x => x*x*x*x - x*x*x - 5*x*x + 1;
+  fig.appendChild(makeGraph({
+    w:480, h:350, xr:[-1.95,2.6], yr:[-13,5], xticks:[-1,0,1,2], yticks:[-10,-5,0],
+    curves:[{ f, from:-1.9, to:2.55, color:'#58c4dd', width:3 }],
+    pts:[
+      { x:-1.25, y:-2.42, label:'rel. min', dx:-8, dy:24, anchor:'end' },
+      { x:0, y:1, label:'rel. max', dy:-14 },
+      { x:2, y:-11, label:'rel. min', dx:-8, dy:24, anchor:'end' }
+    ]
+  }));
+  wrap.append(left, fig);
+  s.appendChild(wrap);
+})();
+
+/* ==================== SLIDE 2: WHAT TODAY ADDS ==================== */
+(function(){
+  const s = baseSlide('debrief');
+  addChrome(s, 'var(--t1)', 'Opening — Where This Lecture Sits', '1.4 + 1.6 · one hour');
+  const grid = el('div', 'debrief-grid');
+  const left = el('div');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .06); h2.textContent = 'Two facts about a formula, one graph.';
+  const list = el('div', 'rule-list');
+  const items = [
+    ['var(--t1)', 'Lecture 1 named the behaviours and measured them.', 'Increasing or decreasing, and whether that rate is itself rising or falling — a secant slope is the number we read.'],
+    ['var(--t2)', 'Today the formula writes the graph first.', 'Degree caps how many times direction can flip and how many times concavity can flip. The leading term decides both ends.'],
+    ['var(--t3)', 'You will answer in limit notation.', 'Every end-behaviour answer is two limits. Every extremum answer names an input, an output, and the words relative or absolute.']
+  ];
+  items.forEach((it, i) => {
+    const row = el('div', 'in'); row.style.setProperty('--d', .14 + i * .1);
+    const dot = el('i'); dot.style.background = it[0];
+    const p = el('p'); p.append(el('b', '', it[1] + ' '), document.createTextNode(it[2]));
+    row.append(dot, p); list.appendChild(row);
+  });
+  left.append(h2, list);
+
+  const right = el('div', 'arc-box in'); right.style.setProperty('--d', .28);
+  right.innerHTML = '<div class="big">n − 1<span>turning points, at most</span></div>';
+  const fine = el('div', 'fine');
+  fine.append(rich('Degree $n$ also caps points of inflection at $n-2$ and real zeros at $n$. Every one of those budgets is decided from the formula.'));
+  right.appendChild(fine);
+  grid.append(left, right);
+  s.appendChild(grid);
+})();
+
+/* ==================== SLIDE 3-4: WARM-UPS (BARRON'S CH. 1 MC) ==================== */
+buildQuestionSlide({
+  badge:'Warm-Up 1 of 2 · Barron’s Ch. 1 MC #3',
+  rightTag:'Spaced from Lecture 1',
+  color:'var(--t1)',
+  prompt:'Find the average rate of change of $f(x) = 3x^2 - 2$ from $x = 2$ to $x = 6$.',
+  fig:{
+    w:500, h:330, xr:[1.4,6.6], yr:[0,112], xticks:[2,3,4,5,6], yticks:[20,50,80,110],
+    curves:[{ f:x => 3*x*x - 2, from:1.6, to:6.4, color:'#58c4dd', width:3 }],
+    segs:[{ x1:2, y1:10, x2:6, y2:106, color:'#f4d345', width:2.4, dashed:true }],
+    pts:[{ x:2, y:10, label:'(2, 10)', dx:10, dy:20, anchor:'start' }, { x:6, y:106, label:'(6, 106)', dx:-10, dy:-12, anchor:'end' }]
+  },
+  ans:'\\text{AROC} = \\frac{f(6) - f(2)}{6 - 2} = \\frac{106 - 10}{4} = 24',
+  note:'The secant through $(2, 10)$ and $(6, 106)$ has slope $24$: on average the output rises 24 units for every 1 unit of input.',
+  why:'Barron’s Chapter 1 multiple choice, item 3. Subtract outputs, divide by the change in inputs.'
+});
+
+buildQuestionSlide({
+  badge:'Warm-Up 2 of 2 · Barron’s Ch. 1 MC #6',
+  rightTag:'Rate from a table',
+  color:'var(--t2)',
+  prompt:'As a pot of boiling water cools, its temperature $F(t)$ is recorded. Find the average rate of change in temperature from $t = 2$ to $t = 5$ minutes, and say what it means for the water.',
+  table:{
+    head:['$t$ (min)', '$0$', '$2$', '$5$', '$9$', '$10$'],
+    rows:[['$F(t)$ ($^\\circ$F)', '$150.8$', '$140$', '$125.6$', '$111.2$', '$109.4$']]
+  },
+  ans:'\\frac{125.6 - 140}{5 - 2} = -4.8\\ ^\\circ\\text{F per minute}',
+  note:'The water is cooling at about $4.8\\,^\\circ$F per minute on that interval. The rate is negative and shrinking in size in later intervals — cooling at a decreasing rate.',
+  why:'The table gives outputs at inputs; the same subtraction works whether the inputs are evenly spaced or not.'
+});
+
+/* ==================== SLIDE 5: SECTION I DIVIDER ==================== */
+makeDivider(
+  'var(--t2)',
+  'Part I · Relative Extrema · CED 1.4',
+  'Where the curve turns',
+  'A relative extremum is a place where the direction of travel flips. The rate of change is what flips, and the degree is what caps how many flips a polynomial gets.',
+  'CED 1.4.A.1–A.5 · Barron’s §2.1',
+  {
+    w:460, h:320, xr:[-1.95,2.6], yr:[-13,5], xticks:[-1,0,1,2], yticks:[-10,-5,0], vlines:[-1.25,0,2],
+    curves:[{ f:x => x*x*x*x - x*x*x - 5*x*x + 1, from:-1.9, to:2.55, color:'#58c4dd', width:3 }],
+    pts:[{ x:-1.25, y:-2.42, label:'rel. min', dx:-8, dy:24, anchor:'end' }, { x:0, y:1, label:'rel. max', dy:-14 }, { x:2, y:-11, label:'rel. min', dx:-8, dy:24, anchor:'end' }]
+  }
+);
+
+/* ==================== SLIDE 6: EXPLAIN 1 (BARRON'S §2.1 QUARTIC) ==================== */
+(function(){
+  const s = baseSlide('explain');
+  addChrome(s, 'var(--t2)', 'Explain 1 — Turning Points Live', 'Barron’s §2.1 · Figure 2.4');
+
+  const head = el('div', 'explain-head in'); head.style.setProperty('--d', .05);
+  head.append(el('h2', '', 'A turning point is where the tangent slope changes sign'),
+              el('div', 'lede', 'At most 4 − 1 = 3 turns'));
+  s.appendChild(head);
+
+  const grid = el('div', 'scene-grid');
+  const card = el('div', 'plot-card');
+  const pwrap = el('div', 'plot-wrap');
+
+  const W = 680, H = 390, pad = { l:48, r:26, t:14, b:30 };
+  const x0 = -1.95, x1 = 2.55, y0 = -12.5, y1 = 4;
+  const pw = W - pad.l - pad.r;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const f = x => x*x*x*x - x*x*x - 5*x*x + 1;
+  const df = x => 4*x*x*x - 3*x*x - 10*x;
+  const Y = y => 214 - (y - y0) / (y1 - y0) * 200;   /* curve panel 14..214 */
+  const Y2 = m => 308 - m * 2.18;                     /* slope strip, ±22 */
+
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  [-1,0,1,2].forEach(x => svg.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:X(x), x2:X(x), y1:14, y2:214 })));
+  [-10,-5,0].forEach(y => svg.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  svg.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y(0), y2:Y(0) }));
+  svg.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:X(0), x2:X(0), y1:14, y2:214 }));
+  [-1,0,1,2].forEach(x => { const t = mkSvg('text', { x:X(x), y:232, 'text-anchor':'middle', fill:'#8b939c', 'font-size':16 }); t.textContent = x; svg.appendChild(t); });
+  [-10,-5,0].forEach(y => { const t = mkSvg('text', { x:pad.l-12, y:Y(y)+5, 'text-anchor':'end', fill:'#8b939c', 'font-size':16 }); t.textContent = y; svg.appendChild(t); });
+
+  let baseD = '';
+  for (let i = 0; i <= 160; i++){ const x = x0 + (x1 - x0)*i/160; baseD += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1); }
+  svg.appendChild(mkSvg('path', { d:baseD, fill:'none', stroke:'#2a323b', 'stroke-width':2.4 }));
+
+  const turns = [
+    { x:-1.25, y:-2.418, label:'rel. min', hex:'#5cd0b3', dy:26, anchor:'middle', dx:0 },
+    { x:0, y:1, label:'rel. max', hex:'#f4d345', dy:-14, anchor:'middle', dx:0 },
+    { x:2, y:-11, label:'rel. min', hex:'#5cd0b3', dy:4, anchor:'end', dx:-10 }
+  ];
+  turns.forEach(tv => svg.appendChild(mkSvg('line', { stroke:'#343c46', 'stroke-width':1.2, 'stroke-dasharray':'5 5', x1:X(tv.x), x2:X(tv.x), y1:14, y2:214 })));
+  const turnDots = turns.map(tv => mkSvg('circle', { cx:X(tv.x), cy:Y(tv.y), r:5.5, fill:tv.hex, stroke:'#0a0b0d', 'stroke-width':1.5, opacity:0 }));
+  const turnLabels = turns.map(tv => {
+    const t = mkSvg('text', { x:X(tv.x) + tv.dx, y:Y(tv.y) + tv.dy, 'text-anchor':tv.anchor, fill:tv.hex, 'font-size':16, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4, opacity:0 });
+    t.textContent = tv.label;
+    return t;
+  });
+  svg.append(...turnDots, ...turnLabels);
+
+  /* slope strip */
+  svg.appendChild(mkSvg('text', { x:pad.l, y:296, fill:'#9aa3ad', 'font-size':16 })).textContent = 'm = f′(x)';
+  svg.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y2(0), y2:Y2(0) }));
+  const sz = mkSvg('text', { x:pad.l-12, y:Y2(0)+5, 'text-anchor':'end', fill:'#8b939c', 'font-size':16 }); sz.textContent = '0'; svg.appendChild(sz);
+  const bars = [];
+  for (let k = 0; k < 102; k++){
+    const x = x0 + (x1 - x0)*(k + 0.5)/102;
+    const m = df(x);
+    const b = mkSvg('line', { x1:X(x), x2:X(x), y1:Y2(0), y2:Y2(m), stroke:'#5cd0b3', 'stroke-width':4.2, 'stroke-linecap':'round', opacity:0.12 });
+    svg.appendChild(b); bars.push({ x, m, b });
+  }
+
+  const trailDec = mkSvg('path', { fill:'none', stroke:'#fc6255', 'stroke-width':3.4, 'stroke-linecap':'round' });
+  const trailInc = mkSvg('path', { fill:'none', stroke:'#5cd0b3', 'stroke-width':3.4, 'stroke-linecap':'round' });
+  const tanLine = mkSvg('line', { stroke:'#ffffff', 'stroke-width':2.3, 'stroke-linecap':'round' });
+  const glowDot = mkSvg('circle', { r:11, fill:'#58c4dd33' });
+  const mainDot = mkSvg('circle', { r:5.5, fill:'#58c4dd', stroke:'#0a0b0d', 'stroke-width':1.6 });
+  const slopeTag = mkSvg('text', { fill:'#ffffff', 'font-size':17, 'text-anchor':'middle', 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':5, 'stroke-linejoin':'round' });
+  svg.append(trailDec, trailInc, tanLine, glowDot, mainDot, slopeTag);
+
+  pwrap.appendChild(svg);
+  card.appendChild(pwrap);
+
+  const trans = el('div', 'transport');
+  const playBtn = el('button', 'tbtn', 'Pause'); playBtn.type = 'button';
+  const resetBtn = el('button', 'tbtn', 'Reset'); resetBtn.type = 'button';
+  const scrub = el('input', 'scrub'); scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0;
+  const tread = el('div', 'treadout', 'x = -1.95');
+  trans.append(playBtn, scrub, resetBtn, tread);
+  card.appendChild(trans);
+  grid.appendChild(card);
+
+  const margin = el('div', 'margin-panel');
+  const tel = el('div', 'telemetry');
+  const rowPos = el('div', 'tel-row'); rowPos.innerHTML = '<span class="lbl">Point (x, f(x))</span><span class="val">(-1.95, 3.86)</span>';
+  const rowSlope = el('div', 'tel-row'); rowSlope.innerHTML = '<span class="lbl">Tangent slope m</span><span class="val">−21.57</span>';
+  const rowDir = el('div', 'tel-row'); rowDir.innerHTML = '<span class="lbl">Direction</span><span class="val">decreasing</span>';
+  const rowCount = el('div', 'tel-row'); rowCount.innerHTML = '<span class="lbl">Extrema found</span><span class="val">0 / 3</span>';
+  tel.append(rowPos, rowSlope, rowDir, rowCount);
+
+  const list = el('div', 'regime-list');
+  const found = [
+    { hex:'#5cd0b3', name:'rel. min at x = −1.25', sub:'m goes − → +. Output −2.42.' },
+    { hex:'#f4d345', name:'rel. max at x = 0', sub:'m goes + → −. Output 1.' },
+    { hex:'#5cd0b3', name:'rel. min at x = 2', sub:'m goes − → +. Output −11.' }
+  ];
+  const foundEls = found.map(item => {
+    const d = el('div', 'reg-item'); d.style.borderLeftColor = item.hex; d.style.cursor = 'default';
+    const rt = el('div', 'rtitle'); const dot = el('i'); dot.style.background = item.hex;
+    rt.append(dot, document.createTextNode(item.name));
+    d.append(rt, el('div', 'rsub', item.sub));
+    list.appendChild(d);
+    return d;
+  });
+  const cap = el('div', 'limit-box');
+  cap.innerHTML = '<div class="lbl">Degree ceiling</div>';
+  const ceq = el('div', 'eq');
+  ceq.appendChild(tex('n - 1 = 4 - 1 = 3', false));
+  cap.appendChild(ceq);
+
+  margin.append(tel, list, cap);
+  grid.appendChild(margin);
+  s.appendChild(grid);
+
+  const state = { t:0, playing:true, last:null, raf:null };
+  function segD(a, b, at){
+    if (at <= a) return '';
+    let d = ''; const end = Math.min(at, b); const n = Math.max(6, Math.round((end - a) * 26));
+    for (let i = 0; i <= n; i++){ const x = a + (end - a)*i/n; d += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1); }
+    return d;
+  }
+  function render(t){
+    t = Math.max(0, Math.min(1, t));
+    const x = x0 + (x1 - x0)*t, y = f(x), m = df(x);
+    const inc = m >= 0;
+    const hex = inc ? '#5cd0b3' : '#fc6255';
+    let dInc = '', dDec = '';
+    const cuts = [x0, -1.25, 0, 2, x1];
+    for (let i = 0; i < cuts.length - 1; i++){
+      const a = cuts[i], b = cuts[i+1];
+      const d = segD(a, b, x);
+      if (df((a + b)/2) >= 0) dInc += d; else dDec += d;
+    }
+    trailInc.setAttribute('d', dInc);
+    trailDec.setAttribute('d', dDec);
+
+    /* keep the tangent inside the plot so it reads as a line, not a stray ray */
+    const dxL = Math.max(0.2, Math.min(0.9, m > 0 ? (y - y0)/m : m < 0 ? (y1 - y)/(-m) : 0.9));
+    const dxR = Math.max(0.2, Math.min(0.9, m > 0 ? (y1 - y)/m : m < 0 ? (y - y0)/(-m) : 0.9));
+    const tx1 = Math.max(x0, x - dxL), tx2 = Math.min(x1, x + dxR);
+    tanLine.setAttribute('x1', X(tx1)); tanLine.setAttribute('y1', Y(y + m*(tx1-x)));
+    tanLine.setAttribute('x2', X(tx2)); tanLine.setAttribute('y2', Y(y + m*(tx2-x)));
+    tanLine.setAttribute('stroke', hex);
+    glowDot.setAttribute('cx', X(x)); glowDot.setAttribute('cy', Y(y)); glowDot.setAttribute('fill', hex + '33');
+    mainDot.setAttribute('cx', X(x)); mainDot.setAttribute('cy', Y(y)); mainDot.setAttribute('fill', hex);
+    slopeTag.setAttribute('x', X(tx2) - 2);
+    slopeTag.setAttribute('y', Y(y + m*(tx2 - x)) + (m <= 0 ? -20 : 22));
+    slopeTag.setAttribute('text-anchor', 'end');
+    slopeTag.setAttribute('fill', hex);
+    slopeTag.textContent = 'm = ' + (m >= 0 ? '+' : '') + m.toFixed(1);
+
+    bars.forEach(bar => bar.b.setAttribute('opacity', bar.x <= x ? 0.95 : 0.12));
+    let count = 0;
+    turns.forEach((tv, i) => {
+      const hit = x >= tv.x;
+      turnDots[i].setAttribute('opacity', hit ? 1 : 0);
+      turnLabels[i].setAttribute('opacity', hit ? 1 : 0);
+      foundEls[i].classList.toggle('active', hit && Math.abs(x - tv.x) < 0.28);
+      if (hit) count++;
+    });
+    rowPos.querySelector('.val').textContent = `(${x.toFixed(2)}, ${y.toFixed(2)})`;
+    const sv = rowSlope.querySelector('.val'); sv.textContent = (m>=0?'+':'−') + Math.abs(m).toFixed(2); sv.style.color = hex;
+    const dv = rowDir.querySelector('.val'); dv.textContent = inc ? 'increasing' : 'decreasing'; dv.style.color = hex;
+    rowCount.querySelector('.val').textContent = `${count} / 3`;
+    scrub.value = Math.round(t * 1000); tread.textContent = 'x = ' + x.toFixed(2);
+  }
+  function step(ts){
+    if (!state.playing){ state.last = null; return; }
+    if (state.last != null){ state.t += (ts - state.last)/13000; if (state.t >= 1) state.t = 0; render(state.t); }
+    state.last = ts; state.raf = requestAnimationFrame(step);
+  }
+  playBtn.addEventListener('click', ()=>{ state.playing = !state.playing; playBtn.textContent = state.playing ? 'Pause' : 'Play'; if (state.playing){ state.last = null; state.raf = requestAnimationFrame(step); } });
+  resetBtn.addEventListener('click', ()=>{ state.t = 0; render(0); });
+  scrub.addEventListener('input', ()=>{ state.playing = false; playBtn.textContent = 'Play'; state.t = scrub.value/1000; render(state.t); });
+  s._toggle = ()=> playBtn.click();
+  s._enter = ()=>{ state.t = 0; render(0); state.playing = true; playBtn.textContent = 'Pause'; state.last = null; if (state.raf) cancelAnimationFrame(state.raf); state.raf = requestAnimationFrame(step); };
+  s._leave = ()=>{ state.playing = false; if (state.raf) cancelAnimationFrame(state.raf); };
+  s._seek = t => { state.playing = false; playBtn.textContent = 'Play'; state.t = t; render(t); };
+  render(0.7);
+})();
+
+/* ==================== SLIDE 7: EXPLAIN 2 (ZEROS FORCE TURNS · OPEN vs CLOSED INTERVAL) ==================== */
+(function(){
+  const s = baseSlide('explain');
+  addChrome(s, 'var(--t3)', 'Explain 2 — Zeros Force Turns, Endpoints Count', 'CED 1.4.A.2–A.3 · Barron’s Table 2.1');
+
+  const head = el('div', 'explain-head in'); head.style.setProperty('--d', .05);
+  head.append(el('h2', '', 'Zeros sandwich extrema; a closed interval adds the endpoints'),
+              el('div', 'lede', 'x(x − 2)(x + 2) · three phases'));
+  s.appendChild(head);
+
+  const grid = el('div', 'scene-grid');
+  const card = el('div', 'plot-card');
+  const pwrap = el('div', 'plot-wrap');
+
+  const W = 680, H = 390, pad = { l:48, r:26, t:22, b:36 };
+  const x0 = -2.4, x1 = 2.4, y0 = -4.2, y1 = 4.2;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const g = x => x * (x - 2) * (x + 2);
+
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  [-2,-1,0,1,2].forEach(x => svg.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  [-4,-2,0,2,4].forEach(y => svg.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  svg.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y(0), y2:Y(0) }));
+  svg.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph }));
+  [-2,-1,0,1,2].forEach(x => { const t = mkSvg('text', { x:X(x), y:pad.t+ph+22, 'text-anchor':'middle', fill:'#8b939c', 'font-size':16 }); t.textContent = x; svg.appendChild(t); });
+  [-4,-2,2,4].forEach(y => { const t = mkSvg('text', { x:pad.l-12, y:Y(y)+5, 'text-anchor':'end', fill:'#8b939c', 'font-size':16 }); t.textContent = y; svg.appendChild(t); });
+
+  let baseD = '';
+  for (let i = 0; i <= 160; i++){ const x = x0 + (x1 - x0)*i/160; baseD += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(g(x)).toFixed(1); }
+  svg.appendChild(mkSvg('path', { d:baseD, fill:'none', stroke:'#3a424d', 'stroke-width':2.6 }));
+
+  const band = mkSvg('rect', { x:0, y:pad.t, width:0, height:ph, fill:'#f4d345', opacity:0.05 });
+  svg.insertBefore(band, svg.firstChild);
+  const edgeL = mkSvg('line', { stroke:'#fc6255', 'stroke-width':1.4, 'stroke-dasharray':'6 5', x1:X(-2.2), x2:X(-2.2), y1:pad.t, y2:pad.t+ph, opacity:0 });
+  const edgeR = mkSvg('line', { stroke:'#fc6255', 'stroke-width':1.4, 'stroke-dasharray':'6 5', x1:X(1), x2:X(1), y1:pad.t, y2:pad.t+ph, opacity:0 });
+  const spanPath = mkSvg('path', { fill:'none', stroke:'#b07fd0', 'stroke-width':3.6, 'stroke-linecap':'round', opacity:0 });
+  svg.append(edgeL, edgeR, spanPath);
+
+  const zeroXs = [-2, 0, 2];
+  const zeroDots = zeroXs.map(v => mkSvg('circle', { cx:X(v), cy:Y(0), r:5, fill:'#ffffff', stroke:'#0a0b0d', 'stroke-width':1.5 }));
+  const zeroLabels = zeroXs.map(v => { const t = mkSvg('text', { x:X(v), y:Y(0)-13, 'text-anchor':'middle', fill:'#cfd6dd', 'font-size':16, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }); t.textContent = 'zero'; return t; });
+  const extDots = [
+    { x:-1.1547, y:3.0792, hex:'#f4d345', txt:'rel. max' },
+    { x:1.1547, y:-3.0792, hex:'#5cd0b3', txt:'rel. min' }
+  ].map(it => {
+    const dot = mkSvg('circle', { cx:X(it.x), cy:Y(it.y), r:5.5, fill:it.hex, stroke:'#0a0b0d', 'stroke-width':1.5, opacity:0 });
+    const lab = mkSvg('text', { x:X(it.x), y:Y(it.y) + (it.y > 0 ? -16 : 24), 'text-anchor':'middle', fill:it.hex, 'font-size':16, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4, opacity:0 });
+    lab.textContent = it.txt;
+    return { dot, lab };
+  });
+  const endDots = [[-2.2, g(-2.2)], [1, g(1)]].map(([x, y]) => {
+    const dot = mkSvg('circle', { cx:X(x), cy:Y(y), r:5.5, fill:'#fc6255', stroke:'#0a0b0d', 'stroke-width':1.5, opacity:0 });
+    const lab = mkSvg('text', { x:X(x) + 10, y:Y(y) + 22, 'text-anchor':'start', fill:'#fc6255', 'font-size':16, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4, opacity:0 });
+    /* only the left endpoint is labelled: at x = 1 the coordinate would fight the rel. min dot */
+    lab.textContent = x < 0 ? `(${x}, ${y.toFixed(2)})` : '';
+    return { dot, lab };
+  });
+  const walker = mkSvg('circle', { r:5.5, fill:'#f4d345', stroke:'#0a0b0d', 'stroke-width':1.6 });
+  svg.append(...zeroDots, ...zeroLabels, ...extDots.flatMap(o=>[o.dot, o.lab]), ...endDots.flatMap(o=>[o.dot, o.lab]), walker);
+
+  pwrap.appendChild(svg); card.appendChild(pwrap);
+
+  const trans = el('div', 'transport');
+  const playBtn = el('button', 'tbtn', 'Pause'); playBtn.type = 'button';
+  const resetBtn = el('button', 'tbtn', 'Reset'); resetBtn.type = 'button';
+  const scrub = el('input', 'scrub'); scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0;
+  const tread = el('div', 'treadout', 'phase 1 / 3');
+  trans.append(playBtn, scrub, resetBtn, tread);
+  card.appendChild(trans); grid.appendChild(card);
+
+  const margin = el('div', 'margin-panel');
+  const wlist = el('div', 'words-list');
+  const state = { t:0, playing:true, last:null, raf:null };
+  const phases = [
+    { hex:'#f4d345', t:'1. Two zeros, at least one turn', d:'Between $x=-2$ and $x=0$ the curve must come back up: a relative maximum is forced.', seek:0.3 },
+    { hex:'#5cd0b3', t:'2. And again between the next pair', d:'Between $x=0$ and $x=2$ it must come back down: a relative minimum is forced.', seek:0.58 },
+    { hex:'#b07fd0', t:'3. A closed interval adds endpoints', d:'Barron’s Table 2.1: with no closed interval there is no absolute extreme. Close it and the endpoints become candidates.', seek:0.95 }
+  ];
+  const wBtns = phases.map(phItem => {
+    const b = el('button', 'wstep'); b.type = 'button'; b.style.borderLeftColor = phItem.hex;
+    const wt = el('div', 'wt'); wt.append(rich(phItem.t));
+    const wd = el('div', 'wd'); wd.append(rich(phItem.d));
+    b.append(wt, wd);
+    b.addEventListener('click', ()=>{ state.playing = false; playBtn.textContent = 'Play'; state.t = phItem.seek; render(state.t); });
+    wlist.appendChild(b);
+    return b;
+  });
+
+  const box = el('div', 'limit-box');
+  box.innerHTML = '<div class="lbl">Closed interval [−2.2, 1]</div>';
+  const eq = el('div', 'eq'); eq.style.lineHeight = '1.55';
+  eq.append(rich('absolute min $= -3$ at $x = 1$ (an endpoint)'), el('br'), rich('absolute max $= 3.08$ at $x \\approx -1.15$ (interior)'));
+  box.appendChild(eq);
+
+  margin.append(wlist, box);
+  grid.appendChild(margin);
+  s.appendChild(grid);
+
+  function render(t){
+    t = Math.max(0, Math.min(1, t));
+    let phase, xw;
+    if (t < 0.38){ phase = 0; xw = -2 + 2 * (t/0.38); }
+    else if (t < 0.68){ phase = 1; xw = 2 * ((t-0.38)/0.30); }
+    else { phase = 2; xw = 2; }
+
+    walker.setAttribute('cx', X(xw)); walker.setAttribute('cy', Y(g(xw)));
+    walker.setAttribute('fill', phase === 0 ? '#f4d345' : '#5cd0b3');
+    walker.setAttribute('opacity', phase === 2 ? 0 : 1);
+
+    if (phase === 0){ band.setAttribute('x', X(-2)); band.setAttribute('width', Math.max(0, X(xw) - X(-2))); }
+    else if (phase === 1){ band.setAttribute('x', X(0)); band.setAttribute('width', Math.max(0, X(xw) - X(0))); }
+    else { band.setAttribute('x', X(-2.2)); band.setAttribute('width', X(1) - X(-2.2)); }
+
+    extDots.forEach((o, i) => {
+      const on = (i === 0 && t >= 0.30) || (i === 1 && t >= 0.62);
+      o.dot.setAttribute('opacity', on ? 1 : 0);
+      o.lab.setAttribute('opacity', on ? 1 : 0);
+    });
+    const onEnd = t >= 0.72;
+    endDots.forEach(o => { o.dot.setAttribute('opacity', onEnd ? 1 : 0); o.lab.setAttribute('opacity', onEnd ? 1 : 0); });
+    edgeL.setAttribute('opacity', onEnd ? 1 : 0);
+    edgeR.setAttribute('opacity', onEnd ? 1 : 0);
+    if (onEnd){
+      let d = '';
+      for (let i = 0; i <= 60; i++){ const x = -2.2 + 3.2*i/60; d += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(g(x)).toFixed(1); }
+      spanPath.setAttribute('d', d);
+    }
+    spanPath.setAttribute('opacity', onEnd ? 1 : 0);
+    box.style.opacity = onEnd ? 1 : 0.4;
+    wBtns.forEach((b, i) => b.classList.toggle('active', i === phase));
+    scrub.value = Math.round(t * 1000);
+    tread.textContent = `phase ${phase + 1} / 3`;
+  }
+  function step(ts){
+    if (!state.playing){ state.last = null; return; }
+    if (state.last != null){ state.t += (ts - state.last)/13000; if (state.t >= 1) state.t = 0; render(state.t); }
+    state.last = ts; state.raf = requestAnimationFrame(step);
+  }
+  playBtn.addEventListener('click', ()=>{ state.playing = !state.playing; playBtn.textContent = state.playing ? 'Pause' : 'Play'; if (state.playing){ state.last = null; state.raf = requestAnimationFrame(step); } });
+  resetBtn.addEventListener('click', ()=>{ state.t = 0; render(0); });
+  scrub.addEventListener('input', ()=>{ state.playing = false; playBtn.textContent = 'Play'; state.t = scrub.value/1000; render(state.t); });
+  s._toggle = ()=> playBtn.click();
+  s._enter = ()=>{ state.t = 0; render(0); state.playing = true; playBtn.textContent = 'Pause'; state.last = null; if (state.raf) cancelAnimationFrame(state.raf); state.raf = requestAnimationFrame(step); };
+  s._leave = ()=>{ state.playing = false; if (state.raf) cancelAnimationFrame(state.raf); };
+  s._seek = u => { state.playing = false; playBtn.textContent = 'Play'; state.t = u; render(u); };
+  render(0.8);
+})();
+
+/* ==================== SLIDE 8: EXPLAIN 3 (THE DEGREE BUDGET) ==================== */
+(function(){
+  const s = baseSlide('explain');
+  addChrome(s, 'var(--t1)', 'Explain 3 — The Degree Budget', 'CED 1.4.A.3–A.5 · Barron’s §2.1');
+
+  const head = el('div', 'explain-head in'); head.style.setProperty('--d', .05);
+  head.append(el('h2', '', 'Degree is a budget, not a promise'),
+              el('div', 'lede', 'At most — not exactly'));
+  s.appendChild(head);
+
+  function mini(f, color, xr, yr){
+    const W = 145, H = 94, l = 14, r = 10, t = 8, b = 12;
+    const X = x => l + (x - xr[0]) / (xr[1] - xr[0]) * (W - l - r);
+    const Y = y => t + (yr[1] - y) / (yr[1] - yr[0]) * (H - t - b);
+    const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+    svg.appendChild(mkSvg('line', { x1:l, x2:W-r, y1:Y(0), y2:Y(0), stroke:'#4a5158', 'stroke-width':1.1 }));
+    svg.appendChild(mkSvg('line', { x1:X(0), x2:X(0), y1:t, y2:H-b, stroke:'#4a5158', 'stroke-width':1.1 }));
+    let d = '';
+    for (let i = 0; i <= 60; i++){ const x = xr[0] + (xr[1]-xr[0])*i/60; d += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1); }
+    svg.appendChild(mkSvg('path', { d, fill:'none', stroke:color, 'stroke-width':2.6, 'stroke-linecap':'round' }));
+    return svg;
+  }
+
+  const wrap = el('div', 'matrix-wrap');
+  const grid = el('div', 'matrix-grid');
+  const cards = [
+    { hex:'#58c4dd', title:'Degree 1', desc:'A line never turns: 0 relative extrema, 0 inflection points.', tag:'Ends point opposite ways', f:x => 0.6*x, xr:[-3,3], yr:[-3,3] },
+    { hex:'#5cd0b3', title:'Degree 2', desc:'One turn, no inflection. The parabola is the whole story.', tag:'Ends point the same way', f:x => 0.35*x*x - 1, xr:[-3,3], yr:[-2,3] },
+    { hex:'#f4d345', title:'Degree 3', desc:'Up to 2 turns and up to 1 inflection — this one uses both.', tag:'Ends point opposite ways', f:x => 0.12*x*x*x - 0.9*x, xr:[-3.4,3.4], yr:[-2.6,2.6] },
+    { hex:'#b07fd0', title:'Degree 4', desc:'Up to 3 turns and up to 2 inflections, as drawn here.', tag:'Ends point the same way', f:x => 0.03*x*x*x*x - 0.5*x*x + 0.9, xr:[-3.6,3.6], yr:[-1.4,1.6] }
+  ];
+  cards.forEach((c, idx) => {
+    const card = el('div', 'mcard in'); card.style.setProperty('--d', .12 + idx*.08);
+    card.style.borderLeftColor = c.hex;
+    const text = el('div');
+    const h3 = el('h3', '', c.title); h3.style.color = '#fff';
+    const desc = el('p'); desc.append(rich(c.desc));
+    const tag = el('div', 'tag', c.tag); tag.style.color = c.hex;
+    text.append(h3, desc, tag);
+    card.append(mini(c.f, c.hex, c.xr, c.yr), text);
+    grid.appendChild(card);
+  });
+
+  const rule = el('div', 'ced-rule in'); rule.style.setProperty('--d', .5);
+  rule.innerHTML = '<span>At most $n-1$ relative extrema</span><span>At most $n-2$ points of inflection</span><span>At most $n$ real zeros</span>';
+  rule.querySelectorAll('span').forEach(sp=>{ const h = sp.textContent; sp.textContent=''; sp.append(rich(h)); });
+  wrap.append(grid, rule);
+  s.appendChild(wrap);
+})();
+
+/* ==================== SLIDE 9: EXAMPLE 1 (BARRON'S §2.1, FIGURE 2.4) ==================== */
+(function(){
+  const s = baseSlide('q');
+  addChrome(s, 'var(--t4)', 'Example 1 · Barron’s §2.1, Figure 2.4', 'CED 1.4.A.3–A.4');
+  const body = el('div', 'body');
+  const grid = el('div', 'qgrid');
+  const head = el('div', 'qhead');
+  const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .08);
+  prompt.append(rich('For $f(x) = x^4 - x^3 - 5x^2 + 1$: state the greatest possible number of relative extrema, name the ones the graph actually has, then give both absolute extrema on the closed interval $[-1.5, 2.5]$.'));
+  head.appendChild(prompt);
+
+  const ab = el('div', 'answer-block');
+  const ansRule = el('div', 'ans-rule'); ansRule.style.background = 'var(--t4)';
+  const ans = el('div', 'answer ready');
+  const val = el('div', 'val compact');
+  val.appendChild(tex('\\begin{array}{l}\\text{at most } 4 - 1 = 3 \\text{ relative extrema}\\\\ \\text{rel. min }(-1.25, -2.42) \\text{ and } (2, -11);\\ \\text{ rel. max } (0, 1)\\\\ \\text{abs. min } -11 \\text{ at } x = 2;\\ \\text{ abs. max } 1 \\text{ at } x = 0\\end{array}', false));
+  ans.append(el('div', 'lead', 'answer'), val);
+  const note = el('div', 'note ready');
+  note.append(rich('$f\'(x) = x(4x^2 - 3x - 10) = x(4x + 5)(x - 2)$, so the turns sit exactly at $x = -1.25$, $0$ and $2$ — the graph Barron’s calls Figure 2.4. Two points of inflection, where $f\'\'(x) = 12x^2 - 6x - 10 = 0$.'));
+  const why = el('div', 'why ready');
+  const wt = el('span'); wt.append(rich('The ceiling is $n - 1 = 3$ and this curve spends all three. The endpoints $-1.5$ and $2.5$ are candidates on a closed interval, but here the absolute extremes are interior.'));
+  why.append(el('i'), wt);
+  ab.append(ansRule, ans, note, why);
+  head.appendChild(ab);
+  grid.appendChild(head);
+
+  const fig = el('div', 'fig in'); fig.style.setProperty('--d', .2);
+  const q = x => x*x*x*x - x*x*x - 5*x*x + 1;
+  fig.appendChild(makeGraph({
+    w:500, h:370, xr:[-1.95,2.65], yr:[-13,5], xticks:[-1,0,1,2], yticks:[-10,-5,0], vlines:[-1.25,0,2],
+    curves:[{ f:q, from:-1.9, to:2.55, color:'#b07fd0', width:3 }],
+    pts:[
+      { x:-1.25, y:-2.42, label:'(-1.25, -2.42)', dx:-8, dy:24, anchor:'end' },
+      { x:0, y:1, label:'(0, 1)', dy:-14 },
+      { x:2, y:-11, label:'(2, -11)', dx:-8, dy:24, anchor:'end' }
+    ]
+  }));
+  grid.appendChild(fig);
+  body.appendChild(grid); s.appendChild(body);
+})();
+
+/* ==================== SLIDES 10-13: PRACTICE 1-4 (EXTREMA) ==================== */
+buildQuestionSlide({
+  badge:'Practice 1 of 8 · Barron’s §2.4, Example 1',
+  color:'var(--t2)',
+  prompt:'By Barron’s seven-step procedure, steps 1–3 and 5: for $f(x) = 2x^3 + 2x^2 - 8x - 8$, state the degree, the ceilings on relative extrema and inflection points, both end behaviours, and the zeros.',
+  fig:{
+    w:500, h:350, xr:[-2.7,2.7], yr:[-15,22], xticks:[-2,-1,0,1,2], yticks:[-10,0,10,20],
+    curves:[{ f:x => 2*x*x*x + 2*x*x - 8*x - 8, from:-2.6, to:2.6, color:'#58c4dd', width:3 }],
+    pts:[{ x:-2, y:0, label:'(-2, 0)', dx:-6, dy:-10, anchor:'end' }, { x:-1, y:0, label:'(-1, 0)', dx:0, dy:-12 }, { x:2, y:0, label:'(2, 0)', dx:8, dy:-10, anchor:'start' }, { x:0, y:-8, label:'(0, -8)', dx:10, dy:6, anchor:'start' }]
+  },
+  ans:'\\begin{array}{l}\\text{degree } 3;\\ \\text{at most } 2 \\text{ extrema, } 1 \\text{ inflection}\\\\ \\lim_{x\\to -\\infty} f(x) = -\\infty,\\quad \\lim_{x\\to \\infty} f(x) = \\infty\\\\ \\text{zeros } x = -2, -1, 2;\\ y\\text{-intercept } (0, -8)\\end{array}',
+  compactAns:true,
+  note:'Barron’s factors it as $2(x - 2)(x + 2)(x + 1) = 0$, so the intercepts are $(-2, 0)$, $(-1, 0)$ and $(2, 0)$, each of multiplicity 1. Degree 3 with leading coefficient $2$ sends the left end down and the right end up.',
+  why:'Steps 1–3 need nothing but the leading term: degree, then the two ceilings, then the ends.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 2 of 8 · Barron’s §2.4, Example 2',
+  color:'var(--t1)',
+  prompt:'Same three steps on a factored quartic. State the degree, both ceilings, both end behaviours, and the $y$-intercept.',
+  math:'g(x) = -3(x - 1)^2(x + 1)(x - 5)',
+  ans:'\\begin{array}{l}\\text{degree } 2 + 1 + 1 = 4:\\ \\text{at most } 3 \\text{ extrema, } 2 \\text{ inflections}\\\\ \\lim_{x\\to \\pm\\infty} g(x) = -\\infty\\ (a = -3 < 0)\\\\ y\\text{-intercept } (0, 15)\\end{array}',
+  compactAns:true,
+  note:'Multiply the leading coefficients: $(-3)(1)^2(1)(1) = -3$. Even degree with a negative leading coefficient sends both ends down. $g(0) = -3(-1)^2(1)(-5) = 15$. No figure: Barron’s Figure 2.19 is a sketch with only the $x$-axis scaled, because the right arm falls from $136$ to $-\\infty$.',
+  why:'Factored form still has one leading term — add the multiplicities for the degree, multiply the coefficients for the sign.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 3 of 8 · OpenStax §3.3, Try It 7',
+  color:'var(--t3)',
+  prompt:'Without graphing, give the maximum number of $x$-intercepts and the maximum number of turning points for the function below.',
+  math:'f(x) = 108 - 13x^9 - 8x^4 + 14x^{12} + 2x^3',
+  ans:'\\text{degree } 12: \\text{at most } 12\\ x\\text{-intercepts, at most } 11 \\text{ turning points}',
+  compactAns:true,
+  note:'The leading term $14x^{12}$ has the highest power, so the degree is $12$: at most $12$ real zeros and at most $12 - 1 = 11$ turning points. Both ends rise, since $12$ is even and $14 > 0$.',
+  why:'OpenStax works the same question on $-3x^{10} + 4x^7 - x^4 + 2x^3$ (degree 10, so 9 turning points) just before this exercise.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 4 of 8 · Barron’s Ch. 2 MC #5',
+  color:'var(--t4)',
+  prompt:'A nonconstant polynomial $f$ has domain $[a, e]$, where $a < b < c < d < e$. If $f(b) = f(c) = f(d) = 0$ and no other input in the domain gives $f(x) = 0$, which statement must be true?',
+  choices:[
+    ['(A)', 'There is only one relative extremum in $[a, e]$.', false],
+    ['(B)', 'There are two relative extrema in $[a, e]$.', true],
+    ['(C)', '$f(a) > 0$ and $f(e) > 0$.', false],
+    ['(D)', 'The graph falls on the left and on the right.', false]
+  ],
+  ans:'\\text{(B)}',
+  note:'Each adjacent pair of zeros forces at least one turn, so two are guaranteed — Barron’s key. Nothing constrains $f(a)$, $f(e)$ or the ends, which is why (C) and (D) fail.',
+  why:'CED 1.4.A.3 is an existence statement: between every two distinct real zeros there is at least one local maximum or minimum.'
+});
+
+/* ==================== SLIDE 14: SECTION II DIVIDER ==================== */
+makeDivider(
+  'var(--t4)',
+  'Part II · End Behaviour · CED 1.6',
+  'Where both ends go',
+  'As inputs run off toward ±∞, the leading term swallows every other term. Degree parity and the sign of the leading coefficient decide both ends, and nothing else does.',
+  'CED 1.6.A.1–A.3 · Barron’s §2.3',
+  {
+    w:460, h:320, xr:[-11,11], yr:[-420,420], xticks:[], yticks:[],
+    curves:[
+      { f:x => -4*x*x*x - 17*x*x - 14*x + 6, from:-5.2, to:4.2, color:'#b07fd0', width:3 },
+      { f:x => -4*x*x*x, from:-5.2, to:5.2, color:'#58c4dd', width:2, dashed:true }
+    ],
+    pts:[{ x:-4.2, y:140, label:'rises left', dx:8, dy:-10, anchor:'start' }, { x:3.2, y:-120, label:'falls right', dx:-8, dy:20, anchor:'end' }]
+  }
+);
+
+/* ==================== SLIDE 15: EXPLAIN 4 (LEADING TERM DOMINATES · ZOOM OUT) ==================== */
+(function(){
+  const s = baseSlide('explain');
+  addChrome(s, 'var(--t4)', 'Explain 4 — The Leading Term Takes Over', 'Barron’s §2.3 example');
+
+  const head = el('div', 'explain-head in'); head.style.setProperty('--d', .05);
+  head.append(el('h2', '', 'Zoom out and the polynomial becomes its leading term'),
+              el('div', 'lede', 'Watch the gap vanish'));
+  s.appendChild(head);
+
+  const grid = el('div', 'scene-grid');
+  const card = el('div', 'plot-card');
+  const pwrap = el('div', 'plot-wrap');
+
+  const W = 680, H = 390, pad = { l:48, r:26, t:22, b:36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const f = x => -4*x*x*x - 17*x*x - 14*x + 6;
+  const lead = x => -4*x*x*x;
+
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  const gridG = mkSvg('g', {});
+  const axX = mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3 });
+  const axY = mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3 });
+  const leadPath = mkSvg('path', { fill:'none', stroke:'#58c4dd', 'stroke-width':2.4, 'stroke-dasharray':'7 5' });
+  const pPath = mkSvg('path', { fill:'none', stroke:'#b07fd0', 'stroke-width':3, 'stroke-linecap':'round' });
+  const tickX = mkSvg('text', { fill:'#8b939c', 'font-size':16, 'text-anchor':'start' });
+  const tickX2 = mkSvg('text', { fill:'#8b939c', 'font-size':16, 'text-anchor':'end' });
+  const leg1 = mkSvg('line', { x1:pad.l + 12, x2:pad.l + 40, y1:pad.t + 16, y2:pad.t + 16, stroke:'#b07fd0', 'stroke-width':3, 'stroke-linecap':'round' });
+  const legT1 = mkSvg('text', { x:pad.l + 48, y:pad.t + 21, fill:'#cfd6dd', 'font-size':16 }); legT1.textContent = 'h(x)';
+  const leg2 = mkSvg('line', { x1:pad.l + 12, x2:pad.l + 40, y1:pad.t + 40, y2:pad.t + 40, stroke:'#58c4dd', 'stroke-width':2.4, 'stroke-dasharray':'7 5' });
+  const legT2 = mkSvg('text', { x:pad.l + 48, y:pad.t + 45, fill:'#cfd6dd', 'font-size':16 }); legT2.textContent = 'leading term −4x³';
+  svg.append(gridG, axX, axY, pPath, leadPath, tickX, tickX2, leg1, legT1, leg2, legT2);
+  pwrap.appendChild(svg);
+  card.appendChild(pwrap);
+
+  const trans = el('div', 'transport');
+  const playBtn = el('button', 'tbtn', 'Pause'); playBtn.type = 'button';
+  const resetBtn = el('button', 'tbtn', 'Reset'); resetBtn.type = 'button';
+  const scrub = el('input', 'scrub'); scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0;
+  const tread = el('div', 'treadout', '|x| ≤ 3');
+  trans.append(playBtn, scrub, resetBtn, tread);
+  card.appendChild(trans);
+  grid.appendChild(card);
+
+  const margin = el('div', 'margin-panel');
+  const tel = el('div', 'telemetry');
+  const rowView = el('div', 'tel-row'); rowView.innerHTML = '<span class="lbl">Window edge |x|</span><span class="val">3</span>';
+  const rowShare = el('div', 'tel-row'); rowShare.innerHTML = '<span class="lbl">Other terms ÷ leading</span><span class="val">175%</span>';
+  const tf = el('div', 'tel-formula');
+  tf.appendChild(tex('h(x) = -4x^3 - 17x^2 - 14x + 6', false));
+  tel.append(rowView, rowShare, tf);
+
+  const c1 = el('div', 'info-card'); c1.style.borderLeftColor = 'var(--t3)';
+  c1.innerHTML = '<div class="ih">1. The gap closes like 1/x</div><p>The $-17x^2$ term is $\\frac{4.25}{x}$ of the cube: 42% of it at $x=10$, 4% at $x=100$, 0.4% at $x=1000$.</p>';
+  const c2 = el('div', 'info-card'); c2.style.borderLeftColor = 'var(--t4)';
+  c2.innerHTML = '<div class="ih">2. So the ends are read from one term</div><p>Odd degree, negative lead: the graph rises on the left and falls on the right — Barron’s Figure 2.15 — and no smaller term can outvote $-4x^3$.</p>';
+  c1.querySelectorAll('p').forEach(p=>{ const txt=p.textContent; p.textContent=''; p.append(rich(txt)); });
+  c2.querySelectorAll('p').forEach(p=>{ const txt=p.textContent; p.textContent=''; p.append(rich(txt)); });
+
+  margin.append(tel, c1, c2);
+  grid.appendChild(margin);
+  s.appendChild(grid);
+
+  const state = { t:0, playing:true, last:null, raf:null };
+  function render(t){
+    t = Math.max(0, Math.min(1, t));
+    const Xm = 3 * Math.pow(10, 2.5 * t);
+    const Ym = 1.2 * Math.abs(lead(Xm));
+    const X = x => pad.l + (x + Xm) / (2*Xm) * pw;
+    const Y = y => pad.t + (Ym - y) / (2*Ym) * ph;
+
+    gridG.textContent = '';
+    [-1, -0.5, 0.5, 1].forEach(u => {
+      gridG.appendChild(mkSvg('line', { stroke:'#ffffff0c', 'stroke-width':1, x1:X(u*Xm), x2:X(u*Xm), y1:pad.t, y2:pad.t+ph }));
+      gridG.appendChild(mkSvg('line', { stroke:'#ffffff0c', 'stroke-width':1, x1:pad.l, x2:pad.l+pw, y1:Y(u*Ym), y2:Y(u*Ym) }));
+    });
+    axX.setAttribute('x1', pad.l); axX.setAttribute('x2', pad.l + pw); axX.setAttribute('y1', Y(0)); axX.setAttribute('y2', Y(0));
+    axY.setAttribute('x1', X(0)); axY.setAttribute('x2', X(0)); axY.setAttribute('y1', pad.t); axY.setAttribute('y2', pad.t + ph);
+
+    let dP = '', dL = '';
+    for (let i = 0; i <= 120; i++){
+      const x = -Xm + 2*Xm*i/120;
+      dP += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1);
+      dL += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(lead(x)).toFixed(1);
+    }
+    pPath.setAttribute('d', dP);
+    leadPath.setAttribute('d', dL);
+
+    const gap = Math.abs(f(Xm) - lead(Xm)) / Math.abs(lead(Xm)) * 100;
+    rowView.querySelector('.val').textContent = Math.round(Xm);
+    const sv = rowShare.querySelector('.val');
+    sv.textContent = gap >= 10 ? gap.toFixed(0) + '%' : gap >= 1 ? gap.toFixed(1) + '%' : gap.toFixed(2) + '%';
+    sv.style.color = gap < 1 ? 'var(--t1)' : 'var(--faint)';
+
+    tickX.setAttribute('x', pad.l + 4); tickX.setAttribute('y', pad.t + ph - 8);
+    tickX.textContent = 'x = −' + Math.round(Xm);
+    tickX2.setAttribute('x', pad.l + pw - 4); tickX2.setAttribute('y', pad.t + ph - 8);
+    tickX2.textContent = 'x = ' + Math.round(Xm);
+
+    scrub.value = Math.round(t * 1000);
+    tread.textContent = '|x| ≤ ' + Math.round(Xm);
+  }
+  function step(ts){
+    if (!state.playing){ state.last = null; return; }
+    if (state.last != null){ state.t += (ts - state.last)/14000; if (state.t >= 1) state.t = 0; render(state.t); }
+    state.last = ts; state.raf = requestAnimationFrame(step);
+  }
+  playBtn.addEventListener('click', ()=>{ state.playing = !state.playing; playBtn.textContent = state.playing ? 'Pause' : 'Play'; if (state.playing){ state.last = null; state.raf = requestAnimationFrame(step); } });
+  resetBtn.addEventListener('click', ()=>{ state.t = 0; render(0); });
+  scrub.addEventListener('input', ()=>{ state.playing = false; playBtn.textContent = 'Play'; state.t = scrub.value/1000; render(state.t); });
+  s._toggle = ()=> playBtn.click();
+  s._enter = ()=>{ state.t = 0; render(0); state.playing = true; playBtn.textContent = 'Pause'; state.last = null; if (state.raf) cancelAnimationFrame(state.raf); state.raf = requestAnimationFrame(step); };
+  s._leave = ()=>{ state.playing = false; if (state.raf) cancelAnimationFrame(state.raf); };
+  s._seek = u => { state.playing = false; playBtn.textContent = 'Play'; state.t = u; render(u); };
+  render(0.45);
+})();
+
+/* ==================== SLIDE 16: EXPLAIN 5 (2x2 END-BEHAVIOUR TABLE) ==================== */
+(function(){
+  const s = baseSlide('explain');
+  addChrome(s, 'var(--t4)', 'Explain 5 — The End-Behaviour Table', 'Barron’s Table 2.7 · CED 1.6.A.3');
+
+  const head = el('div', 'explain-head in'); head.style.setProperty('--d', .05);
+  head.append(el('h2', '', 'Sign of the leading coefficient × parity of the degree'),
+              el('div', 'lede', 'Four cases, no exceptions'));
+  s.appendChild(head);
+
+  function mini(f, color, xr, yr){
+    const W = 145, H = 94, l = 14, r = 10, t = 8, b = 12;
+    const X = x => l + (x - xr[0]) / (xr[1] - xr[0]) * (W - l - r);
+    const Y = y => t + (yr[1] - y) / (yr[1] - yr[0]) * (H - t - b);
+    const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+    svg.appendChild(mkSvg('line', { x1:l, x2:W-r, y1:Y(0), y2:Y(0), stroke:'#4a5158', 'stroke-width':1.1 }));
+    svg.appendChild(mkSvg('line', { x1:X(0), x2:X(0), y1:t, y2:H-b, stroke:'#4a5158', 'stroke-width':1.1 }));
+    let d = '';
+    for (let i = 0; i <= 60; i++){ const x = xr[0] + (xr[1]-xr[0])*i/60; d += (i?'L':'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1); }
+    svg.appendChild(mkSvg('path', { d, fill:'none', stroke:color, 'stroke-width':2.6, 'stroke-linecap':'round' }));
+    return svg;
+  }
+
+  const wrap = el('div', 'matrix-wrap');
+  const grid = el('div', 'matrix-grid');
+  const cards = [
+    { hex:'#5cd0b3', title:'Even degree, a > 0', desc:'Both ends rise.', tag:'lim = ∞ both ways', f:x => 0.4*x*x, xr:[-2.6,2.6], yr:[-1,3] },
+    { hex:'#fc6255', title:'Even degree, a < 0', desc:'Both ends fall.', tag:'lim = −∞ both ways', f:x => -0.4*x*x, xr:[-2.6,2.6], yr:[-3,1] },
+    { hex:'#58c4dd', title:'Odd degree, a > 0', desc:'Falls left, rises right.', tag:'−∞ left · ∞ right', f:x => 0.22*x*x*x, xr:[-2.6,2.6], yr:[-3,3] },
+    { hex:'#f4d345', title:'Odd degree, a < 0', desc:'Rises left, falls right.', tag:'∞ left · −∞ right', f:x => -0.22*x*x*x, xr:[-2.6,2.6], yr:[-3,3] }
+  ];
+  cards.forEach((c, idx) => {
+    const card = el('div', 'mcard in'); card.style.setProperty('--d', .12 + idx*.08);
+    card.style.borderLeftColor = c.hex;
+    const text = el('div');
+    const h3 = el('h3', '', c.title); h3.style.color = '#fff';
+    const desc = el('p'); desc.append(rich(c.desc));
+    const tag = el('div', 'tag', c.tag); tag.style.color = c.hex;
+    text.append(h3, desc, tag);
+    card.append(mini(c.f, c.hex, c.xr, c.yr), text);
+    grid.appendChild(card);
+  });
+
+  const rule = el('div', 'ced-rule in'); rule.style.setProperty('--d', .5);
+  const s1 = el('span');
+  s1.append(document.createTextNode('Even degree: the two ends '), el('b', '', 'agree'), document.createTextNode(' — both up or both down.'));
+  const s2 = el('span');
+  s2.append(document.createTextNode('Odd degree: the two ends '), el('b', '', 'disagree'), document.createTextNode(' — one up, one down.'));
+  rule.append(s1, s2);
+  wrap.append(grid, rule);
+  s.appendChild(wrap);
+})();
+
+/* ==================== SLIDE 17: EXAMPLE 2 (BARRON'S §2.3) ==================== */
+buildQuestionSlide({
+  badge:'Example 2 · Barron’s §2.3 worked example',
+  rightTag:'CED 1.6.A · Figure 2.15',
+  color:'var(--t4)',
+  prompt:'State both end behaviours of $h(x) = -4x^3 - 17x^2 - 14x + 6$ in limit notation. Name the degree and the leading coefficient first, then confirm each limit on the graph.',
+  fig:{
+    w:500, h:360, xr:[-3.6,1.8], yr:[-24,20], xticks:[-3,-2,-1,0,1], yticks:[-15,0,15],
+    curves:[{ f:x => -4*x*x*x - 17*x*x - 14*x + 6, from:-3.4, to:1.6, color:'#b07fd0', width:3 }],
+    pts:[{ x:-0.5, y:9.25, label:'rel. max', dy:-14 }, { x:-2.33, y:-3.07, label:'rel. min', dy:22 }]
+  },
+  ans:'\\begin{array}{l}\\lim_{x\\to -\\infty} h(x) = \\infty\\\\ \\lim_{x\\to \\infty} h(x) = -\\infty\\end{array}',
+  compactAns:true,
+  note:'Degree $3$ is odd and the leading coefficient $-4$ is negative, so the ends disagree: rising on the left, falling on the right. The quadratic and linear terms move the middle of the graph but cannot outvote $-4x^3$ once $|x|$ is large.',
+  why:'Two marks for two limits. “Rises on the left and falls on the right” earns the explanation mark, not the limit marks.'
+});
+
+/* ==================== SLIDES 18-21: PRACTICE 5-8 ==================== */
+buildQuestionSlide({
+  badge:'Practice 5 of 8 · OpenStax §3.3, exercise 23',
+  color:'var(--t2)',
+  prompt:'Determine the end behaviour of the function in limit notation.',
+  math:'f(x) = x^2(2x^3 - x + 1)',
+  fig:{
+    w:500, h:340, xr:[-1.75,1.75], yr:[-28,28], xticks:[-1.5,-1,-0.5,0,0.5,1,1.5], yticks:[-24,-12,0,12,24],
+    curves:[{ f:x => x*x*(2*x*x*x - x + 1), from:-1.7, to:1.7, color:'#58c4dd', width:3 }]
+  },
+  ans:'\\begin{array}{l}\\lim_{x\\to -\\infty} f(x) = -\\infty\\\\ \\lim_{x\\to \\infty} f(x) = \\infty\\end{array}',
+  compactAns:true,
+  note:'Expanded, $f(x) = 2x^5 - x^3 + x^2$: odd degree, leading coefficient $2 > 0$, so the left end falls and the right end rises.',
+  why:'Expanding is only needed to expose the leading term; the other two terms cannot change either limit.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 6 of 8 · Barron’s Ch. 2 MC #4',
+  color:'var(--t3)',
+  prompt:'The graph of the polynomial $y = h(x)$ is shown. Which statement must be true?',
+  fig:{
+    w:500, h:340, xr:[-3.4,5.6], yr:[-7,4], xticks:[-2,-1,0,1,2,3,4,5], yticks:[-6,-4,-2,0,2],
+    curves:[{ f:x => 0.08*(x+2)*(x-4)*(x-4), from:-3.3, to:5.5, color:'#f4d345', width:3 }],
+    pts:[{ x:-2, y:0, label:'(-2, 0)', dx:-6, dy:-10, anchor:'end' }, { x:4, y:0, label:'(4, 0)', dx:6, dy:-10, anchor:'start' }, { x:0, y:2.56, label:'rel. max', dy:-14 }]
+  },
+  choices:[
+    ['(A)', 'The degree of $h$ is even.', false],
+    ['(B)', 'The leading coefficient of $h$ is negative.', false],
+    ['(C)', '$x = -2$ is a zero of multiplicity 2, and $x = 4$ is a zero of multiplicity 1.', false],
+    ['(D)', 'Two of the factors of $h$ are $(x + 2)$ and $(x - 4)$.', true]
+  ],
+  ans:'\\text{(D)}',
+  note:'The graph falls on the left and rises on the right, so the degree is odd with a positive leading coefficient — (A) and (B) are false. It crosses at $x = -2$ and touches at $x = 4$, so both $(x + 2)$ and $(x - 4)$ are factors.',
+  why:'Barron’s key: (D). The end behaviour alone eliminates the first two options, before any factoring.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 7 of 8 · OpenStax §3.3, exercise 65',
+  color:'var(--t1)',
+  prompt:'A polynomial has $y$-intercept $(0, 1)$, no $x$-intercept, degree $4$, and $\\lim_{x\\to -\\infty} f(x) = \\infty$ with $\\lim_{x\\to \\infty} f(x) = \\infty$. Assuming the leading coefficient is $1$ or $-1$, write a possible function.',
+  ans:'f(x) = x^4 + 1',
+  fig:{
+    w:500, h:320, xr:[-1.9,1.9], yr:[-1,9], xticks:[-1.5,-1,-0.5,0,0.5,1,1.5], yticks:[0,2,4,6,8],
+    curves:[{ f:x => x*x*x*x + 1, from:-1.8, to:1.8, color:'#5cd0b3', width:3 }],
+    pts:[{ x:0, y:1, label:'(0, 1)', dx:10, dy:-8, anchor:'start' }]
+  },
+  note:'Both ends up with degree 4 forces an even degree and a positive leading coefficient, so $f(x) = x^4 + k$. The $y$-intercept fixes $k = 1$, and $x^4 + 1 > 0$ confirms there is no $x$-intercept.',
+  why:'The ends fix the leading term; the intercept fixes the constant. “No $x$-intercept” is a check, not an input.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 8 of 8 · CED sample exam, MC 1',
+  rightTag:'CED 1.6.A.3',
+  color:'var(--t4)',
+  prompt:'The polynomial function $p$ is given by $p(x) = -4x^3 + 3x + 1$. Which of the following statements about the end behaviour of $p$ is true?',
+  choices:[
+    ['(A)', 'The sign of the leading term is positive and the degree is even, so $\\lim_{x\\to -\\infty} p(x) = \\infty$ and $\\lim_{x\\to \\infty} p(x) = \\infty$.', false],
+    ['(B)', 'The sign of the leading term is negative and the degree is odd, so $\\lim_{x\\to -\\infty} p(x) = \\infty$ and $\\lim_{x\\to \\infty} p(x) = -\\infty$.', true],
+    ['(C)', 'The sign of the leading term is positive and the degree is odd, so $\\lim_{x\\to -\\infty} p(x) = -\\infty$ and $\\lim_{x\\to \\infty} p(x) = \\infty$.', false],
+    ['(D)', 'The sign of the leading term is negative and the degree is even, so $\\lim_{x\\to -\\infty} p(x) = -\\infty$ and $\\lim_{x\\to \\infty} p(x) = -\\infty$.', false]
+  ],
+  ans:'\\text{(B)}',
+  note:'Leading term $-4x^3$: negative coefficient, odd degree. Odd degree puts the ends opposite ways; the negative sign puts the rise on the left.',
+  why:'CED sample exam, multiple-choice 1 — the exact wording and reasoning the exam expects.'
+});
+
+/* ==================== SLIDE 22: CLOSING ==================== */
+(function(){
+  const s = baseSlide('close');
+  addChrome(s, 'var(--t1)', 'Lecture 2 Summary & Homework', '2 hours · 4 × 30 min sessions');
+
+  const wrap = el('div', 'close-wrap');
+  const quote = el('div', 'close-quote in'); quote.style.setProperty('--d', .08);
+  quote.innerHTML = 'The formula writes the graph twice over: the <span>degree</span> budgets the bends, and the <em>leading term</em> owns both ends.';
+
+  const hw = el('div', 'hw-grid in'); hw.style.setProperty('--d', .22);
+  const items = [
+    ['Session 1 · 30m', 'Drill + OpenStax §3.3', 'Ten minutes of factoring, then §3.3 exercises 17–24: end behaviour in limit notation.'],
+    ['Session 2 · 30m', 'Barron’s §2.1 + §2.3', 'Redo both worked examples from scratch, then reproduce Table 2.7’s four cases from memory.'],
+    ['Session 3 · 30m', 'Barron’s §2.4 steps 1–3', 'New polynomials: degree, both ceilings, both ends. Then Ch. 2 MC #4 and #5.'],
+    ['Session 4 · 30m', 'Write-Out + Spaced', 'From degree and leading coefficient, argue both ends in limit notation and the ceiling on turning points.']
+  ];
+  items.forEach((it, i) => {
+    const c = el('div', 'hw-card');
+    c.style.borderTopColor = ['var(--t1)', 'var(--t2)', 'var(--t3)', 'var(--t4)'][i];
+    c.append(el('div', 'hwt', it[0]), el('h4', '', it[1]));
+    const p = el('p'); p.append(rich(it[2])); c.appendChild(p);
+    hw.appendChild(c);
+  });
+
+  const foot = el('div', 'close-foot in'); foot.style.setProperty('--d', .36);
+  foot.innerHTML = 'Self-mark before next Tuesday. The next lecture opens with an 8-minute check (no notes) — <b>80%+</b> banks Topics 1.4 and 1.6.';
+  wrap.append(quote, hw, foot);
+  s.appendChild(wrap);
+})();
+
+/* ==================== SHARED FOOTER RAIL + NAVIGATION ==================== */
+const SLIDE_COLORS = [
+  '#58c4dd', '#5cd0b3', '#5cd0b3', '#5cd0b3',
+  '#58c4dd', '#58c4dd', '#f4d345', '#5cd0b3', '#b07fd0', '#58c4dd', '#5cd0b3', '#f4d345', '#b07fd0',
+  '#b07fd0', '#b07fd0', '#b07fd0', '#b07fd0', '#58c4dd', '#f4d345', '#5cd0b3', '#b07fd0',
+  '#5cd0b3'
+];
+const CLUSTER_STARTS = new Set([2, 4, 13, 21]);
+
+slides.forEach((s, idx) => {
+  const foot = el('div', 'foot');
+  const rail = el('div', 'rail');
+  slides.forEach((_, k) => {
+    const btn = el('button'); btn.type = 'button';
+    btn.title = 'Slide ' + (k + 1);
+    if (CLUSTER_STARTS.has(k)) btn.style.marginLeft = '8px';
+    btn.addEventListener('click', () => show(k));
+    const tick = el('i');
+    tick.style.background = SLIDE_COLORS[k] || '#58c4dd';
+    tick.className = k < idx ? 'past' : k === idx ? 'now' : '';
+    tick.style.opacity = k > idx ? 0.3 : 1;
+    btn.appendChild(tick);
+    rail.appendChild(btn);
+  });
+
+  const right = el('div', 'foot-right');
+  const hint = el('div', 'reveal-hint');
+  if (s.classList.contains('q')) hint.innerHTML = 'press <kbd class="kbd">A</kbd> to reveal';
+  else if (s._toggle) hint.innerHTML = '<kbd class="kbd">Space</kbd> play / pause';
+  else hint.innerHTML = '<kbd class="kbd">→</kbd> next';
+  const counter = el('div', 'counter', (idx + 1) + ' / ' + slides.length);
+  right.append(hint, counter);
+  foot.append(rail, right);
+  s.appendChild(foot);
+});
+
+const STORAGE_KEY = 'ap_precalc_lecture_02_slide';
+let cur = -1;
+
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0){
+    const prevSlide = slides[cur];
+    if (prevSlide._leave) prevSlide._leave();
+    prevSlide.classList.remove('on');
+  }
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;
+  s.classList.add('on');
+  if (s._enter) s._enter();
+  try { localStorage.setItem(STORAGE_KEY, String(i)); } catch(e){}
+}
+
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  if (s.classList.contains('q')) s.classList.add('revealed');
+}
+
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === ' '){
+    e.preventDefault();
+    const s = slides[cur];
+    if (s && s._toggle) s._toggle();
+    else next();
+  }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+  else if (k === 'End'){ show(slides.length - 1); }
+});
+
+let tx = null;
+stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+stage.addEventListener('touchend', e => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, { passive:true });
+
+const h0 = location.hash.slice(1);
+let startIdx = 0;
+if (h0){
+  startIdx = Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1);
+} else {
+  try {
+    const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+    if (!isNaN(saved) && saved >= 0 && saved < slides.length) startIdx = saved;
+  } catch(e){}
+}
+show(startIdx);
+if (/r$/i.test(h0) || /r/i.test(h0.replace(/t=[\d.]+/i, ''))) reveal();
+const tm = /t=([\d.]+)/i.exec(h0);
+if (tm && slides[startIdx]._seek) slides[startIdx]._seek(parseFloat(tm[1]));
+</script>

@@ -10,6 +10,7 @@ import base64, pathlib, re, sys
 DECKS = {
     'diagnostic': ('diagnostic.html', 'First Class Diagnostic.html'),
     'lecture-01': ('lecture-01.html', 'Lecture 1 - Four Curve Behaviours.html'),
+    'lecture-02': ('lecture-02.html', 'Lecture 2 - Polynomials - Extrema, Rates and End Behaviour.html'),
 }
 
 root = pathlib.Path(__file__).resolve().parent

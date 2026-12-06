@@ -120,3 +120,52 @@ Inspected all new/updated slides in headless Chromium and fixed:
 3. **Slides 8, 9, 23 (`Example 1`, `Practice 1`, `Example 3`)**: aligned multi-part
    answers with `\begin{aligned}` so `[3, 6]: 1/3` and `concave down` never split across
    lines, and nudged `(0, 1)` label into clear space on Slide 23.
+
+---
+
+# Polish log — Lecture 2 (polynomials: extrema, rates, end behaviour)
+
+Assembled from the Lecture 1 shell (CSS + helpers verbatim) with new slide code. Verified in
+Chromium at 1280×720 by loading each slide through `#<n>` / `#<n>r` and reading the rendered screen.
+
+## Round 1 — three worst things
+
+1. **The CSS never applied.** The first assembly dropped the opening `<style>` line, so the
+   stylesheet printed as body text. Fixed the slice; a cached copy made it look unfixed for one
+   extra render, so the check is now `location.reload()` plus a `document.styleSheets` count.
+2. **Example 1's answer was a row of buttons.** Interval spotlight pills were appended where the
+   answer value belongs, so `ANSWER` pointed at three chips. In the final version the answer is text
+   and the pills are gone.
+3. **Multiple-choice options split mid-sentence.** `.choice` is a flex row, so bare text and each
+   inline-math span became separate flex items: option (B) rendered as
+   `p has at least one relative maximum or` … `(-2, 3) .` with `minimum on` on a third line. The
+   builder now wraps the option body in one span.
+
+Also: `\text{…}` written with a single backslash in the JS source became a tab, printing
+`extrel.max(3, 28)`; caught on screen, re-escaped.
+
+## Round 2 — the source rewrite
+
+The first build used invented polynomials. Re-sourced every example and exercise to Barron's Ch. 2
+(§2.1, §2.3, §2.4, Ch. 2 MC) plus OpenStax §3.3 and the CED's own sample item; the explain scenes
+now animate the book's own curves. Three things that only showed up on screen:
+
+1. **Practice 2's figure was unreadable.** `g(x) = −3(x−1)²(x+1)(x−5)` has a local maximum of `136`
+   at `x ≈ 3.89` before its right arm falls to `−∞`, so a linear-scale plot squashed every intercept
+   onto the axis. Barron's Figure 2.19 is a sketch with only the x-axis scaled. Dropped the figure
+   and said why in the note.
+2. **Explain 2's endpoint label fought the relative-minimum dot.** At `x = 1` the coordinate text and
+   `rel. min` sat in the same 14-pixel band; only the left endpoint is labelled now.
+3. **Explain 4's share was inverted** (leading term over p, not p over the leading term) and reported
+   `100.5%`. It now reports the lower-order terms as a share of the leading term, `175%` at `x = 3`
+   falling to `0.45%` at `x = 949`.
+
+Every coordinate on a slide is computed, not estimated: `x⁴ − x³ − 5x² + 1` turns at exactly
+`−1.25, 0, 2` because `f′(x) = x(4x + 5)(x − 2)`.
+
+## Known limits
+
+- Chromium only, 1280×720 only; projector and Safari/Firefox untested.
+- The three explain scenes animate from `t = 0` on entry; review them with `#6t=0.7`, `#7t=0.95`,
+  `#15t=1`.
+- Practice 2 has no graph on purpose (see Round 2); Practice 4 and 8 are text-only.

@@ -31,8 +31,11 @@ so either path works and only one copy exists on disk.
 
 ## First session diagnostic
 
-`dist/First Class Diagnostic.html` — 40 questions from practice tests 4, 7, 8 and 11, easiest to hardest,
-with the College Board answer on each slide. Source and rebuild instructions live in `../sat deck/`.
+`dist/First Class Diagnostic.html` — 40 questions from practice tests 4, 7, 8 and 11, grouped by
+the skill each one tests and ordered easy to hard inside each skill. The section and the
+difficulty label both come from the College Board Question Bank (`source/question-bank/`); the
+College Board answer is on each slide. Source and rebuild instructions live in
+`../sat english/sat deck/`.
 
 ## Which source does which job
 

@@ -2,7 +2,9 @@
    Reads window.DECK (see math.deck.js / english.deck.js) and renders every slide. */
 
 const D = window.DECK;
-const TCOL = ['#5cd0b3', '#58c4dd', '#f4d345', '#b07fd0', '#fc6255'];
+/* colour is difficulty, not position: the deck is ordered by question type, and inside a
+   section the questions climb easy → medium → hard. */
+const DCOL = {Easy:'#5cd0b3', Medium:'#f4d345', Hard:'#fc6255'};
 const stage = document.getElementById('stage');
 const slides = [];
 let cur = -1, railEl = null, counterEl = null;
@@ -58,50 +60,39 @@ function fitSlide(s){
 }
 
 /* ---------------- title art ---------------- */
-function ladder(active){
+/* One cell per section, grouped by domain, filled up to the current one. A ladder of
+   rungs would claim the deck climbs in difficulty; it does not — it climbs by type. */
+function strip(active){
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 420 300');
+  svg.setAttribute('viewBox', '0 0 420 96');
   svg.setAttribute('width', '100%');
   const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
-  const x0 = 46, y0 = 252, w = 66, h = 42;
-  svg.appendChild(mk('path', { d:`M${x0} ${y0+6} V18`, stroke:'#59616a', fill:'none', 'stroke-width':1.4 }));
-  svg.appendChild(mk('path', { d:`M${x0-6} ${y0} H408`, stroke:'#59616a', fill:'none', 'stroke-width':1.4 }));
-  const yl = mk('text', { x:8, y:28, fill:'#8b939c', 'font-size':12 }); yl.textContent = 'harder'; svg.appendChild(yl);
-  const xl = mk('text', { x:348, y:y0+20, fill:'#8b939c', 'font-size':12 }); xl.textContent = 'later'; svg.appendChild(xl);
-
-  for (let i = 0; i < 5; i++){
-    const x = x0 + w * i, y = y0 - h * i;
-    const on = !active || active === i + 1;
-    const tread = mk('path', {
-      d:`M${x} ${y} H${x+w}`, stroke:TCOL[i], fill:'none', 'stroke-width':2.6, 'stroke-linecap':'round',
-      'stroke-dasharray':140, 'stroke-dashoffset':140,
-    });
-    tread.style.animation = 'draw .55s var(--ease) forwards';
-    tread.style.animationDelay = (0.3 + i * 0.16).toFixed(2) + 's';
-    tread.style.opacity = on ? 1 : .22;
-    svg.appendChild(tread);
-    if (i < 4){
-      const up = mk('path', { d:`M${x+w} ${y} V${y-h}`, stroke:TCOL[i], fill:'none', 'stroke-width':1.8,
-        'stroke-dasharray':140, 'stroke-dashoffset':140 });
-      up.style.animation = 'draw .55s var(--ease) forwards';
-      up.style.animationDelay = (0.4 + i * 0.16).toFixed(2) + 's';
-      up.style.opacity = on ? .5 : .12;
-      svg.appendChild(up);
+  const n = D.sections.length, GAP = 5, DOMGAP = 14, W = 420, H = 24;
+  const domains = [...new Set(D.sections.map(s=>s.domain))];
+  const cw = (W - (n - 1) * GAP - (domains.length - 1) * DOMGAP) / n;
+  let x = 0, prev = null;
+  D.sections.forEach((sect, i)=>{
+    if (prev && sect.domain !== prev) x += DOMGAP;
+    prev = sect.domain;
+    const on = active < 0 || i <= active;
+    const r = mk('rect', { x:x.toFixed(1), y:0, width:Math.max(3, cw).toFixed(1), height:H, rx:3 });
+    r.style.fill = on ? sect.color : '#2a3037';
+    if (i !== active) r.style.opacity = on ? .55 : 1;
+    svg.appendChild(r);
+    if (i === active){
+      const o = mk('rect', { x:x.toFixed(1), y:0, width:Math.max(3, cw).toFixed(1), height:H, rx:3,
+        fill:'none', stroke:'#fff', 'stroke-width':1.4 });
+      svg.appendChild(o);
     }
-    const lab = mk('text', { x:x + 5, y:y - 8, fill:TCOL[i], 'font-size':12 });
-    lab.textContent = i + 1;
-    lab.style.opacity = 0;
-    lab.style.animation = 'in .5s var(--ease) forwards';
-    lab.style.animationDelay = (0.65 + i * 0.16).toFixed(2) + 's';
-    svg.appendChild(lab);
-  }
-  const stop = (active || 5) - 1;
-  const dot = mk('circle', { cx:x0 + w * stop + w / 2, cy:y0 - h * stop - 4, r:5, fill:TCOL[stop] });
-  dot.style.opacity = 0;
-  dot.style.animation = 'pop .5s var(--ease) forwards';
-  dot.style.animationDelay = '1.5s';
-  svg.appendChild(dot);
+    x += cw + GAP;
+  });
+  const label = mk('text', { x:0, y:H + 26, fill:'#8b939c', 'font-size':13, 'letter-spacing':'.06em' });
+  label.textContent = active < 0 ? n + ' sections, one per question type'
+                                 : (active + 1) + ' of ' + n + ' · ' + D.sections[active].short;
+  svg.appendChild(label);
+  const rule = mk('path', { d:`M0 ${H + 10} H${W}`, stroke:'#22282e', fill:'none', 'stroke-width':1 });
+  svg.appendChild(rule);
   return svg;
 }
 
@@ -120,7 +111,7 @@ function dataTable(t){
 }
 
 /* ---------------- slides ---------------- */
-D.questions.forEach(q => { q.tierColor = D.tiers[q.t - 1].color; });
+D.questions.forEach(q => { q.diffColor = DCOL[q.d] || '#767e87'; });
 
 /* title */
 (function(){
@@ -135,7 +126,7 @@ D.questions.forEach(q => { q.tierColor = D.tiers[q.t - 1].color; });
   const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
   hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> reveals an answer';
   left.append(eb, h, sub, hint);
-  const right = el('div'); right.appendChild(ladder(0));
+  const right = el('div'); right.appendChild(strip(-1));
   wrap.append(left, right);
   s.appendChild(wrap);
 })();
@@ -163,38 +154,33 @@ D.questions.forEach(q => { q.tierColor = D.tiers[q.t - 1].color; });
   s.append(left, right);
 })();
 
-/* tier cards + questions */
-D.tiers.forEach(tier=>{
-  const s = baseSlide('tiercard');
+/* section cards + questions */
+D.sections.forEach((sect, si)=>{
+  const s = baseSlide('tiercard sect');
   const wrap = el('div', 'tier-wrap');
   const left = el('div');
   const kick = el('div', 'kicker in'); kick.style.setProperty('--d', .05);
-  kick.style.color = tier.color;
-  const dot = el('i'); dot.style.background = tier.color;
-  kick.append(dot, document.createTextNode('Tier ' + tier.n));
-  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = tier.name;
-  const line = el('div', 'line rule'); line.style.background = tier.color; line.style.setProperty('--d', .3);
-  const what = el('div', 'what in'); what.style.setProperty('--d', .36); what.append(rich(tier.what));
-  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46); topics.append(rich(tier.topics));
+  kick.style.color = sect.color;
+  const dot = el('i'); dot.style.background = sect.color;
+  kick.append(dot, document.createTextNode('Section ' + sect.n + ' · ' + sect.domain));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = sect.name;
+  const line = el('div', 'line rule'); line.style.background = sect.color; line.style.setProperty('--d', .3);
+  const what = el('div', 'what in'); what.style.setProperty('--d', .36); what.append(rich(sect.what));
+  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46); topics.append(rich(sect.topics));
   left.append(kick, h2, line, what, topics);
   const right = el('div');
-  right.appendChild(ladder(tier.n));
+  right.appendChild(strip(si));
   wrap.append(left, right);
   s.appendChild(wrap);
 
-  D.questions.filter(q=>q.t === tier.n).forEach(q=>{
+  D.questions.filter(q=>q.t === sect.n).forEach(q=>{
     const qs = baseSlide('q');
-    const color = tier.color;
+    const color = q.diffColor;
 
     const chrome = el('div', 'chrome');
     const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
     const cd = el('i'); cd.style.background = color;
-    chip.append(cd, document.createTextNode('Tier ' + tier.n + ' — ' + tier.short +
-      (q.tag ? '' : '')));
-    if (q.tag){
-      const tn = el('span', 'tagname'); tn.textContent = ' · ' + q.tag;
-      chip.append(tn);
-    }
+    chip.append(cd, document.createTextNode(sect.short + ' — ' + (q.d || 'difficulty not published by the bank')));
     chrome.appendChild(chip);
     if (q.src){
       const src = el('div', 'src in'); src.style.setProperty('--d', .04); src.textContent = q.src;
@@ -289,11 +275,11 @@ D.tiers.forEach(tier=>{
     D.questions.forEach((x, k)=>{
       const btn = el('button');
       btn.type = 'button';
-      btn.title = 'Q' + (k + 1) + ' — tier ' + x.t;
+      btn.title = 'Q' + (k + 1) + ' — ' + (x.skill || '') + ' · ' + (x.d || 'unpublished');
       if (k && x.t !== D.questions[k - 1].t) btn.style.marginLeft = '7px';
       btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
       const tick = el('i');
-      tick.style.background = x.tierColor;
+      tick.style.background = x.diffColor;
       btn.appendChild(tick);
       rail.appendChild(btn);
     });

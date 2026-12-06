@@ -28,8 +28,10 @@ Meltzer's three books (grammar, reading, R&W test book) are not here yet. See `s
 
 ## First session diagnostic
 
-`dist/First Class Diagnostic.html` — 38 questions from practice tests 5 and 11, easiest to hardest,
-with the College Board answer on each slide. Source and rebuild instructions live in `../sat deck/`.
+`dist/First Class Diagnostic.html` — 38 questions from practice tests 5 and 11, grouped by
+question type and ordered easy to hard inside each type. The section and the difficulty label
+both come from the College Board Question Bank (`source/question-bank/`); the College Board
+answer is on each slide. Source and rebuild instructions live in `sat deck/`.
 
 ## Which source does which job
 

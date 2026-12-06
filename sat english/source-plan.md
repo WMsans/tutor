@@ -9,6 +9,7 @@
 | Extra items | Meltzer, *Reading & Writing Test Book* | Three full R&W sections with explanations, for when the official tests run out. |
 | General tactics, both sections | `barrons-digital-sat-premium-2026.md` | Review chapters and question sets in exam vocabulary. Weaker than Meltzer on grammar, but it is already here and covers both sections. |
 | Rhetoric and argument background | `openstax-writing-guide-with-handbook.md` | Where Expression of Ideas comes from. Not SAT-aligned; use only to teach the underlying skill. |
+| Say how hard an item is | `question-bank/` (College Board Educator Question Bank) | The only source that publishes a difficulty per item — Easy/Medium/Hard plus a 1–7 band — and the question type it belongs to. 1,110 live Reading & Writing items with official explanations. |
 
 Precedence when they disagree: framework, then practice tests, then Meltzer, then Barron's, then
 OpenStax.

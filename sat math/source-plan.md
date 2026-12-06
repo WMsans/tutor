@@ -9,8 +9,10 @@ the right mathematics in the wrong language.
 | Carry the exam voice and the explanations | `sat-practice-test-4..11-digital.md` + `-answers-digital.md` | Real questions plus College Board's own typed explanations: the only place the test's phrasing is on record. |
 | Carry tactics and shortcuts | `barrons-digital-sat-premium-2026.md` (in `sat english/source/`) | Concept review in exam vocabulary, plus the Backsolve/Plug-In style shortcuts a test-prep book exists to supply. |
 | Carry depth and exercise volume | `openstax-algebra-and-trigonometry-2e.md` | SAT math stops inside Algebra 2 + a little trig and stats. Long explanations, hundreds of exercises with answers in-book. |
+| Say how hard an item is | `question-bank/` (College Board Educator Question Bank) | The only source that publishes a difficulty per item — Easy/Medium/Hard plus a 1–7 band — and the skill it tests. 927 live Math items with official explanations. |
 
-Precedence when they disagree: framework, then practice tests, then Barron's, then OpenStax.
+Precedence when they disagree: framework, then practice tests, then Barron's, then OpenStax. The
+Question Bank never overrides anyone on content — it only supplies the difficulty label.
 
 ## What the framework actually says
 
@@ -67,5 +69,15 @@ conversion, so the unit-circle chapters in OpenStax are beyond scope except for 
 ## Not downloaded
 
 - Meltzer's books (see `sat english/source-plan.md`): grammar and reading, not math.
-- Khan Academy and the College Board Question Bank: web-only, no PDF. The Question Bank is the
-  cheapest way to get a domain-filtered drill set with official explanations, and needs no login.
+
+## The Question Bank
+
+`question-bank/` is the one source that answers "how hard is this question". It is an API, not a PDF:
+`fetch.py` downloads it (see its README for the endpoints). Two things to keep in mind:
+
+- It carries no item provenance. Nothing in the bank says "Practice Test 8, Module 1, Question 1", so
+  tying a question in this repo to its bank item is a text match, not a lookup. The decks carry the
+  matched id (`qb:`) on every slide so the label can be checked.
+- Its figures are images and its math is spoken alt-text, so it is a poor place to read a graph
+  question and a good place to find out that a question is Hard. The practice-test markdown is still
+  the better copy of the item itself.

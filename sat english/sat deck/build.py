@@ -10,7 +10,7 @@ dist HTML opens from disk with no network and no vendor folder.
 import base64, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-REPO = ROOT.parent
+REPO = ROOT.parents[1]      # sat deck/ → sat english/ → repo root
 VENDOR = REPO / 'ap precalc' / 'deck' / 'vendor' / 'katex'
 
 DECKS = {

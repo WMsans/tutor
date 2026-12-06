@@ -1,2 +1,5 @@
 *.pdf
 .DS_Store
+
+# question bank raw JSON cache
+sat english/source/question-bank/.raw/

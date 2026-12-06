@@ -29,6 +29,11 @@ Barron's *Digital SAT Study Guide Premium, 2026* covers both sections and lives 
 `sat english/source/`. Its PDF and markdown are hardlinked into `pdfs/` and `markdown/` here,
 so either path works and only one copy exists on disk.
 
+## First session diagnostic
+
+`dist/First Class Diagnostic.html` — 40 questions from practice tests 4, 7, 8 and 11, easiest to hardest,
+with the College Board answer on each slide. Source and rebuild instructions live in `../sat deck/`.
+
 ## Which source does which job
 
 See `source-plan.md`. Short version: framework decides what is required, practice tests carry

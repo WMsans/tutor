@@ -26,6 +26,11 @@ Headers for both subjects are re-applied by `sat math/source/add_headers.py`.
 
 Meltzer's three books (grammar, reading, R&W test book) are not here yet. See `source-plan.md`.
 
+## First session diagnostic
+
+`dist/First Class Diagnostic.html` — 38 questions from practice tests 5 and 11, easiest to hardest,
+with the College Board answer on each slide. Source and rebuild instructions live in `../sat deck/`.
+
 ## Which source does which job
 
 `source-plan.md`. Short version: the framework is the skill list, the practice tests are the only

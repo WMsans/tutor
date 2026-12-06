@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ST1.2 / ST1.3 — Cell Cycle, Mitosis &amp; Macromolecules</title>
+<style>
+:root{
+  --bg:#060a16; --bg2:#0c1330;
+  --ink:#e9effc; --dim:#93a4c8; --faint:#5f7099;
+  --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --pink:#f472b6; --green:#34d399;
+  --card:#0f1830; --line:rgba(255,255,255,.10);
+  --accent:var(--cyan);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(800px 600px at 95% 105%, rgba(167,139,250,.16), transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+}
+
+/* ---------- chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);flex:0 0 auto;
+}
+.topbar b{color:var(--dim);font-weight:600}
+.counter{font-variant-numeric:tabular-nums;color:var(--dim)}
+.counter #cur{color:var(--accent);font-weight:700}
+
+.hud{flex:0 0 auto;padding:0 24px 18px;display:flex;align-items:center;gap:16px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;align-items:center;gap:10px}
+button.nb{
+  width:38px;height:38px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--ink);
+  border:1px solid var(--line);font-size:17px;line-height:1;
+  transition:.2s;display:grid;place-items:center;
+}
+button.nb:hover{background:rgba(255,255,255,.12);border-color:var(--accent);color:var(--accent)}
+button.nb:active{transform:scale(.94)}
+.dots{display:flex;gap:6px}
+.dots button{
+  width:8px;height:8px;padding:0;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.18);border:0;transition:.25s;
+}
+.dots button.on{background:var(--accent);width:22px}
+
+/* ---------- slides ---------- */
+#deck{position:relative;flex:1;min-height:0}
+.slide{
+  position:absolute;inset:0;opacity:0;transform:translateY(20px);pointer-events:none;
+  transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.wrap{height:100%;overflow:auto;padding:8px 40px 24px;max-width:1180px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:center;gap:18px}
+.wrap.center{align-items:center;text-align:center}
+
+.s-cyan{--accent:var(--cyan)}
+.s-violet{--accent:var(--violet)}
+.s-amber{--accent:var(--amber)}
+.s-pink{--accent:var(--pink)}
+.s-green{--accent:var(--green)}
+
+.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{margin:6px 0 0;font-size:clamp(34px,5.4vw,62px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{margin:0;font-size:clamp(24px,3.1vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:750}
+h3{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;color:var(--dim);font-size:17px;max-width:62ch}
+p{margin:0}
+small{color:var(--faint)}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hints span{font-size:13px;color:var(--dim);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+.hints b{color:var(--accent)}
+
+/* ---------- flip cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(238px,1fr))}
+.flip{position:relative;height:306px;overflow:hidden;cursor:pointer;outline:none;border-radius:18px;
+  display:flex;flex-direction:column;padding:14px 16px 12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  perspective:1400px;perspective-origin:50% 72%;
+  transition:transform .2s,background .45s,border-color .45s}
+.flip:hover{transform:translateY(-3px)}
+.flip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.flip::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:3px;
+  border-radius:99px;background:var(--accent);opacity:.85}
+.flip.on{background:linear-gradient(160deg,rgba(34,211,238,.15),rgba(167,139,250,.09));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.art{flex:0 0 auto;height:88px;display:grid;place-items:center}
+.art svg{height:100%;width:auto;max-width:100%}
+.flip-inner{position:relative;z-index:1;flex:1;min-height:0;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.2,.85,.25,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px;
+  justify-content:flex-start}
+.front{justify-content:flex-start}
+.front .q{font-size:15.5px;font-weight:600;line-height:1.4}
+.tap{margin-top:auto;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.back{transform:rotateY(180deg);justify-content:flex-start}
+.back b{font-size:15px;color:var(--accent);letter-spacing:.01em}
+.back p{font-size:14px;color:var(--ink);line-height:1.45}
+.back p+p{margin-top:5px}
+
+/* ---------- bits ---------- */
+.note{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);font-size:14.5px;color:#fde9bd}
+.note.good{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.28);color:#c5f4e1}
+.note i{font-style:normal;font-size:16px;line-height:1.4}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:700}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+td b{color:var(--accent)}
+.big{font-variant-numeric:tabular-nums;font-size:15px}
+
+.timeline{display:flex;gap:8px;flex-wrap:wrap}
+.timeline div{flex:1 1 130px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.06),transparent)}
+.timeline b{display:block;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.timeline span{font-size:13.5px;color:var(--dim)}
+
+ul.clean{margin:0;padding-left:20px;color:var(--dim)}
+ul.clean li{margin:5px 0}
+ul.clean b{color:var(--ink)}
+
+/* ---------- animated diagrams ---------- */
+.stage{width:100%;max-width:620px;margin:0 auto;padding:8px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  border:1px solid var(--line);border-radius:20px}
+.stage.wide{max-width:700px}
+.stage.tall{max-width:520px}
+.stage svg{display:block;width:100%;height:auto;max-height:min(46vh,430px)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{font:inherit;font-size:13px;padding:7px 14px;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--dim);border:1px solid var(--line);transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.chip.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:#fff;
+  border-color:var(--accent);font-weight:650}
+.chip.next{background:color-mix(in srgb,var(--accent) 18%,transparent);
+  border-color:var(--accent);color:var(--ink);font-weight:650}
+.caption{text-align:center;font-size:14.5px;color:var(--dim);max-width:76ch;margin:0 auto;min-height:42px}
+.caption b{color:var(--accent)}
+.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+.legend i{display:inline-block;width:14px;height:9px;border-radius:3px;margin-right:7px;vertical-align:middle}
+
+/* svg parts */
+.cell-body{fill:rgba(255,255,255,.035);stroke:var(--accent);stroke-width:2.5;transition:opacity .6s}
+.dcell{opacity:0}
+.nuc{fill:none;stroke:#8ab4ff;stroke-width:2;stroke-dasharray:6 6;transition:opacity .6s}
+.dnuc{opacity:0}
+.chromatin{fill:none;stroke:#9fb3d9;stroke-width:3;stroke-linecap:round;transition:opacity .6s}
+.spindle{stroke:#7dd3fc;stroke-width:1.3;stroke-dasharray:3 5;transition:opacity .5s}
+.plate{stroke:#a78bfa;stroke-width:1.6;stroke-dasharray:7 6;transition:opacity .5s}
+.chr,.ctd,.cent,.strand,.link,.mono{transition:transform .85s cubic-bezier(.4,.08,.2,1),opacity .55s ease}
+.mono{fill:var(--cyan);stroke:rgba(255,255,255,.55);stroke-width:1.5}
+.link{stroke:rgba(255,255,255,.45);stroke-width:3;stroke-linecap:round}
+.rung{stroke:#64748b;stroke-width:2;transition:opacity .5s}
+.newstrand{opacity:0}
+.boxb{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:6 6;opacity:0;transition:opacity .5s}
+.blab{fill:#cbd8f2;font-size:12.5px;text-anchor:middle;transition:opacity .5s}
+.wedge{opacity:.32;transition:opacity .35s}
+.wedge.on{opacity:1}
+.wlab{font-size:17px;font-weight:800;fill:#08101f;opacity:.5;text-anchor:middle;dominant-baseline:middle;transition:opacity .35s}
+.wlab.on{opacity:1}
+.wmark{fill:#fff;filter:drop-shadow(0 0 8px rgba(255,255,255,.65))}
+.wcore{fill:rgba(6,10,22,.82);stroke:rgba(255,255,255,.14)}
+.wcore-t{font-size:36px;font-weight:800;fill:#e9effc;text-anchor:middle;dominant-baseline:middle}
+
+/* food test tubes */
+.tubes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:660px;margin:0 auto;width:100%}
+.tube{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:9px;font:inherit;color:var(--dim);transition:transform .2s}
+.tube:hover{transform:translateY(-3px)}
+.glass{position:relative;width:74px;height:140px;border-radius:9px 9px 34px 34px;
+  border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.035);
+  overflow:hidden;transition:.25s}
+.tube:hover .glass{border-color:var(--accent)}
+.liquid{position:absolute;left:0;right:0;bottom:0;height:74%;background:var(--c1);transition:background .9s ease}
+.tube.on .liquid{background:var(--c2)}
+.paper .glass{border-radius:10px;background:#e7dfcc;border-color:rgba(0,0,0,.15)}
+.paper .spot{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;
+  background:rgba(255,255,255,0);transition:.9s}
+.paper.on .spot{background:rgba(124,92,40,.45)}
+.tname{font-size:13.5px;font-weight:650;color:var(--ink)}
+.tres{font-size:12.5px;transition:.35s;opacity:.4}
+.tube.on .tres{opacity:1;color:var(--accent)}
+
+/* cards ease in when a slide appears */
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.slide.active .flip{animation:pop .5s backwards cubic-bezier(.2,.9,.25,1)}
+.slide.active .cards .flip:nth-child(2){animation-delay:.05s}
+.slide.active .cards .flip:nth-child(3){animation-delay:.1s}
+.slide.active .cards .flip:nth-child(4){animation-delay:.15s}
+.slide.active .cards .flip:nth-child(5){animation-delay:.2s}
+.slide.active .cards .flip:nth-child(6){animation-delay:.25s}
+
+@media (max-width:760px){
+  .tubes{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:8px 18px 20px}
+  .hints{display:none}
+  .flip{height:auto;min-height:320px}
+  .art{height:80px}
+}
+</style>
+</head>
+<body>
+<svg id="glyphs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <!-- shared parts: a replicated chromosome (X) and a single chromatid (rod) -->
+  <g id="xchrom">
+    <g transform="rotate(20)"><rect x="-3.6" y="-17" width="7.2" height="34" rx="3.6" fill="#f472b6"/></g>
+    <g transform="rotate(-20)"><rect x="-3.6" y="-17" width="7.2" height="34" rx="3.6" fill="#f472b6"/></g>
+    <circle r="2.8" fill="#e9effc"/>
+  </g>
+  <g id="ochrom">
+    <rect x="-3.6" y="-17" width="7.2" height="34" rx="3.6" fill="#f472b6"/>
+  </g>
+
+  <symbol id="g-split" viewBox="0 0 160 110">
+    <circle cx="34" cy="55" r="25" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="34" cy="55" r="9" fill="#22d3ee"/>
+    <path d="M66 55h12" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M78 49.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <circle cx="124" cy="34" r="18" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="124" cy="34" r="6.5" fill="#22d3ee"/>
+    <circle cx="124" cy="78" r="18" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="124" cy="78" r="6.5" fill="#22d3ee"/>
+  </symbol>
+
+  <symbol id="g-toobig" viewBox="0 0 160 110">
+    <circle cx="72" cy="55" r="42" fill="none" stroke="#cbd8f2" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <circle cx="72" cy="55" r="13" fill="#94a3b8"/>
+    <path d="M122 74l17 29h-34z" fill="#fbbf24"/>
+    <path d="M122 84v9" stroke="#0b1220" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="122" cy="98" r="1.8" fill="#0b1220"/>
+  </symbol>
+
+  <symbol id="g-dna" viewBox="0 0 160 110">
+    <path d="M60 10v90M100 10v90" stroke="#60a5fa" stroke-width="7" stroke-linecap="round"/>
+    <g stroke="#94a3b8" stroke-width="2.5">
+      <path d="M60 24h40M60 42h40M60 60h40M60 78h40M60 96h40"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-cycle" viewBox="0 0 160 110">
+    <g fill="none" stroke-width="12" stroke-linecap="butt">
+      <path d="M80 9A46 46 0 0 1 111.5 88.5" stroke="#22d3ee"/>
+      <path d="M111.5 88.5A46 46 0 0 1 53 92.2" stroke="#a78bfa"/>
+      <path d="M53 92.2A46 46 0 0 1 38.4 35.4" stroke="#fbbf24"/>
+      <path d="M38.4 35.4A46 46 0 0 1 80 9" stroke="#f472b6"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-cycle90" viewBox="0 0 160 110">
+    <path d="M80 9A46 46 0 1 1 48.5 21.5" fill="none" stroke="#22d3ee" stroke-width="13"/>
+    <path d="M48.5 21.5A46 46 0 0 1 80 9" fill="none" stroke="#f472b6" stroke-width="13"/>
+  </symbol>
+
+  <symbol id="g-replicate" viewBox="0 0 160 110">
+    <use href="#ochrom" transform="translate(32,55)"/>
+    <path d="M58 55h12" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M70 49.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <use href="#xchrom" transform="translate(122,55) scale(1.05)"/>
+  </symbol>
+
+  <symbol id="g-mphase" viewBox="0 0 160 110">
+    <circle cx="40" cy="55" r="30" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="120" cy="55" r="30" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="40" cy="55" r="16" fill="none" stroke="#8ab4ff" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <circle cx="120" cy="55" r="16" fill="none" stroke="#8ab4ff" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <use href="#ochrom" transform="translate(40,55) scale(0.5)"/>
+    <use href="#ochrom" transform="translate(120,55) scale(0.5)"/>
+  </symbol>
+
+  <symbol id="g-g1" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="42" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <circle cx="80" cy="55" r="19" fill="none" stroke="#8ab4ff" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <g fill="#22d3ee">
+      <circle cx="48" cy="38" r="5.5"/><circle cx="112" cy="42" r="5.5"/>
+      <circle cx="58" cy="82" r="5.5"/><circle cx="106" cy="80" r="4.5"/>
+    </g>
+
+  </symbol>
+
+  <symbol id="g-g2" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="42" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+    <path d="M56 57l17 17 31-36" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  </symbol>
+
+  <symbol id="g-chromatin" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <g fill="none" stroke="#9fb3d9" stroke-width="3.5" stroke-linecap="round">
+      <path d="M44 38q9-9 18 0t18 0 18 0 18 0"/>
+      <path d="M44 56q9-9 18 0t18 0 18 0 18 0"/>
+      <path d="M44 74q9-9 18 0t18 0 18 0 18 0"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-prophase" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="80" cy="55" r="35" fill="none" stroke="#8ab4ff" stroke-width="2.5" stroke-dasharray="5 6" opacity="0.4"/>
+    <use href="#xchrom" transform="translate(66,44) scale(0.78)"/>
+    <use href="#xchrom" transform="translate(96,70) scale(0.78)"/>
+    <g stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="3 4">
+      <path d="M36 40l14 8M124 40l-14 8M36 70l14-8M124 70l-14-8"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-metaphase" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M80 12v86" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="7 6"/>
+    <use href="#xchrom" transform="translate(80,26) scale(0.62)"/>
+    <use href="#xchrom" transform="translate(80,55) scale(0.62)"/>
+    <use href="#xchrom" transform="translate(80,84) scale(0.62)"/>
+    <g stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="3 4">
+      <path d="M30 55h18M130 55h-18"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-anaphase" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <g stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="3 4">
+      <path d="M28 55L40 28M28 55l12 27M132 55l-12-27M132 55l-12 27"/>
+    </g>
+    <g fill="#f472b6">
+      <rect x="34" y="16" width="7" height="26" rx="3.5"/>
+      <rect x="45" y="16" width="7" height="26" rx="3.5"/>
+      <rect x="34" y="68" width="7" height="26" rx="3.5"/>
+      <rect x="45" y="68" width="7" height="26" rx="3.5"/>
+      <rect x="108" y="16" width="7" height="26" rx="3.5"/>
+      <rect x="119" y="16" width="7" height="26" rx="3.5"/>
+      <rect x="108" y="68" width="7" height="26" rx="3.5"/>
+      <rect x="119" y="68" width="7" height="26" rx="3.5"/>
+    </g>
+    <path d="M72 55h16" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="g-telophase" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <circle cx="48" cy="55" r="24" fill="none" stroke="#8ab4ff" stroke-width="2.5" stroke-dasharray="5 6"/>
+    <circle cx="112" cy="55" r="24" fill="none" stroke="#8ab4ff" stroke-width="2.5" stroke-dasharray="5 6"/>
+    <g fill="none" stroke="#9fb3d9" stroke-width="3" stroke-linecap="round">
+      <path d="M36 48q6-7 12 0t12 0"/>
+      <path d="M36 62q6-7 12 0t12 0"/>
+      <path d="M100 48q6-7 12 0t12 0"/>
+      <path d="M100 62q6-7 12 0t12 0"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-chromosome" viewBox="0 0 160 110">
+    <use href="#xchrom" transform="translate(80,46) scale(2)"/>
+  </symbol>
+
+  <symbol id="g-chromatid" viewBox="0 0 160 110">
+    <use href="#ochrom" transform="translate(80,46) scale(2)"/>
+  </symbol>
+
+  <symbol id="g-sisters" viewBox="0 0 160 110">
+    <use href="#xchrom" transform="translate(80,44) scale(1.9)"/>
+  </symbol>
+
+  <symbol id="g-centromere" viewBox="0 0 160 110">
+    <use href="#xchrom" transform="translate(80,44) scale(1.9)"/>
+    <circle cx="80" cy="44" r="23" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+  </symbol>
+
+  <symbol id="g-spindle" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <g stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="3 4">
+      <path d="M28 55L80 28M28 55h52M28 55l52 27M132 55L80 28M132 55H80M132 55l-52 27"/>
+    </g>
+    <use href="#xchrom" transform="translate(80,55) scale(0.6)"/>
+    <circle cx="28" cy="55" r="4" fill="#7dd3fc"/>
+    <circle cx="132" cy="55" r="4" fill="#7dd3fc"/>
+  </symbol>
+
+  <symbol id="g-nospindle" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="45" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M80 12v86" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="7 6"/>
+    <use href="#xchrom" transform="translate(80,55) scale(0.7)"/>
+    <g stroke="#f472b6" stroke-width="3" stroke-linecap="round">
+      <path d="M30 30l12 12M42 30L30 42M118 68l12 12M130 68l-12 12"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-count" viewBox="0 0 160 110">
+    <use href="#ochrom" transform="translate(36,50) scale(1.05)"/>
+    <use href="#ochrom" transform="translate(54,50) scale(1.05)"/>
+    <path d="M72 50h12" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M84 44.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <use href="#xchrom" transform="translate(118,34) scale(0.55)"/>
+    <use href="#xchrom" transform="translate(118,68) scale(0.55)"/>
+  </symbol>
+
+  <symbol id="g-halfdna" viewBox="0 0 160 110">
+    <use href="#ochrom" transform="translate(38,50) scale(1.05)"/>
+    <path d="M60 50h12" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M72 44.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <rect x="96" y="36" width="7" height="28" rx="3.5" fill="#f472b6" opacity="0.65"/>
+    <rect x="120" y="36" width="7" height="28" rx="3.5" fill="#f472b6" opacity="0.65"/>
+    <path d="M143 66l15 26h-30z" fill="#fbbf24"/>
+  </symbol>
+
+  <symbol id="g-semicons" viewBox="0 0 160 110">
+    <g stroke-width="6.5" stroke-linecap="round">
+      <path d="M36 30v66" stroke="#fb923c"/>
+      <path d="M60 30v66" stroke="#94a3b8"/>
+      <path d="M100 30v66" stroke="#94a3b8"/>
+      <path d="M124 30v66" stroke="#60a5fa"/>
+    </g>
+    <g stroke="#64748b" stroke-width="2">
+      <path d="M36 42h24M36 56h24M36 70h24M36 84h24"/>
+      <path d="M100 42h24M100 56h24M100 70h24M100 84h24"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-double" viewBox="0 0 160 110">
+    <circle cx="80" cy="52" r="43" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <use href="#xchrom" transform="translate(62,40) scale(0.72)"/>
+    <use href="#xchrom" transform="translate(100,66) scale(0.72)"/>
+  </symbol>
+
+  <symbol id="g-plant" viewBox="0 0 160 110">
+    <path d="M80 96V40" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 58C64 58 52 46 52 32c16 0 28 12 28 26z" fill="#34d399"/>
+    <path d="M80 48c16 0 28-12 28-26-16 0-28 12-28 26z" fill="#34d399" opacity="0.75"/>
+    <ellipse cx="80" cy="99" rx="36" ry="8" fill="none" stroke="#8fa2c6" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="g-checkpoint" viewBox="0 0 160 110">
+    <g fill="none" stroke-width="12">
+      <path d="M80 12A44 44 0 0 1 110 88" stroke="#22d3ee"/>
+      <path d="M110 88A44 44 0 0 1 55 91" stroke="#a78bfa"/>
+      <path d="M55 91A44 44 0 0 1 40 38" stroke="#fbbf24"/>
+      <path d="M40 38A44 44 0 0 1 80 12" stroke="#f472b6"/>
+    </g>
+    <g transform="translate(80,2)">
+      <rect x="-16" y="0" width="32" height="11" rx="3.5" fill="#e9effc"/>
+      <path d="M-8 0v11M0 0v11M8 0v11" stroke="#0b1220" stroke-width="2"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-cancer" viewBox="0 0 160 110">
+    <g fill="none" stroke="#f472b6" stroke-width="2.5">
+      <circle cx="30" cy="30" r="15"/><circle cx="68" cy="20" r="15"/>
+      <circle cx="108" cy="30" r="15"/><circle cx="140" cy="56" r="15"/>
+      <circle cx="26" cy="72" r="15"/><circle cx="66" cy="64" r="15"/>
+      <circle cx="106" cy="76" r="15"/>
+    </g>
+    <g fill="#f472b6">
+      <circle cx="30" cy="30" r="4"/><circle cx="68" cy="20" r="4"/>
+      <circle cx="108" cy="30" r="4"/><circle cx="140" cy="56" r="4"/>
+      <circle cx="26" cy="72" r="4"/><circle cx="66" cy="64" r="4"/>
+      <circle cx="106" cy="76" r="4"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-bars" viewBox="0 0 160 110">
+    <rect x="14" y="24" width="132" height="20" rx="5" fill="#22d3ee"/>
+    <rect x="14" y="54" width="20" height="20" rx="5" fill="#f472b6"/>
+  </symbol>
+
+  <symbol id="g-drug" viewBox="0 0 160 110">
+    <g transform="translate(44,48) rotate(-35)">
+      <rect x="-30" y="-12" width="60" height="24" rx="12" fill="none" stroke="#22d3ee" stroke-width="3"/>
+      <path d="M-30 0a12 12 0 0 1 12-12h18v24h-18A12 12 0 0 1-30 0z" fill="#22d3ee" opacity="0.35"/>
+      <path d="M0-12v24" stroke="#22d3ee" stroke-width="3"/>
+    </g>
+    <circle cx="118" cy="60" r="26" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <use href="#xchrom" transform="translate(118,60) scale(0.6)"/>
+  </symbol>
+
+  <symbol id="g-root" viewBox="0 0 160 110">
+    <path d="M64 10v80" stroke="#34d399" stroke-width="16" stroke-linecap="round"/>
+    <path d="M64 90v10" stroke="#34d399" stroke-width="16" stroke-linecap="round" opacity="0.35"/>
+    <g fill="#f472b6">
+      <circle cx="56" cy="82" r="4"/><circle cx="72" cy="84" r="4"/>
+      <circle cx="58" cy="94" r="4"/><circle cx="70" cy="96" r="4"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-monomer" viewBox="0 0 160 110">
+    <rect x="44" y="34" width="72" height="42" rx="10" fill="none" stroke="#22d3ee" stroke-width="3"/>
+    <g stroke="#22d3ee" stroke-width="3" stroke-linecap="round">
+      <path d="M60 34V20M80 34V20M100 34V20M60 76v14M80 76v14M100 76v14"/>
+    </g>
+
+  </symbol>
+
+  <symbol id="g-polymer" viewBox="0 0 160 110">
+    <g fill="none" stroke="#22d3ee" stroke-width="3">
+      <rect x="8" y="40" width="34" height="26" rx="7"/>
+      <rect x="42" y="40" width="34" height="26" rx="7"/>
+      <rect x="76" y="40" width="34" height="26" rx="7"/>
+      <rect x="110" y="40" width="34" height="26" rx="7"/>
+    </g>
+    <g stroke="#22d3ee" stroke-width="3" stroke-linecap="round">
+      <path d="M20 40v-8M32 40v-8M54 40v-8M66 40v-8M88 40v-8M100 40v-8M122 40v-8M134 40v-8"/>
+    </g>
+
+  </symbol>
+
+  <symbol id="g-four" viewBox="0 0 160 110">
+    <g fill="none" stroke-width="3">
+      <rect x="22" y="18" width="52" height="32" rx="8" stroke="#22d3ee"/>
+      <rect x="86" y="18" width="52" height="32" rx="8" stroke="#fbbf24"/>
+      <rect x="22" y="60" width="52" height="32" rx="8" stroke="#a78bfa"/>
+      <rect x="86" y="60" width="52" height="32" rx="8" stroke="#60a5fa"/>
+    </g>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+    </g>
+  </symbol>
+
+  <symbol id="g-carb" viewBox="0 0 160 110">
+    <path d="M40 24l16 9v18l-16 9-16-9V33z" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#22d3ee" stroke-width="3" stroke-linecap="round">
+      <path d="M92 36h48M92 52h48M92 68h48"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-lipid" viewBox="0 0 160 110">
+    <circle cx="32" cy="55" r="12" fill="#fbbf24"/>
+    <g fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round">
+      <path d="M48 42q16-11 30 0t30 0"/>
+      <path d="M48 55q16-11 30 0t30 0" opacity="0.8"/>
+      <path d="M48 68q16-11 30 0t30 0" opacity="0.6"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-protein" viewBox="0 0 160 110">
+    <path d="M22 78C22 40 46 30 66 46s30 26 46-4" fill="none" stroke="#a78bfa" stroke-width="3"/>
+    <g fill="#a78bfa" stroke="#0b1220" stroke-width="1.5">
+      <circle cx="22" cy="78" r="9"/><circle cx="30" cy="55" r="9"/>
+      <circle cx="47" cy="41" r="9"/><circle cx="67" cy="47" r="9"/>
+      <circle cx="84" cy="60" r="9"/><circle cx="102" cy="58" r="9"/>
+      <circle cx="119" cy="45" r="9"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-carbon" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="21" fill="none" stroke="#e9effc" stroke-width="3"/>
+    <g stroke="#22d3ee" stroke-width="3" stroke-linecap="round">
+      <path d="M80 34V16M80 76v18M59 55H41M101 55h18"/>
+    </g>
+    <g fill="#22d3ee">
+      <circle cx="80" cy="13" r="4.5"/><circle cx="80" cy="97" r="4.5"/>
+      <circle cx="38" cy="55" r="4.5"/><circle cx="122" cy="55" r="4.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-variants" viewBox="0 0 160 110">
+    <circle cx="34" cy="55" r="15" fill="none" stroke="#e9effc" stroke-width="3"/>
+    <path d="M34 34v-2M34 76v-2" stroke="#22d3ee" stroke-width="3"/>
+    <circle cx="34" cy="18" r="9" fill="#fbbf24"/>
+    <circle cx="34" cy="92" r="9" fill="#f472b6"/>
+    <path d="M34 40v9M34 70v9" stroke="#22d3ee" stroke-width="3"/>
+
+    <circle cx="120" cy="55" r="15" fill="none" stroke="#e9effc" stroke-width="3"/>
+    <circle cx="120" cy="18" r="9" fill="#34d399"/>
+    <circle cx="120" cy="92" r="9" fill="#a78bfa"/>
+    <path d="M120 40v9M120 70v9" stroke="#22d3ee" stroke-width="3"/>
+  </symbol>
+
+  <symbol id="g-keylock" viewBox="0 0 160 110">
+    <path d="M24 36l16-16 16 16v38l-16 16-16-16z" fill="#22d3ee" opacity="0.9"/>
+    <path d="M104 36l16-16 16 16v38l-16 16-16-16z" fill="none" stroke="#8fa2c6" stroke-width="3" stroke-dasharray="6 5"/>
+    <path d="M62 55h30" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M92 49.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+  </symbol>
+
+  <symbol id="g-iodine" viewBox="0 0 160 110">
+    <path d="M36 10h30v58a15 15 0 0 1-30 0z" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M39 50h24v18a12 12 0 0 1-24 0z" fill="#8b5e34"/>
+    <path d="M74 48h14" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M88 42.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <path d="M94 10h30v58a15 15 0 0 1-30 0z" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M97 50h24v18a12 12 0 0 1-24 0z" fill="#0d0d0d"/>
+  </symbol>
+
+  <symbol id="g-benedict" viewBox="0 0 160 110">
+    <path d="M36 10h30v58a15 15 0 0 1-30 0z" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M39 50h24v18a12 12 0 0 1-24 0z" fill="#2f6fed"/>
+    <path d="M74 48h14" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M88 42.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <path d="M94 10h30v58a15 15 0 0 1-30 0z" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M97 50h24v18a12 12 0 0 1-24 0z" fill="#e03131"/>
+  </symbol>
+
+  <symbol id="g-biuret" viewBox="0 0 160 110">
+    <path d="M36 10h30v58a15 15 0 0 1-30 0z" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M39 50h24v18a12 12 0 0 1-24 0z" fill="#2f6fed"/>
+    <path d="M74 48h14" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M88 42.5l9 5.5-9 5.5z" fill="#cbd8f2"/>
+    <path d="M94 10h30v58a15 15 0 0 1-30 0z" fill="none" stroke="#cbd8f2" stroke-width="2.5"/>
+    <path d="M97 50h24v18a12 12 0 0 1-24 0z" fill="#a855f7"/>
+  </symbol>
+
+  <symbol id="g-grease" viewBox="0 0 160 110">
+    <rect x="26" y="14" width="108" height="82" rx="8" fill="#e7dfcc"/>
+    <circle cx="80" cy="55" r="28" fill="#a89263" opacity="0.55"/>
+    <circle cx="80" cy="55" r="28" fill="none" stroke="#6f5f3c" stroke-width="2" stroke-dasharray="6 4"/>
+    <ellipse cx="70" cy="45" rx="9" ry="5.5" fill="#ffffff" opacity="0.4" transform="rotate(-25 70 45)"/>
+  </symbol>
+
+  <symbol id="g-sushi" viewBox="0 0 160 110">
+    <rect x="26" y="56" width="108" height="26" rx="13" fill="#eef2f7"/>
+    <rect x="26" y="32" width="108" height="24" rx="12" fill="#f97362"/>
+    <g stroke="#fde3dd" stroke-width="3" opacity="0.75">
+      <path d="M46 32l10 24M70 32l10 24M94 32l10 24M118 32l10 24"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-cer" viewBox="0 0 160 110">
+    <g fill="none" stroke-width="2.5">
+      <rect x="16" y="14" width="128" height="25" rx="7" stroke="#22d3ee"/>
+      <rect x="16" y="43" width="128" height="25" rx="7" stroke="#a78bfa"/>
+      <rect x="16" y="72" width="128" height="25" rx="7" stroke="#34d399"/>
+    </g>
+    <g font-size="11.5">
+    </g>
+  </symbol>
+
+  <symbol id="g-trap" viewBox="0 0 160 110">
+    <g transform="translate(46,54)">
+      <path d="M0-28l24 44h-48z" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M0-15v15" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="0" cy="8" r="2.6" fill="#fbbf24"/>
+    </g>
+    <g transform="translate(116,54) scale(0.82)">
+      <path d="M0-28l24 44h-48z" fill="none" stroke="#f472b6" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M0-15v15" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="0" cy="8" r="2.8" fill="#f472b6"/>
+    </g>
+  </symbol>
+</svg>
+
+
+<header class="topbar">
+  <div>Living Earth <b>· ST1.2 / ST1.3</b></div>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">1</span></div>
+</header>
+
+<main id="deck">
+
+<!-- 1 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap center">
+    <div class="kicker">California Living Earth · Online Tutoring</div>
+    <h1>Cell Cycle, Mitosis<br><span class="grad">&amp; Macromolecules</span></h1>
+    <p class="lede">ST1.2 · ST1.3 — built from your class worksheets, POGIL, and microscope lab.</p>
+    <div class="hints">
+      <span><b>Click</b> a card to flip it</span>
+      <span><b>← →</b> move slides</span>
+      <span>Guess first, <b>then</b> flip</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Background</div>
+    <h2>Why do cells divide?</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why must a living thing keep making new cells?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-split"/></svg></div><b>Growth · Repair · Renewal</b>
+            <p>To grow, to replace worn-out or damaged cells, and to stay alive.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why can't a cell just keep getting bigger instead?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-toobig"/></svg></div><b>Bigger = harder to run</b>
+            <p>A cell that grows too large can't move materials in and out fast enough, so it divides into two working cells instead.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What MUST happen before a cell divides, so the new cells work?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-dna"/></svg></div><b>The DNA is copied</b>
+            <p>DNA holds the instructions. Each new cell needs a full, complete set — so it must be replicated first.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ------------------------------------------------------------------ -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · The Big Picture</div>
+    <h2>The cell cycle</h2>
+    <div class="timeline">
+      <div><b>Interphase</b><span>~90% of the cycle. G1 → S → G2</span></div>
+      <div><b>Mitosis</b><span>Nucleus divides: P → M → A → T</span></div>
+      <div><b>Cytokinesis</b><span>Cytoplasm splits → 2 cells</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What are the three parts of interphase, in order?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cycle"/></svg></div><b>G1 → S → G2</b>
+            <p><b>G1</b> growth &amp; normal job · <b>S</b> DNA replication · <b>G2</b> more growth + prep.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which phase takes the longest?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cycle90"/></svg></div><b>Interphase</b>
+            <p>That's why on a microscope slide, most cells look like interphase.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where in the cycle is DNA actually copied?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-replicate"/></svg></div><b>S phase (Synthesis)</b>
+            <p>One chromosome becomes two sister chromatids — still joined at the centromere.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">M phase is made of which two events?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-mphase"/></svg></div><b>Mitosis + Cytokinesis</b>
+            <p>Mitosis splits the <b>nucleus</b>. Cytokinesis splits the <b>cytoplasm</b>.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span>Interphase is <b>not</b> a resting phase. It's the busiest part of the cell's life — growing, copying DNA, and getting ready.</span></div>
+  </div>
+</section>
+
+<!-- 4 ------------------------------------------------------------------ -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Watch it run</div>
+    <h2>The cell cycle, in proportion</h2>
+    <div class="stage"><svg id="wheel" viewBox="0 0 340 340" role="img" aria-label="Animated cell cycle wheel"></svg></div>
+    <div class="controls" id="wheel-chips"></div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------------ -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Interphase</div>
+    <h2>What happens before mitosis starts</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">G1 — Gap 1</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-g1"/></svg></div><b>The cell grows and does its normal job</b>
+            <p>Organelles are made. The cell gets bigger and carries out its everyday function.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">S — Synthesis</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-replicate"/></svg></div><b>DNA replication</b>
+            <p>Every chromosome is copied. DNA is still in its long, stringy <b>chromatin</b> form here — not visible as X shapes.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">G2 — Gap 2</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-g2"/></svg></div><b>Grow more + prepare to divide</b>
+            <p>The cell checks the copied DNA is good and builds what mitosis will need, like spindle proteins.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What does the DNA look like during interphase?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chromatin"/></svg></div><b>Chromatin — long, thin, stringy</b>
+            <p>It's only in prophase that chromatin coils up into visible chromosomes.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ------------------------------------------------------------------ -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Mitosis</div>
+    <h2>The four phases — PMAT</h2>
+    <div class="timeline">
+      <div><b>P</b><span>Prepare</span></div>
+      <div><b>M</b><span>Middle</span></div>
+      <div><b>A</b><span>Apart</span></div>
+      <div><b>T</b><span>Two cells</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Prophase</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-prophase"/></svg></div><b>Prepare</b>
+            <p>Chromatin condenses into visible chromosomes (X shapes). The nuclear envelope breaks down and <b>spindle fibers</b> form.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Metaphase</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-metaphase"/></svg></div><b>Middle</b>
+            <p>Chromosomes line up single-file along the middle (equator) of the cell. Spindle fibers attach to the centromeres.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Anaphase</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-anaphase"/></svg></div><b>Apart</b>
+            <p>Sister chromatids separate and are pulled to opposite ends (poles) of the cell by the spindle fibers.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Telophase</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-telophase"/></svg></div><b>Two nuclei</b>
+            <p>Chromosomes reach the poles and uncoil back into chromatin. A new nuclear envelope forms around each set.</p>
+            <p>Then <b>cytokinesis</b> splits the cytoplasm → two identical cells.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><i>💡</i><span>If a slide shows an X on the middle line, that's <b>metaphase</b>. If the X's are being pulled apart, that's <b>anaphase</b>.</span></div>
+  </div>
+</section>
+
+<!-- 7 ------------------------------------------------------------------ -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Watch it move</div>
+    <h2>Mitosis, step by step</h2>
+    <div class="stage tall"><svg id="mito" viewBox="0 0 400 340" role="img" aria-label="Animated mitosis diagram"></svg></div>
+    <div class="controls" id="mito-chips">
+      <button class="chip on" type="button">Interphase</button>
+      <button class="chip" type="button">Prophase</button>
+      <button class="chip" type="button">Metaphase</button>
+      <button class="chip" type="button">Anaphase</button>
+      <button class="chip" type="button">Telophase</button>
+      <button class="chip" type="button">Cytokinesis</button>
+      <button class="chip next" type="button">Next step ▶</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 8 ------------------------------------------------------------------ -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Vocabulary</div>
+    <h2>Words that look the same but aren't</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Chromosome</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chromosome"/></svg></div><b>Coiled DNA holding genetic information</b>
+            <p>One chromosome = one centromere, no matter how many copies it holds.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Chromatin</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chromatin"/></svg></div><b>DNA in its long, stringy form</b>
+            <p>What DNA looks like in the nucleus during interphase (and again in telophase).</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Chromatid</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chromatid"/></svg></div><b>Half of a chromosome</b>
+            <p>One copy of the DNA. After replication a chromosome has two of them.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Sister chromatids</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sisters"/></svg></div><b>Two identical copies joined together</b>
+            <p>They look like an <b>X</b>. They connect at the centromere and separate in anaphase.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Centromere</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-centromere"/></svg></div><b>Where the two chromatids connect</b>
+            <p>The spindle fibers attach here. Count centromeres to count chromosomes.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Spindle fibers</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-spindle"/></svg></div><b>Protein ropes that pull chromatids apart</b>
+            <p>No spindle fibers → chromosomes can never separate.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ------------------------------------------------------------------ -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Counting</div>
+    <h2>How many chromosomes? How much DNA?</h2>
+    <div class="note"><i>📏</i><span><b>Rule:</b> chromosomes = <b>count the centromeres</b>. DNA molecules = <b>count the chromatid arms</b> (2 arms on an X = 2 DNA).</span></div>
+    <table>
+      <thead><tr><th>Moment</th><th>Chromosomes</th><th>Sister chromatids</th><th>DNA molecules</th></tr></thead>
+      <tbody>
+        <tr><td>Before S phase</td><td class="big">4</td><td class="big">0 (single)</td><td class="big">4</td></tr>
+        <tr><td>After S phase / prophase</td><td class="big">4</td><td class="big">8</td><td class="big">8</td></tr>
+        <tr><td>Each cell after telophase</td><td class="big">4</td><td class="big">0 (single)</td><td class="big">4</td></tr>
+      </tbody>
+    </table>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">An X shape is how many chromosomes?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chromosome"/></svg></div><b>One chromosome</b>
+            <p>Two sister chromatids, two DNA molecules — but only <b>one</b> centromere, so one chromosome.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Does the chromosome number change when DNA replicates?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-count"/></svg></div><b>No — only the DNA amount doubles</b>
+            <p>Same number of chromosomes, twice as much DNA. That's the trap most students fall into.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What if the cell divided without replicating its DNA?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-halfdna"/></svg></div><b>Each new cell would have half the DNA</b>
+            <p>They'd be missing instructions and wouldn't be able to survive — which is why replication must happen first.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · S Phase</div>
+    <h2>Semi-conservative replication</h2>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Break the word down: what does "semi-conservative" mean?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-semicons"/></svg></div><b>Semi = half · conserve = keep</b>
+            <p>Each new DNA molecule <b>keeps half</b> of the original: one old strand + one freshly built strand.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is semi-conservative replication so important?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-dna"/></svg></div><b>It guarantees identical copies</b>
+            <p>The old strand acts as the template, so each copy is a perfect match. Both daughter cells get the same genetic information and work properly.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">At which phase do the sister chromatids separate?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-anaphase"/></svg></div><b>Anaphase</b>
+            <p>They were copied in S phase, lined up in metaphase, and pulled apart in anaphase.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why can't the DNA be packaged up before S phase?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chromatin"/></svg></div><b>You can't copy a locked box</b>
+            <p>The long, loose chromatin is easier to "read" and copy. It only condenses into chromosomes once replication is done.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Watch it copy</div>
+    <h2>Semi-conservative replication, step by step</h2>
+    <div class="legend">
+      <span><i style="background:#fb923c"></i>original strand</span>
+      <span><i style="background:#60a5fa"></i>original strand</span>
+      <span><i style="background:#94a3b8"></i>newly built strand</span>
+    </div>
+    <div class="stage wide"><svg id="repl" viewBox="0 0 460 225" role="img" aria-label="Animated DNA replication"></svg></div>
+    <div class="controls" id="repl-chips">
+      <button class="chip on" type="button">Parent DNA</button>
+      <button class="chip" type="button">Unzip</button>
+      <button class="chip" type="button">Build new strands</button>
+      <button class="chip" type="button">Two copies</button>
+      <button class="chip next" type="button">Next step ▶</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 12 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Advanced Question</div>
+    <h2>Colchicine: what if you cut the ropes?</h2>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Colchicine stops spindle fibers from forming. Predict what happens to mitosis.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-nospindle"/></svg></div><b>Mitosis stops — the chromosomes can't move</b>
+            <p>Spindle fibers are the ropes that pull sister chromatids apart. Without ropes, anaphase can't happen, the chromatids never separate, and no daughter cells are formed.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What effect would you see on the DNA — and on the number of cells?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-double"/></svg></div><b>DNA doubles, cell count doesn't</b>
+            <p>The cell copies its DNA but can never divide it, so it ends up with double the DNA in one cell instead of two normal cells.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which phase does the cell get stuck in, and it never reaches which one?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-nospindle"/></svg></div><b>Stuck at metaphase → never reaches anaphase</b>
+            <p>Chromosomes can line up, but nothing can pull them apart.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does this experiment even matter?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-plant"/></svg></div><b>It proves the spindle is required</b>
+            <p>It also has real uses: colchicine treats gout, and it's used in plant breeding to create plants with extra sets of chromosomes.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Real Life</div>
+    <h2>Checkpoints, cancer, and the cell cycle</h2>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is a checkpoint?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-checkpoint"/></svg></div><b>A stop/go control in the cell cycle</b>
+            <p>At G1, G2 and M the cell checks the DNA was copied correctly and the chromosomes are attached properly before it continues.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What goes wrong in a cancer cell?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cancer"/></svg></div><b>It skip-checks the checkpoints</b>
+            <p>The cell divides out of control and won't stop, forming a tumour.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Compared to normal cells, how do cancer cells spend their time?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-bars"/></svg></div><b>Less time in interphase, more time in mitosis</b>
+            <p>Normal cells are in interphase ~90% of the time. Cancer cells skip the checks and divide far more often, so a larger share of them are caught mid-mitosis.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why do we treat cancer with drugs that attack mitosis?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-drug"/></svg></div><b>Because they divide the most</b>
+            <p>Drugs that block the spindle or the checkpoints hit fast-dividing cells hardest — which is also why they cause side effects in other fast-dividing tissue like hair and gut lining.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ST1.2 · Microscope Lab</div>
+    <h2>What the onion root tip data tells you</h2>
+    <table>
+      <thead><tr><th>Phase</th><th># of cells</th><th>% of cells</th></tr></thead>
+      <tbody>
+        <tr><td>Interphase (not dividing)</td><td class="big">215</td><td class="big"><b>~91%</b></td></tr>
+        <tr><td>Prophase</td><td class="big">12</td><td class="big">~5%</td></tr>
+        <tr><td>Metaphase</td><td class="big">4</td><td class="big">~2%</td></tr>
+        <tr><td>Anaphase</td><td class="big">2</td><td class="big">~1%</td></tr>
+        <tr><td>Telophase / Cytokinesis</td><td class="big">3</td><td class="big">~1%</td></tr>
+        <tr><td><b>Total</b></td><td class="big"><b>236</b></td><td class="big"><b>100%</b></td></tr>
+      </tbody>
+    </table>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why are most cells caught in interphase?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-bars"/></svg></div><b>Because it lasts the longest</b>
+            <p>% of cells in a phase ≈ % of time spent in that phase. Long phase → more cells caught in it at any moment.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which phase is the rarest, and why?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-anaphase"/></svg></div><b>Anaphase (~1%)</b>
+            <p>It's over in a flash — the chromatids are pulled apart quickly, so you hardly ever catch it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why look at a root tip and not the middle of a root?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-root"/></svg></div><b>That's where the plant grows</b>
+            <p>Cells at the root tip are actively dividing to push the root down. Mature parts of the root have mostly stopped dividing.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">You count 90 interphase and 10 mitosis out of 100 cells. What does that mean?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cycle90"/></svg></div><b>~90% of the cycle is interphase</b>
+            <p>Read the data as <b>time</b>, not just counts. That's how you go from counting cells to describing the cycle.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ----------------------------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · Macromolecules</div>
+    <h2>Building blocks and the things they build</h2>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Monomer</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-monomer"/></svg></div><b>A small repeating unit</b>
+            <p>It acts as a building block — like a single Lego brick.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Polymer</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-polymer"/></svg></div><b>A large molecule made of repeating units</b>
+            <p>Many monomers joined together — the finished Lego model.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Macromolecule</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-polymer"/></svg></div><b>"Macro" = large</b>
+            <p>A very large molecule, usually a polymer built from monomers. Your body is mostly made of four of them.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why are these four so important to living things?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-four"/></svg></div><b>They build and run the organism</b>
+            <p>Carbohydrates and lipids give energy, proteins do the work and build structure, nucleic acids store the instructions.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ----------------------------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · Watch it build</div>
+    <h2>Monomers → polymer</h2>
+    <div class="stage wide"><svg id="poly" viewBox="0 0 472 200" role="img" aria-label="Animated monomers joining into a polymer"></svg></div>
+    <div class="controls" id="poly-chips"></div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 17 ----------------------------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · The Four</div>
+    <h2>Monomer → polymer → job → food</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Carbohydrates</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-carb"/></svg></div><b>Monosaccharide → Polysaccharide</b>
+            <p><b>Job:</b> quick energy and short-term energy storage; also structure (cellulose).</p>
+            <p><b>Foods:</b> rice, bread, potato, fruit, honey.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Lipids</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-lipid"/></svg></div><b>Glycerol + fatty acids</b>
+            <p><b>Job:</b> long-term energy storage, insulation, and the cell membrane.</p>
+            <p><b>Foods:</b> butter, chips, nuts, oil.</p>
+            <p><small>Not a true polymer.</small></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Proteins</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-protein"/></svg></div><b>Amino acids → Polypeptide</b>
+            <p><b>Job:</b> build and repair tissue, enzymes, transport, defence.</p>
+            <p><b>Foods:</b> chicken, eggs, fish, meat, beans.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Nucleic acids</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-dna"/></svg></div><b>Nucleotides → DNA / RNA</b>
+            <p><b>Job:</b> store and transmit genetic information.</p>
+            <p><b>Foods:</b> meat, fish, beans.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><i>💡</i><span>The exam twist: if you're given a <b>polymer</b> name, you must name its <b>monomer</b>. Polypeptide ← amino acids. Polysaccharide ← monosaccharide. DNA ← nucleotides.</span></div>
+  </div>
+</section>
+
+<!-- 18 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · Structure &amp; Function</div>
+    <h2>Why carbon is the backbone of life</h2>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is carbon in every macromolecule?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-carbon"/></svg></div><b>It forms up to 4 bonds at once</b>
+            <p>That lets carbon build chains, branches and rings — the skeleton of every macromolecule.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How do different elements attached to carbon lead to different functions?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-variants"/></svg></div><b>Different groups → different shapes → different jobs</b>
+            <p>Attaching oxygen, nitrogen, hydrogen or phosphorus in different arrangements changes the molecule's shape, and shape decides what the molecule can do.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Structure determines function — what does that mean in practice?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-keylock"/></svg></div><b>Shape decides the job</b>
+            <p>A long straight chain stores energy differently than a folded protein that fits an enzyme's active site like a key in a lock.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Put it in a sentence for the exam.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-carbon"/></svg></div><b>Model answer</b>
+            <p>Carbon can bond in four directions, so elements and groups can be attached in many combinations. Different combinations give molecules different shapes, and different shapes give them different functions.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · Watch the colour change</div>
+    <h2>Run the food tests</h2>
+    <div class="tubes" id="tubes">
+      <button class="tube" type="button" style="--c1:#8b5e34;--c2:#0d0d0d">
+        <span class="glass"><span class="liquid"></span></span>
+        <span class="tname">Iodine</span>
+        <span class="tres">starch → black</span>
+      </button>
+      <button class="tube" type="button" style="--c1:#2f6fed;--c2:#e03131">
+        <span class="glass"><span class="liquid"></span></span>
+        <span class="tname">Benedict's</span>
+        <span class="tres">glucose → red</span>
+      </button>
+      <button class="tube" type="button" style="--c1:#2f6fed;--c2:#a855f7">
+        <span class="glass"><span class="liquid"></span></span>
+        <span class="tname">Biuret</span>
+        <span class="tres">protein → purple</span>
+      </button>
+      <button class="tube paper" type="button">
+        <span class="glass"><span class="spot"></span></span>
+        <span class="tname">Paper</span>
+        <span class="tres">lipid → grease spot</span>
+      </button>
+    </div>
+    <p class="caption">Click a test to run it. Watch the <b>starting</b> colour too — blue→red is glucose, blue→purple is protein.</p>
+  </div>
+</section>
+
+<!-- 20 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · Lab Tests</div>
+    <h2>Four tests, four colour changes</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Test for starch</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-iodine"/></svg></div><b>Iodine — brown → black</b>
+            <p>Starch is a polysaccharide. Brown-to-black means starch is present.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Test for glucose</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-benedict"/></svg></div><b>Benedict's — blue → red</b>
+            <p>Glucose is a monosaccharide. Blue-to-red (with heat) means a simple sugar is present.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Test for lipid</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-grease"/></svg></div><b>Grease spot on paper</b>
+            <p>Rub the food on paper: a translucent spot that lets light through means lipid is present.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Test for protein</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-biuret"/></svg></div><b>Biuret — blue → purple</b>
+            <p>A purple colour means protein is present.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span>Learn the <b>starting</b> colour too. "Blue" alone means nothing — blue-to-red is glucose, blue-to-purple is protein. Same start, different finish.</span></div>
+  </div>
+</section>
+
+<!-- 21 ----------------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">ST1.3 · Advanced Question</div>
+    <h2>The sushi case</h2>
+    <p class="lede">A victim's last meal was <b>sushi: grilled salmon with white rice</b>. Which tests come back positive?</p>
+    <table>
+      <thead><tr><th>Food</th><th>Test</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>White rice</td><td>Iodine (starch)</td><td><b>Positive — brown → black</b></td></tr>
+        <tr><td>White rice</td><td>Benedict's (glucose)</td><td>Negative — stays blue</td></tr>
+        <tr><td>Salmon</td><td>Biuret (protein)</td><td><b>Positive — blue → purple</b></td></tr>
+        <tr><td>Salmon</td><td>Paper (lipid)</td><td><b>Positive — grease spot</b></td></tr>
+      </tbody>
+    </table>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which macromolecules are in the meal?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sushi"/></svg></div><b>Starch, protein and lipid</b>
+            <p>Rice gives starch. Salmon gives protein and lipid. No simple sugar (glucose) in either.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why isn't the glucose test positive, if rice is a carbohydrate?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-carb"/></svg></div><b>Starch isn't glucose</b>
+            <p>Rice stores its sugar as the polysaccharide <b>starch</b>, not free monosaccharide. Benedict's only reacts to the simple sugar.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How should you write this up to reach Advanced?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cer"/></svg></div><b>Claim → Evidence → Reasoning</b>
+            <p><b>Claim:</b> the meal contained starch, protein and lipid.<br><b>Evidence:</b> iodine turned black; Biuret turned purple; a grease spot appeared.<br><b>Reasoning:</b> each colour change is specific to one macromolecule, so together they identify what was in the food.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Where you're headed</div>
+    <h2>Proficient is fine. Advanced is a habit.</h2>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">ST1.2 — what does Advanced look like?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-mphase"/></svg></div><b>Don't just name it — use it</b>
+            <p>Be able to build and use a model of mitosis to explain how cells maintain life through <b>growth, repair and renewal</b>. If you can't explain the "why" of each phase, stay on it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">ST1.3 — what does Advanced look like?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-biuret"/></svg></div><b>Identify from evidence, then argue it</b>
+            <p>Name the specific macromolecule from lab results, then write a claim with evidence and reasoning that connects your results to the claim.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">The fastest way to raise your score</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cer"/></svg></div><b>Add the "because"</b>
+            <p>Most students stop at the fact. Add what it means and why — that's the entire gap between Proficient and Advanced.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">The two traps that cost the most marks</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>1. Chromosome vs. chromatid</b>
+            <p>Replication doubles DNA and chromatids — <b>not</b> chromosome number.</p>
+            <p><b>2. Blue → what?</b> Blue-to-red is glucose, blue-to-purple is protein. Always learn the starting colour.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="hud">
+  <div class="progress"><i id="bar"></i></div>
+  <div class="nav">
+    <button class="nb" id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nb" id="next" aria-label="Next slide">→</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  document.getElementById('tot').textContent = slides.length;
+  slides.forEach((s, k) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.title = `Slide ${k + 1}`;
+    d.addEventListener('click', () => show(k));
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = (i / (slides.length - 1)) * 100 + '%';
+    const w = slides[i].querySelector('.wrap');
+    if (w) w.scrollTop = 0;
+  }
+
+  // flip a card (click or Enter/Space while it has focus)
+  function flip(el) {
+    el.classList.toggle('on');
+    el.setAttribute('aria-pressed', el.classList.contains('on'));
+  }
+  document.getElementById('deck').addEventListener('click', e => {
+    const c = e.target.closest('.flip');
+    if (c) flip(c);
+  });
+
+  document.addEventListener('keydown', e => {
+    const card = e.target instanceof Element && e.target.closest('.flip');
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); show(i + 1); break;
+      case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); show(i - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length - 1); break;
+      case ' ': if (!card) { e.preventDefault(); show(i + 1); } else { e.preventDefault(); flip(card); } break;
+      case 'Enter': if (card) { e.preventDefault(); flip(card); } break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+
+  show(0);
+
+  /* ================= animated diagrams ================= */
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const byId = id => document.getElementById(id);
+
+  // chips pick a step, "Next step" advances, the caption updates
+  function stepper(id, caps, render) {
+    const host = byId(id); if (!host) return;
+    const chips = [...host.querySelectorAll('.chip')].filter(c => !c.classList.contains('next'));
+    const cap = host.parentNode.querySelector('.caption');
+    let s = 0;
+    const go = n => {
+      s = (n + caps.length) % caps.length;
+      render(s);
+      chips.forEach((c, k) => c.classList.toggle('on', k === s));
+      if (cap) cap.innerHTML = caps[s];
+    };
+    chips.forEach((c, k) => c.addEventListener('click', () => go(k)));
+    const next = host.querySelector('.chip.next');
+    if (next) next.addEventListener('click', () => go(s + 1));
+    go(0);
+  }
+
+  // ---- mitosis: chromosomes condense, line up, split, uncoil
+  (() => {
+    const svg = byId('mito'); if (!svg) return;
+    const CX = 200, CY = 170, YS = [128, 156, 184, 212], DX = [24, -16, 20, -22];
+    const COL = ['#22d3ee', '#a78bfa', '#fbbf24', '#f472b6'];
+    const grp = cls => svgEl('g', cls ? { class: cls } : {});
+    const gBody = grp(), gNuc = grp(), gChrome = grp(), gSpindle = grp(), gChrom = grp();
+    svg.append(gBody, gNuc, gChrome, gSpindle, gChrom);
+
+    const body = svgEl('circle', { cx: CX, cy: CY, r: 132, class: 'cell-body' });
+    const d1 = svgEl('circle', { cx: 134, cy: CY, r: 74, class: 'cell-body dcell' });
+    const d2 = svgEl('circle', { cx: 266, cy: CY, r: 74, class: 'cell-body dcell' });
+    gBody.append(body, d1, d2);
+
+    const nucIn = svgEl('circle', { cx: CX, cy: CY, r: 92, class: 'nuc' });
+    const nucA = svgEl('circle', { cx: 134, cy: CY, r: 44, class: 'nuc dnuc' });
+    const nucB = svgEl('circle', { cx: 266, cy: CY, r: 44, class: 'nuc dnuc' });
+    gNuc.append(nucIn, nucA, nucB);
+
+    const squig = (cx, cy, w, amp, n) => {
+      let d = `M${cx - w / 2} ${cy}`, st = w / n;
+      for (let i = 0; i < n; i++) d += ` q${st / 2} ${i % 2 ? -amp * 2 : amp * 2} ${st} 0`;
+      return d;
+    };
+    const sq1 = [[CX, CY - 34, 118, 8, 5], [CX, CY + 2, 132, 9, 5], [CX, CY + 38, 104, 7, 4]]
+      .map(([x, y, w, a, n]) => gChrome.appendChild(svgEl('path', { d: squig(x, y, w, a, n), class: 'chromatin sq1' })));
+    const sq2 = [[134, CY], [266, CY]]
+      .map(([x, y]) => gChrome.appendChild(svgEl('path', { d: squig(x, y, 62, 5, 4), class: 'chromatin sq2' })));
+
+    for (let k = 0; k < 4; k++)
+      gSpindle.append(
+        svgEl('line', { x1: 72, y1: CY, x2: CX, y2: YS[k], class: 'spindle' }),
+        svgEl('line', { x1: 328, y1: CY, x2: CX, y2: YS[k], class: 'spindle' }));
+    const plate = svgEl('line', { x1: CX, y1: 104, x2: CX, y2: 236, class: 'plate' });
+    gSpindle.appendChild(plate);
+
+    const chroms = [];
+    for (let k = 0; k < 4; k++) {
+      const g = grp('chr');
+      const l = svgEl('rect', { x: -5.5, y: -13, width: 11, height: 26, rx: 5.5, fill: COL[k], class: 'ctd' });
+      const r = svgEl('rect', { x: -5.5, y: -13, width: 11, height: 26, rx: 5.5, fill: COL[k], class: 'ctd' });
+      const c = svgEl('circle', { r: 4.5, class: 'cent', fill: '#e9effc' });
+      g.append(l, r, c); gChrom.appendChild(g);
+      chroms.push({ g, l, r, c });
+    }
+
+    stepper('mito-chips', [
+      '<b>Interphase</b> — the cell grows and copies its DNA (S phase). The chromosomes are still loose, stringy <b>chromatin</b>.',
+      '<b>Prophase</b> — chromatin condenses into visible chromosomes. The nuclear envelope breaks down and <b>spindle fibers</b> form.',
+      '<b>Metaphase</b> — the chromosomes line up single-file along the middle of the cell. Spindle fibers attach at the centromeres.',
+      '<b>Anaphase</b> — the spindle fibers pull the <b>sister chromatids apart</b> to opposite poles. Watch the X\'s split.',
+      '<b>Telophase</b> — the chromatids reach the poles and <b>uncoil</b> back into chromatin. Two new nuclear envelopes form.',
+      '<b>Cytokinesis</b> — the cytoplasm splits. Result: <b>two genetically identical daughter cells</b>.'
+    ], s => {
+      chroms.forEach((ch, k) => {
+        const y = YS[k], dx = s === 1 ? DX[k] : 0, split = s >= 3;
+        const lx = split ? 134 : 200 - 7 + dx, rx = split ? 266 : 200 + 7 + dx;
+        ch.l.style.transform = `translate(${lx}px,${y}px)`;
+        ch.r.style.transform = `translate(${rx}px,${y}px)`;
+        ch.c.style.transform = `translate(200px,${y}px)`;
+        ch.c.style.opacity = split ? 0 : 1;
+        ch.g.style.opacity = s < 1 ? 0 : (s >= 5 ? 0 : (s >= 4 ? .28 : 1));
+      });
+      body.style.opacity = s >= 5 ? 0 : 1;
+      d1.style.opacity = d2.style.opacity = s >= 5 ? 1 : 0;
+      nucIn.style.opacity = s >= 1 ? 0 : .9;
+      nucA.style.opacity = nucB.style.opacity = s >= 4 ? .85 : 0;
+      gSpindle.style.opacity = (s >= 1 && s <= 3) ? .55 : (s === 4 ? .25 : 0);
+      plate.style.opacity = s === 2 ? .75 : 0;
+      sq1.forEach(p => p.style.opacity = s < 1 ? .9 : 0);
+      sq2.forEach(p => p.style.opacity = s >= 4 ? .9 : 0);
+    });
+  })();
+
+  // ---- cell cycle wheel: a marker travels the phases in proportion
+  (() => {
+    const svg = byId('wheel'); if (!svg) return;
+    const CX = 170, CY = 170, R0 = 96, R1 = 152, T = 12000;
+    const PH = [
+      { k: 'G1', p: .38, c: '#22d3ee', d: 'the cell grows and does its normal job. Organelles are duplicated.' },
+      { k: 'S', p: .22, c: '#a78bfa', d: 'DNA replication — every chromosome is copied. This is why the DNA doubles.' },
+      { k: 'G2', p: .22, c: '#fbbf24', d: 'more growth and final checks on the copied DNA before division.' },
+      { k: 'M', p: .18, c: '#f472b6', d: 'mitosis (prophase → telophase) plus cytokinesis. In real cells this is under 10% of the cycle — drawn wider here so you can see it.' }
+    ];
+    const host = byId('wheel-chips'), cap = host.parentNode.querySelector('.caption');
+    const pt = (a, r) => [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+    const cum = [0]; PH.forEach(p => cum.push(cum[cum.length - 1] + p.p));
+    const wedges = [], labels = [], jump = [];
+
+    let acc = -Math.PI / 2;
+    PH.forEach(ph => {
+      const a0 = acc, a1 = acc + ph.p * Math.PI * 2; acc = a1;
+      const laf = (a1 - a0) > Math.PI ? 1 : 0;
+      const [x0, y0] = pt(a0, R1), [x1, y1] = pt(a1, R1), [x2, y2] = pt(a1, R0), [x3, y3] = pt(a0, R0);
+      const w = svgEl('path', {
+        d: `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R1} ${R1} 0 ${laf} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`
+          + `L${x2.toFixed(2)} ${y2.toFixed(2)}A${R0} ${R0} 0 ${laf} 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z`,
+        fill: ph.c, class: 'wedge'
+      });
+      svg.appendChild(w); wedges.push(w);
+      const [lx, ly] = pt((a0 + a1) / 2, (R0 + R1) / 2);
+      const t = svgEl('text', { x: lx.toFixed(1), y: ly.toFixed(1), class: 'wlab' });
+      t.textContent = ph.k; svg.appendChild(t); labels.push(t);
+    });
+
+    const marker = svgEl('circle', { r: 12, class: 'wmark' });
+    svg.appendChild(marker);
+    svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R0 - 6, class: 'wcore' }));
+    const core = svgEl('text', { x: CX, y: CY, class: 'wcore-t' });
+    svg.appendChild(core);
+
+    let cur = -1, theta = 0, playing = true, last = 0;
+    const play = document.createElement('button');
+    play.type = 'button'; play.className = 'chip next';
+    const syncPlay = () => { play.textContent = playing ? 'Pause \u23F8' : 'Play \u25B6'; };
+    play.addEventListener('click', () => { playing = !playing; syncPlay(); if (playing) last = 0; });
+
+    function setPhase(i) {
+      cur = i;
+      wedges.forEach((w, k) => w.classList.toggle('on', k === i));
+      labels.forEach((l, k) => l.classList.toggle('on', k === i));
+      jump.forEach((b, k) => b.classList.toggle('on', k === i));
+      core.textContent = PH[i].k;
+      cap.innerHTML = `<b>${PH[i].k}</b> — ${PH[i].d}`;
+    }
+    function paint() {
+      const a = -Math.PI / 2 + theta * Math.PI * 2;
+      const [mx, my] = pt(a, (R0 + R1) / 2);
+      marker.setAttribute('cx', mx.toFixed(1));
+      marker.setAttribute('cy', my.toFixed(1));
+      let i = 0; while (i < PH.length - 1 && theta >= cum[i + 1]) i++;
+      if (i !== cur) setPhase(i);
+    }
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!last) last = now;
+      const dt = now - last; last = now;
+      if (!playing || !svg.closest('.slide').classList.contains('active')) return;
+      theta = (theta + dt / T) % 1;
+      paint();
+    }
+
+    PH.forEach((ph, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = ph.k;
+      b.addEventListener('click', () => { playing = false; syncPlay(); theta = cum[i] + 1e-4; paint(); });
+      host.appendChild(b); jump.push(b);
+    });
+    host.appendChild(play); syncPlay();
+
+    setPhase(0); paint(); requestAnimationFrame(frame);
+  })();
+
+  // ---- semi-conservative replication
+  (() => {
+    const svg = byId('repl'); if (!svg) return;
+    const X = 60, W = 340;
+    const strand = (y, fill, cls) => svgEl('rect', { x: X, y, width: W, height: 13, rx: 6.5, fill, class: cls });
+    const oldA = strand(104, '#fb923c', 'strand'), oldB = strand(130, '#60a5fa', 'strand');
+    const newA = strand(85, '#94a3b8', 'strand newstrand'), newB = strand(149, '#94a3b8', 'strand newstrand');
+    const gRungs = svgEl('g');
+    for (let x = X + 14; x < X + W - 6; x += 22)
+      gRungs.appendChild(svgEl('line', { x1: x, y1: 117, x2: x, y2: 130, class: 'rung' }));
+    const gBox = svgEl('g');
+    const mk = (y, txt) => {
+      const b = svgEl('rect', { x: X - 12, y, width: W + 24, height: 44, rx: 12, class: 'boxb' });
+      const t = svgEl('text', { x: X + W / 2, y: y < 100 ? y - 12 : y + 60, class: 'blab' });
+      t.textContent = txt; gBox.append(b, t);
+    };
+    mk(66, 'molecule 1 \u2014 one old strand + one new strand');
+    mk(138, 'molecule 2 \u2014 one old strand + one new strand');
+    svg.append(gRungs, oldA, oldB, newA, newB, gBox);
+
+    stepper('repl-chips', [
+      'One <b>parent</b> DNA molecule. Two strands (orange and blue) are held together by base pairs.',
+      'The strands <b>unzip</b>. The bonds between them break, so each strand can act as a <b>template</b>.',
+      'A <b>new strand</b> is built against each old one, copying the base sequence.',
+      'Two <b>identical</b> DNA molecules. Each is <b>half old and half new</b> — that is what semi-conservative means.'
+    ], s => {
+      const up = s >= 1;
+      oldA.style.transform = `translate(0px,${up ? -36 : 0}px)`;
+      oldB.style.transform = `translate(0px,${up ? 36 : 0}px)`;
+      gRungs.style.opacity = up ? 0 : 1;
+      newA.style.opacity = newB.style.opacity = s >= 2 ? 1 : 0;
+      gBox.style.opacity = s >= 3 ? 1 : 0;
+    });
+  })();
+
+  // ---- monomers joining into a polymer
+  (() => {
+    const svg = byId('poly'); if (!svg) return;
+    const host = byId('poly-chips'), cap = host.parentNode.querySelector('.caption');
+    const SCAT = [[70, 58], [138, 44], [206, 74], [274, 42], [342, 66], [406, 52]];
+    const JOIN = k => [66 + k * 64, 100];
+    const gLinks = svgEl('g'), gMons = svgEl('g');
+    svg.append(gLinks, gMons);
+    const links = SCAT.slice(0, 5).map(() => gLinks.appendChild(
+      svgEl('line', { x1: 0, y1: 0, x2: 32, y2: 0, class: 'link' })));
+    const mons = SCAT.map(() => gMons.appendChild(svgEl('circle', { r: 16, class: 'mono' })));
+    const labA = svgEl('text', { x: 236, y: 34, class: 'blab' });
+    labA.textContent = '6 separate monomers \u2014 small repeating building blocks';
+    const labB = svgEl('text', { x: 236, y: 34, class: 'blab' });
+    labB.textContent = '1 polymer \u2014 the same monomers joined into a chain';
+    svg.append(labA, labB);
+
+    const MAP = [
+      ['Carbohydrate', '<b>Monosaccharide</b> \u00D76 \u2192 <b>Polysaccharide</b> (starch, glycogen). Quick energy. Foods: rice, bread, potato, fruit.'],
+      ['Protein', '<b>Amino acid</b> \u00D76 \u2192 <b>Polypeptide</b>. Builds and repairs tissue, makes enzymes. Foods: chicken, eggs, fish, beans.'],
+      ['Nucleic acid', '<b>Nucleotide</b> \u00D76 \u2192 <b>DNA / RNA</b>. Stores and transmits genetic information. Foods: meat, fish, beans.'],
+      ['Lipid', '<b>Glycerol + fatty acids</b> \u2192 <b>Lipid</b>. Long-term energy, insulation, cell membranes. Foods: butter, chips, nuts, oil. <i>(Not a true polymer \u2014 the units do not chain up.)</i>']
+    ];
+    let joined = false;
+    const draw = () => {
+      mons.forEach((c, k) => {
+        const [x, y] = joined ? JOIN(k) : SCAT[k];
+        c.style.transform = `translate(${x}px,${y}px)`;
+      });
+      links.forEach((l, k) => {
+        l.style.transform = `translate(${82 + k * 64}px,100px)`;
+        l.style.opacity = joined ? 1 : 0;
+      });
+      labA.style.opacity = joined ? 0 : 1;
+      labB.style.opacity = joined ? 1 : 0;
+    };
+    draw();
+
+    MAP.forEach(([name, txt], i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = name;
+      b.addEventListener('click', () => {
+        joined = true; draw();
+        [...host.children].forEach(c => c.classList.toggle('on', c === b));
+        cap.innerHTML = txt;
+      });
+      host.appendChild(b);
+    });
+    const reset = document.createElement('button');
+    reset.type = 'button'; reset.className = 'chip next'; reset.textContent = 'Pull apart';
+    reset.addEventListener('click', () => {
+      joined = false; draw();
+      [...host.children].forEach(c => c.classList.remove('on'));
+      cap.innerHTML = 'Click a macromolecule to snap the monomers together.';
+    });
+    host.appendChild(reset);
+    cap.innerHTML = 'Click a macromolecule to snap the monomers together.';
+  })();
+
+  // ---- food test tubes
+  (() => {
+    const host = byId('tubes'); if (!host) return;
+    host.addEventListener('click', e => {
+      const t = e.target.closest('.tube');
+      if (t) t.classList.toggle('on');
+    });
+  })();
+
+  // self-check: every card has exactly two faces, nav math is in range
+  const badCards = [...document.querySelectorAll('.flip')].filter(f => f.querySelectorAll('.face').length !== 2);
+  console.assert(badCards.length === 0, 'flip cards without exactly 2 faces:', badCards);
+  console.assert(slides.length === 22, 'expected 22 slides, got ' + slides.length);
+  const animSlides = ['wheel', 'mito', 'repl', 'poly'].filter(id => !byId(id));
+  console.assert(animSlides.length === 0, 'missing animation svg:', animSlides);
+  console.assert(byId('mito-chips').querySelectorAll('.chip:not(.next)').length === 6, 'mitosis should have 6 steps');
+  console.assert((i / (slides.length - 1)) * 100 === 0, 'progress bar should start at 0');
+})();
+</script>
+</body>
+</html>

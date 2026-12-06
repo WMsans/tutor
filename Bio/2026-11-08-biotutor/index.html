@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ST3.1 / ET3.2 — Protein Synthesis, Mutation &amp; the Codon Chart</title>
+<style>
+:root{
+  --bg:#060a16; --bg2:#0c1330;
+  --ink:#e9effc; --dim:#93a4c8; --faint:#5f7099;
+  --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --pink:#f472b6; --green:#34d399;
+  --card:#0f1830; --line:rgba(255,255,255,.10);
+  --accent:var(--cyan);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(800px 600px at 95% 105%, rgba(167,139,250,.16), transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+}
+
+/* ---------- chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);flex:0 0 auto;
+}
+.topbar b{color:var(--dim);font-weight:600}
+.counter{font-variant-numeric:tabular-nums;color:var(--dim)}
+.counter #cur{color:var(--accent);font-weight:700}
+
+.hud{flex:0 0 auto;padding:0 24px 18px;display:flex;align-items:center;gap:16px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;align-items:center;gap:10px}
+button.nb{
+  width:38px;height:38px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--ink);
+  border:1px solid var(--line);font-size:17px;line-height:1;
+  transition:.2s;display:grid;place-items:center;
+}
+button.nb:hover{background:rgba(255,255,255,.12);border-color:var(--accent);color:var(--accent)}
+button.nb:active{transform:scale(.94)}
+.dots{display:flex;gap:6px}
+.dots button{
+  width:8px;height:8px;padding:0;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.18);border:0;transition:.25s;
+}
+.dots button.on{background:var(--accent);width:22px}
+
+/* ---------- slides ---------- */
+#deck{position:relative;flex:1;min-height:0}
+.slide{
+  position:absolute;inset:0;opacity:0;transform:translateY(20px);pointer-events:none;
+  transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.wrap{height:100%;overflow:auto;padding:8px 40px 24px;max-width:1180px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:safe center;gap:18px}
+.wrap.center{align-items:center;text-align:center}
+
+.s-cyan{--accent:var(--cyan)}
+.s-violet{--accent:var(--violet)}
+.s-amber{--accent:var(--amber)}
+.s-pink{--accent:var(--pink)}
+.s-green{--accent:var(--green)}
+
+.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{margin:6px 0 0;font-size:clamp(34px,5.4vw,62px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{margin:0;font-size:clamp(24px,3.1vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:750}
+h3{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;color:var(--dim);font-size:17px;max-width:62ch}
+p{margin:0}
+small{color:var(--faint)}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hints span{font-size:13px;color:var(--dim);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+.hints b{color:var(--accent)}
+
+/* ---------- flip cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(238px,1fr))}
+.cards.two{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.cards.five{grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+.cards.five .flip{height:212px}
+.flip{position:relative;height:306px;overflow:hidden;cursor:pointer;outline:none;border-radius:18px;
+  display:flex;flex-direction:column;padding:14px 16px 12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  perspective:1400px;perspective-origin:50% 72%;
+  transition:transform .2s,background .45s,border-color .45s}
+.flip:hover{transform:translateY(-3px)}
+.flip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.flip::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:3px;
+  border-radius:99px;background:var(--accent);opacity:.85}
+.flip.on{background:linear-gradient(160deg,rgba(34,211,238,.15),rgba(167,139,250,.09));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.art{flex:0 0 auto;height:84px;display:grid;place-items:center}
+.art svg{height:100%;width:auto;max-width:100%}
+.flip-inner{position:relative;z-index:1;flex:1;min-height:0;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.2,.85,.25,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px;justify-content:flex-start}
+.front .q{font-size:15.5px;font-weight:600;line-height:1.4}
+.tap{margin-top:auto;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.back{transform:rotateY(180deg)}
+.back b{font-size:14.5px;color:var(--accent);letter-spacing:.01em;line-height:1.3}
+.back p{font-size:13.5px;color:var(--ink);line-height:1.45}
+.back p+p{margin-top:5px}
+
+/* ---------- bits ---------- */
+.note{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);font-size:14.5px;color:#fde9bd}
+.note.good{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.28);color:#c5f4e1}
+.note.bad{background:rgba(244,114,182,.09);border-color:rgba(244,114,182,.28);color:#fbd3e5}
+.note i{font-style:normal;font-size:16px;line-height:1.4}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:700}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+td b{color:var(--accent)}
+td small{display:block;line-height:1.35}
+
+.timeline{display:flex;gap:8px;flex-wrap:wrap}
+.timeline div{flex:1 1 130px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.06),transparent)}
+.timeline b{display:block;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.timeline span{font-size:13.5px;color:var(--dim)}
+
+ul.clean{margin:0;padding-left:20px;color:var(--dim)}
+ul.clean li{margin:5px 0}
+ul.clean b{color:var(--ink)}
+
+/* equation strip */
+.eq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;
+  font-size:clamp(17px,2.2vw,27px);font-weight:800;letter-spacing:-.01em;
+  padding:16px 20px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border:1px solid var(--line)}
+.eq .op{color:var(--faint);font-weight:600;font-size:.85em}
+.eq .arrow{color:var(--pink);font-weight:600}
+.eq .in{color:var(--cyan)}
+.eq .out{color:var(--green)}
+.eq small{font-size:12px;font-weight:600;letter-spacing:.04em}
+
+/* ---------- animated diagrams ---------- */
+.stage{width:100%;max-width:680px;margin:0 auto;padding:8px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  border:1px solid var(--line);border-radius:20px}
+.stage.wide{max-width:760px}
+.stage svg{display:block;width:100%;height:auto;max-height:min(46vh,440px)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{font:inherit;font-size:13px;padding:7px 14px;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--dim);border:1px solid var(--line);transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.chip.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:#fff;
+  border-color:var(--accent);font-weight:650}
+.caption{text-align:center;font-size:14.5px;color:var(--dim);max-width:76ch;margin:0 auto;min-height:44px}
+.caption b{color:var(--accent)}
+
+/* svg parts of the diagrams */
+.stg{font-size:12px;fill:#cbd8f2}
+.stg text{font-family:inherit}
+.stg .lbl{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;fill:#93a4c8;font-weight:700}
+.stg .in-t{fill:var(--cyan);font-weight:700}
+.stg .out-t{fill:var(--green);font-weight:700}
+.stg .acc-t{fill:var(--accent);font-weight:700}
+.stg .dim-t{fill:#93a4c8}
+.stg .box{fill:rgba(255,255,255,.045);stroke:rgba(255,255,255,.18);stroke-width:1.6}
+.stg .boxA{fill:rgba(34,211,238,.10);stroke:var(--cyan);stroke-width:1.6}
+.stg .b-a{stroke:var(--accent)}.stg .b-c{stroke:var(--cyan)}.stg .b-g{stroke:var(--green)}
+.stg .b-h{stroke:#60a5fa}.stg .b-p{stroke:#f472b6}.stg .b-y{stroke:#fbbf24}
+.stg .arc{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round}
+.stg .flow{stroke-dasharray:5 7;animation:dash 1.5s linear infinite}
+.stg [data-step]{opacity:.14;transition:opacity .45s}
+.stg [data-step].on{opacity:1}
+@keyframes dash{to{stroke-dashoffset:-24}}
+
+/* cards ease in when a slide appears */
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.slide.active .flip{animation:pop .5s backwards cubic-bezier(.2,.9,.25,1)}
+.slide.active .cards .flip:nth-child(2){animation-delay:.05s}
+.slide.active .cards .flip:nth-child(3){animation-delay:.1s}
+.slide.active .cards .flip:nth-child(4){animation-delay:.15s}
+.slide.active .cards .flip:nth-child(5){animation-delay:.2s}
+.slide.active .cards .flip:nth-child(6){animation-delay:.25s}
+
+@media (max-width:760px){
+  .wrap{padding:8px 18px 20px}
+  .hints{display:none}
+  .flip{height:auto;min-height:320px}
+  .art{height:80px}
+}
+</style>
+</style>
+</head>
+<body>
+
+<svg id="glyphs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="g-helix" viewBox="0 0 160 110">
+    <path d="M46 10c34 18 34 74 68 90" stroke="#60a5fa" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M114 10C80 28 80 82 46 100" stroke="#60a5fa" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g stroke="#93a4c8" stroke-width="2" opacity=".7">
+      <path d="M56 24h46"/><path d="M50 42h60"/><path d="M50 64h60"/><path d="M56 82h46"/>
+    </g>
+  </symbol>
+  <symbol id="g-rna" viewBox="0 0 160 110">
+    <path d="M16 78q30-44 62-6t66-20" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#22d3ee" opacity=".85">
+      <circle cx="42" cy="56" r="4.5"/><circle cx="72" cy="60" r="4.5"/>
+      <circle cx="103" cy="56" r="4.5"/><circle cx="132" cy="48" r="4.5"/>
+    </g>
+  </symbol>
+  <symbol id="g-gene" viewBox="0 0 160 110">
+    <path d="M8 55h144" stroke="#93a4c8" stroke-width="3" stroke-dasharray="6 6"/>
+    <rect x="54" y="28" width="52" height="54" rx="9" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="2.5"/>
+    <g fill="#22d3ee" opacity=".8"><circle cx="70" cy="44" r="3"/><circle cx="90" cy="52" r="3"/><circle cx="78" cy="66" r="3"/></g>
+  </symbol>
+  <symbol id="g-codon" viewBox="0 0 160 110">
+    <g fill="none" stroke="#fbbf24" stroke-width="2.5">
+      <rect x="16" y="34" width="36" height="44" rx="7"/>
+      <rect x="62" y="34" width="36" height="44" rx="7"/>
+      <rect x="108" y="34" width="36" height="44" rx="7"/>
+    </g>
+    <g fill="#fbbf24" opacity=".85"><circle cx="34" cy="56" r="4.5"/><circle cx="80" cy="56" r="4.5"/><circle cx="126" cy="56" r="4.5"/></g>
+  </symbol>
+  <symbol id="g-ribosome" viewBox="0 0 160 110">
+    <ellipse cx="80" cy="40" rx="46" ry="21" fill="rgba(167,139,250,.18)" stroke="#a78bfa" stroke-width="2.5"/>
+    <ellipse cx="80" cy="66" rx="34" ry="15" fill="rgba(167,139,250,.10)" stroke="#a78bfa" stroke-width="2.5"/>
+    <path d="M16 88h128" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#22d3ee" opacity=".8"><circle cx="52" cy="88" r="3.4"/><circle cx="76" cy="88" r="3.4"/><circle cx="100" cy="88" r="3.4"/></g>
+  </symbol>
+  <symbol id="g-trna" viewBox="0 0 160 110">
+    <circle cx="80" cy="20" r="9" fill="rgba(52,211,153,.25)" stroke="#34d399" stroke-width="3"/>
+    <path d="M80 29v30" stroke="#34d399" stroke-width="3"/>
+    <path d="M80 59l-22 26h44z" fill="none" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M68 90h24" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="g-chain" viewBox="0 0 160 110">
+    <path d="M24 82q28-40 56-10t56-42" fill="none" stroke="#f472b6" stroke-width="2.5" opacity=".7"/>
+    <g fill="#f472b6">
+      <circle cx="24" cy="82" r="9"/><circle cx="52" cy="62" r="9"/>
+      <circle cx="80" cy="70" r="9"/><circle cx="108" cy="58" r="9"/><circle cx="136" cy="30" r="9"/>
+    </g>
+  </symbol>
+  <symbol id="g-snip" viewBox="0 0 160 110">
+    <path d="M12 80h136" stroke="#93a4c8" stroke-width="3" stroke-dasharray="7 6"/>
+    <path d="M72 80V56M92 80V56" stroke="#f472b6" stroke-width="3"/>
+    <g stroke="#f472b6" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M44 22l30 30M120 22L90 52"/>
+      <circle cx="38" cy="18" r="7"/><circle cx="126" cy="18" r="7"/>
+    </g>
+  </symbol>
+  <symbol id="g-twin" viewBox="0 0 160 110">
+    <circle cx="50" cy="40" r="17" fill="none" stroke="#22d3ee" stroke-width="3"/>
+    <circle cx="110" cy="40" r="17" fill="none" stroke="#a78bfa" stroke-width="3"/>
+    <path d="M50 57v28M110 57v28" stroke="#93a4c8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M66 96h28" stroke="#93a4c8" stroke-width="2" stroke-dasharray="4 5"/>
+  </symbol>
+  <symbol id="g-chart" viewBox="0 0 160 110">
+    <circle cx="78" cy="55" r="42" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <circle cx="78" cy="55" r="26" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity=".7"/>
+    <circle cx="78" cy="55" r="10" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity=".5"/>
+    <path d="M120 26l16-9" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="140" cy="14" r="4" fill="#fbbf24"/>
+  </symbol>
+  <symbol id="g-trait" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="33" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="2.5"/>
+    <circle cx="68" cy="48" r="4" fill="#34d399"/><circle cx="92" cy="48" r="4" fill="#34d399"/>
+    <path d="M66 66q14 12 28 0" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="g-trap" viewBox="0 0 160 110">
+    <g transform="translate(50,56)">
+      <path d="M0-30l25 46h-50z" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M0-16v16" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="0" cy="8" r="2.6" fill="#fbbf24"/>
+    </g>
+    <g transform="translate(116,58) scale(.78)">
+      <path d="M0-30l25 46h-50z" fill="none" stroke="#f472b6" stroke-width="3.8" stroke-linejoin="round"/>
+      <path d="M0-16v16" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="0" cy="8" r="3" fill="#f472b6"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div>Unit 3 Part 1 <b>· ST 3.1 – ET 3.2</b></div>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">1</span></div>
+</header>
+
+<main id="deck">
+
+<!-- 1 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap center">
+    <div class="kicker">Unit 3 Part 1 · Test Prep</div>
+    <h1>Protein Synthesis<br><span class="grad">&amp; Mutation</span></h1>
+    <p class="lede">ST 3.1 · ET 3.2 — built from your packet: the notes sheet, the practice problems and the Gizmo worksheet, page by page.</p>
+    <div class="hints">
+      <span><b>Click</b> a card to flip it</span>
+      <span><b>← →</b> move slides</span>
+      <span>Answer out loud, <b>then</b> flip</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">What the test is actually grading</div>
+    <h2>Two standards, two levels each</h2>
+    <table>
+      <thead><tr><th style="width:20%">Standard</th><th style="width:40%">Proficient =</th><th>Advanced =</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>ST 3.1</b><small>Protein synthesis</small></td>
+          <td>Roles and differences of <b>DNA, RNA and proteins</b> · purpose of transcription and translation · transcribe, translate and name the phenotype from a DNA strand</td>
+          <td>More than one DNA sequence for the <b>same amino acid</b> · find codons on the codon chart · make a <b>claim with evidence</b> that names the specific amino acid · use the vocabulary</td>
+        </tr>
+        <tr>
+          <td><b>ET 3.2</b><small>Mutation</small></td>
+          <td>DNA can be changed by <b>sexual reproduction, copying errors or the environment</b> · identify the mutation and how you know · circle the change · name the mutation it causes</td>
+          <td>Say which mutation is <b>most / least impactful</b> · give a real-life example of helpful or harmful variation · use the vocabulary</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note"><i>⚠️</i><span>Nine pages of this packet are ST 3.1. Every point on that paper comes from three moves: <b>transcribe, translate, look it up</b>. ET 3.2 is on the standards page but no worksheet yet — slides 14–15 rehearse it.</span></div>
+  </div>
+</section>
+
+<!-- 3 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">The whole unit on one line</div>
+    <h2>DNA is the plan. RNA is the copy. Protein is the machine.</h2>
+    <div class="timeline">
+      <div><b>1 · Gene</b><span>A stretch of DNA that codes for one protein. Only 1–2% of your DNA codes at all.</span></div>
+      <div><b>2 · Transcribe</b><span>In the nucleus, RNA polymerase copies that gene into mRNA.</span></div>
+      <div><b>3 · Translate</b><span>At a ribosome, codons are read three bases at a time into amino acids.</span></div>
+      <div><b>4 · Trait</b><span>20 amino acids in one order fold into one shape. The shape is the job — and the job is the phenotype.</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is a gene, in one sentence?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-gene"/></svg></div><b>A section of DNA that codes for one protein</b>
+            <p>Genes get switched on and off in different cells — same DNA in a skin cell and a muscle cell, different proteins built.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is the central dogma?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-helix"/></svg></div><b>DNA → RNA → protein</b>
+            <p>Information flows one way: DNA is copied into RNA, RNA is read to build protein. DNA itself never leaves the nucleus.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is a codon?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-codon"/></svg></div><b>Three mRNA bases = one amino acid</b>
+            <p>64 codons, 20 amino acids, 3 stops. That mismatch is why most amino acids have several codons — it comes back on slide 12.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does the packet keep asking about proteins?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div><b>Proteins do all the work</b>
+            <p>Enzymes, receptors, channels, muscle, antibodies. A protein's job comes from its shape; its shape comes from the order of its amino acids.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">The phenomenon · why Lucy and Maria taste differently</div>
+    <h2>One bitter strip of paper, two sisters</h2>
+    <p class="lede">Maria tastes PTC so strongly it's unpleasant. Lucy tastes nothing at all. Fraternal twins: same parents, same birthday, different DNA.</p>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is actually different between them?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-twin"/></svg></div><b>Their bitter-taste receptor</b>
+            <p>A receptor protein on the tongue. If PTC fits the binding site, the cell fires and the brain reports bitter. If it doesn't fit, nothing happens.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How does DNA make a protein fit differently?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-codon"/></svg></div><b>One codon at a time</b>
+            <p>Different base in the gene → different mRNA codon → different amino acid → different shape at the binding site. That chain is the whole standard.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Is that a mutation, then?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-helix"/></svg></div><b>No — it's inherited variation</b>
+            <p>Each twin got her version of the gene from her parents; sexual reproduction shuffles alleles. A mutation is DNA that <i>changed</i> in a cell.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is this the phenomenon for the unit?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trait"/></svg></div><b>It's every step at once</b>
+            <p>The paper is the trait, the receptor is the protein, and everything between the letters and the taste is this unit.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------------ -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · the two nucleic acids</div>
+    <h2>DNA and RNA, side by side</h2>
+    <table>
+      <thead><tr><th style="width:22%">&nbsp;</th><th style="width:39%">DNA</th><th>RNA</th></tr></thead>
+      <tbody>
+        <tr><td><b>Shape</b></td><td>Double helix — two strands, twisted</td><td>Single strand</td></tr>
+        <tr><td><b>Sugar</b></td><td>Deoxyribose</td><td>Ribose</td></tr>
+        <tr><td><b>Bases</b></td><td>A · T · C · G</td><td>A · U · C · G <small>U replaces T</small></td></tr>
+        <tr><td><b>Where it works</b></td><td>Nucleus only — it never leaves</td><td>Made in the nucleus, works in the cytoplasm</td></tr>
+        <tr><td><b>Job</b></td><td>The master plan, permanently stored</td><td>The working copy (mRNA) and the delivery truck (tRNA)</td></tr>
+        <tr><td><b>How much codes</b></td><td>1–2% codes for protein; 98–99% doesn't</td><td>All of it gets used</td></tr>
+      </tbody>
+    </table>
+    <div class="note bad"><i>✕</i><span><b>U replaces T.</b> Write a T inside an RNA strand — like the "ACT" and "TGT" on your Level 4 paper — and that codon no longer exists on the chart.</span></div>
+  </div>
+</section>
+
+<!-- 6 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · Step 1</div>
+    <h2>Transcription: copy one gene out of the vault</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where does it happen, and what does the work?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-helix"/></svg></div><b>Nucleus · RNA polymerase</b>
+            <p>The enzyme unzips the gene, reads one strand (the template), and builds a matching copy. Only the gene that's switched on gets copied — not the whole chromosome.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What are the base-pairing rules, DNA → mRNA?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-rna"/></svg></div><b>A→U · T→A · C→G · G→C</b>
+            <p>Read the template strand only. So DNA TAC GGA TAA CTA becomes mRNA AUG CCU AUU GAU.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why make a copy at all? Why not send the DNA?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-gene"/></svg></div><b>The master copy stays home</b>
+            <p>DNA is the original and it can't leave the nucleus. mRNA is the disposable message — made, used, destroyed.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">If one base in the DNA changes, what happens to the mRNA?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-snip"/></svg></div><b>One base changes, in the same place</b>
+            <p>Transcription is a straight copy, so the change carries through. Whether it matters depends on the codon — that's the mutation question on slide 14.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · Step 2</div>
+    <h2>Translation: three bases at a time into a protein</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Who reads the message, and where?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ribosome"/></svg></div><b>The ribosome, in the cytoplasm</b>
+            <p>It holds the mRNA and reads it three bases at a time. Each group of three is a codon, and each codon names one amino acid.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Codon vs anticodon?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-codon"/></svg></div><b>Codon = mRNA. Anticodon = tRNA.</b>
+            <p>Three bases on each, paired A–U and C–G. The anticodon UAC docks on the codon AUG.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How does the <i>right</i> amino acid turn up?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trna"/></svg></div><b>Every tRNA carries exactly one amino acid</b>
+            <p>Its anticodon decides where it docks. Base pairing does the choosing — nothing "reads" the code and thinks about it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where does it start, and where does it stop?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div><b>Start AUG · stop UAA, UAG, UGA</b>
+            <p>AUG is methionine and it sets the reading frame. A stop codon codes for no amino acid: the finished chain is released and folds.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ------------------------------------------------------------------ -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · the machine, start to finish</div>
+    <h2>Gene → message → machine → protein</h2>
+    <div class="stage wide">
+      <svg class="stg" viewBox="0 0 700 272" role="img" aria-label="A gene in the nucleus is transcribed into mRNA, which a ribosome translates into a chain of amino acids">
+        <!-- highlight frames -->
+        <g data-step="0,1"><rect x="4" y="44" width="148" height="218" rx="16" fill="none" stroke="var(--accent)" stroke-width="2.6"/></g>
+        <g data-step="1"><rect x="184" y="44" width="148" height="218" rx="16" fill="none" stroke="var(--accent)" stroke-width="2.6"/></g>
+        <g data-step="2"><rect x="364" y="44" width="148" height="218" rx="16" fill="none" stroke="var(--accent)" stroke-width="2.6"/></g>
+        <g data-step="3"><rect x="544" y="44" width="148" height="218" rx="16" fill="none" stroke="var(--accent)" stroke-width="2.6"/></g>
+
+        <text class="lbl" x="78" y="34" text-anchor="middle">1 · DNA</text>
+        <text class="lbl" x="258" y="34" text-anchor="middle">2 · mRNA</text>
+        <text class="lbl" x="438" y="34" text-anchor="middle">3 · pairing</text>
+        <text class="lbl" x="618" y="34" text-anchor="middle">4 · protein</text>
+
+        <!-- 1 DNA -->
+        <text class="dim-t" x="78" y="74" text-anchor="middle" font-size="10.5">template strand</text>
+        <text class="in-t" x="78" y="102" text-anchor="middle">TAC</text>
+        <text class="in-t" x="78" y="126" text-anchor="middle">GGT</text>
+        <text class="in-t" x="78" y="150" text-anchor="middle">ACG</text>
+        <text class="dim-t" x="78" y="222" text-anchor="middle" font-size="10.5">stays in the</text>
+        <text class="dim-t" x="78" y="236" text-anchor="middle" font-size="10.5">nucleus</text>
+        <g data-step="1">
+          <rect class="box b-y" x="20" y="186" width="116" height="22" rx="11"/>
+          <text x="78" y="201" text-anchor="middle" font-size="9.5" fill="#fbbf24">RNA polymerase</text>
+        </g>
+
+        <!-- 2 mRNA -->
+        <text class="lbl" x="258" y="74" text-anchor="middle">codon</text>
+        <text x="258" y="102" text-anchor="middle" font-size="12" fill="#34d399" font-weight="700">AUG</text>
+        <text x="258" y="126" text-anchor="middle" font-size="12" fill="#34d399" font-weight="700">CCA</text>
+        <text x="258" y="150" text-anchor="middle" font-size="12" fill="#34d399" font-weight="700">UGC</text>
+        <text class="dim-t" x="258" y="222" text-anchor="middle" font-size="10.5">one strand,</text>
+        <text class="dim-t" x="258" y="236" text-anchor="middle" font-size="10.5">U instead of T</text>
+
+        <!-- 3 codon pairs with anticodon -->
+        <g data-step="2">
+          <circle cx="438" cy="78" r="9" fill="rgba(244,114,182,.30)" stroke="#f472b6" stroke-width="2"/>
+          <path d="M438 87v9" stroke="#a78bfa" stroke-width="2.5"/>
+        </g>
+        <g data-step="2">
+          <rect class="box" x="404" y="96" width="68" height="24" rx="6" style="stroke:#a78bfa"/>
+          <text x="438" y="112" text-anchor="middle" font-size="10.5" fill="#a78bfa" font-weight="700">UAC</text>
+        </g>
+        <g data-step="2">
+          <path d="M418 120v14M458 120v14" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="3 4"/>
+          <rect class="box b-g" x="404" y="134" width="68" height="24" rx="6"/>
+          <text x="438" y="150" text-anchor="middle" font-size="10.5" fill="#34d399" font-weight="700">AUG</text>
+        </g>
+        <text class="dim-t" x="438" y="222" text-anchor="middle" font-size="10.5">anticodon pairs</text>
+        <text class="dim-t" x="438" y="236" text-anchor="middle" font-size="10.5">with codon</text>
+
+        <!-- 4 protein -->
+        <g data-step="3">
+          <circle cx="574" cy="154" r="9" fill="rgba(244,114,182,.32)" stroke="#f472b6" stroke-width="2"/>
+          <circle cx="600" cy="136" r="9" fill="rgba(244,114,182,.32)" stroke="#f472b6" stroke-width="2"/>
+          <circle cx="626" cy="118" r="9" fill="rgba(244,114,182,.32)" stroke="#f472b6" stroke-width="2"/>
+          <circle cx="652" cy="100" r="9" fill="rgba(244,114,182,.32)" stroke="#f472b6" stroke-width="2"/>
+          <path d="M582 148l10-6M608 130l10-6M634 112l10-6" stroke="#f472b6" stroke-width="2.2"/>
+          <text x="618" y="176" text-anchor="middle" font-size="9.5" fill="#f472b6">UAA = stop</text>
+        </g>
+        <text class="dim-t" x="618" y="222" text-anchor="middle" font-size="10.5">folds into one</text>
+        <text class="dim-t" x="618" y="236" text-anchor="middle" font-size="10.5">shape = its job</text>
+
+        <!-- arrows -->
+        <g data-step="1">
+          <path class="arc flow" d="M156 118h24"/>
+          <path d="M184 118l-9-5v10z" fill="var(--accent)"/>
+        </g>
+        <g data-step="2">
+          <path class="arc flow" d="M336 118h24"/>
+          <path d="M364 118l-9-5v10z" fill="var(--accent)"/>
+        </g>
+        <g data-step="3">
+          <path class="arc flow" d="M516 118h24"/>
+          <path d="M544 118l-9-5v10z" fill="var(--accent)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="controls" id="flow-chips">
+      <button class="chip" data-cap="A gene is a stretch of DNA that codes for <b>one</b> protein. On the template strand the triplets read TAC · GGT · ACG — DNA letters, so there's a T.">1 · The gene</button>
+      <button class="chip" data-cap="<b>RNA polymerase</b> unzips the gene in the nucleus and builds the copy: A→U, T→A, C→G, G→C. Out comes one strand — AUG · CCA · UGC — with U where the DNA had T.">2 · Transcribe</button>
+      <button class="chip" data-cap="mRNA is read in <b>threes</b>. Each triplet is a codon, and each <b>tRNA</b> carries one amino acid plus the anticodon that pairs with it: UAC docks on AUG. Base pairing does the choosing.">3 · Codon + anticodon</button>
+      <button class="chip" data-cap="Amino acids link in the order the codons arrive until a <b>stop codon</b> (UAA · UAG · UGA) releases the chain. The chain folds into one shape — and that shape is the trait.">4 · Protein</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 9 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · Proficiency question, worked</div>
+    <h2>Brown eyes, codon by codon</h2>
+    <div class="eq">
+      <span class="in">TAC CCC GAT CTG AAT TAC ATT</span>
+      <span class="arrow">→</span>
+      <span class="out">mRNA</span>
+      <span class="arrow">→</span>
+      <span class="out">protein</span>
+    </div>
+    <table>
+      <thead><tr><th style="width:34%">DNA triplet</th><th style="width:30%">mRNA codon</th><th>Amino acid</th></tr></thead>
+      <tbody>
+        <tr><td><b>TAC</b></td><td>AUG</td><td><b>Met</b> <small>start codon — sets the frame</small></td></tr>
+        <tr><td><b>CCC</b></td><td>GGG</td><td>Gly</td></tr>
+        <tr><td><b>GAT</b></td><td>CUA</td><td>Leu</td></tr>
+        <tr><td><b>CTG</b></td><td>GAC</td><td>Asp</td></tr>
+        <tr><td><b>AAT</b></td><td>UUA</td><td>Leu</td></tr>
+        <tr><td><b>TAC</b></td><td>AUG</td><td><b>Met</b> <small>still methionine</small></td></tr>
+        <tr><td><b>ATT</b></td><td>UAA</td><td><b>Stop</b> <small>chain released — not an amino acid</small></td></tr>
+      </tbody>
+    </table>
+    <div class="note"><i>⚠️</i><span>The second AUG came out as <b>Thr</b> on your paper. AUG is methionine every single time it appears — it's the start codon <i>and</i> the Met codon. Read it as Met and the answer is right.</span></div>
+  </div>
+</section>
+<!-- 10 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · the tool you'll use most</div>
+    <h2>Reading the codon chart in ten seconds</h2>
+    <p class="lede">Centre = first base, middle ring = second base, outer edge = third base. The chart only ever wants <b>mRNA</b> — never DNA.</p>
+    <table>
+      <thead><tr><th style="width:22%">Codon</th><th style="width:26%">Amino acid</th><th>Watch out</th></tr></thead>
+      <tbody>
+        <tr><td><b>AUG</b></td><td>Met</td><td>Also the start codon. It is never Thr.</td></tr>
+        <tr><td><b>CUG</b></td><td>Leu</td><td>—</td></tr>
+        <tr><td><b>ACC</b></td><td>Thr</td><td>Thr is ACU · ACC · ACA · ACG</td></tr>
+        <tr><td><b>UAG</b></td><td>Stop</td><td>One of three: UAA, UAG, UGA</td></tr>
+        <tr><td><b>CGU</b></td><td>Arg</td><td>—</td></tr>
+        <tr><td><b>AUA</b></td><td>Ile</td><td>Not Met. Only AUG is Met.</td></tr>
+        <tr><td><b>UGU</b></td><td>Cys</td><td>—</td></tr>
+        <tr><td><b>CUA</b></td><td>Leu</td><td>Same answer as CUG — that's redundancy</td></tr>
+      </tbody>
+    </table>
+    <div class="note good"><i>✓</i><span>Transcribe first, always. If you look up a DNA triplet on the RNA chart, every answer below it is wrong — that's how one slip costs you the whole question.</span></div>
+  </div>
+</section>
+
+<!-- 11 ----------------------------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · Level 3 practice problems</div>
+    <h2>Five sequences. Transcribe, translate, name the trait.</h2>
+    <div class="cards five">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">TAC TCG GGG CGC ATC CAA</span><span class="tap">mRNA → protein → trait</span></div>
+          <div class="face back"><b>Met-Ser-Pro-Ala-STOP</b>
+            <p>mRNA: AUG AGC CCC GCG UAG GUU</p>
+            <p>Trait key: <b>unibrow</b></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">TAC GAT CGA TAG CTA GCT</span><span class="tap">mRNA → protein → trait</span></div>
+          <div class="face back"><b>Met-Leu-Ala-Ile-Asp-Arg</b>
+            <p>mRNA: AUG CUA GCU AUC GAU CGA</p>
+            <p>Trait key: <b>straight hair</b></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">TAC ACG TAT CTT GGC TAG CTA</span><span class="tap">mRNA → protein → trait</span></div>
+          <div class="face back"><b>Met-Cys-Ile-Glu-Pro-Ile-Asp</b>
+            <p>mRNA: AUG UGC AUA GAA CCG AUC GAU</p>
+            <p>Trait key: <b>no freckles</b></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">TAC TCC GGG CGC ATC CAA GAG</span><span class="tap">mRNA → protein → trait</span></div>
+          <div class="face back"><b>Met-Arg-Pro-Ala-STOP</b>
+            <p>mRNA: AUG AGG CCC GCG UAG GUU CUC</p>
+            <p>Trait key: <b>attached earlobes</b></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">TAC GGT GAC GGT TTA TTT ACG</span><span class="tap">mRNA → protein → trait</span></div>
+          <div class="face back"><b>Met-Pro-Leu-Pro-Asn-Lys-Cys</b>
+            <p>mRNA: AUG CCA CUG CCA AAU AAA UGC</p>
+            <p>Trait key: <b>dimples</b></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span>Look at the trait key as a whole: every trait has a <b>short</b> version and a <b>long</b> version that start identically. That's how a premature stop codon changes a trait — keep it in mind for slide 14.</span></div>
+  </div>
+</section>
+
+<!-- 12 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · Advanced, part one</div>
+    <h2>The same amino acid can be spelled several ways</h2>
+    <table>
+      <thead><tr><th style="width:16%">Amino acid</th><th style="width:44%">All mRNA codons</th><th>All DNA triplets that pair with them</th></tr></thead>
+      <tbody>
+        <tr><td><b>Ala</b></td><td>GCU · GCC · GCA · GCG</td><td>CGA · CGG · CGT · CGC</td></tr>
+        <tr><td><b>Leu</b></td><td>CUU · CUC · CUA · CUG · UUA · UUG <small>six, not four</small></td><td>GAA · GAG · GAT · GAC · AAT · AAC</td></tr>
+        <tr><td><b>Thr</b></td><td>ACU · ACC · ACA · ACG <small>never ACT</small></td><td>TGA · TGG · TGT · TGC</td></tr>
+        <tr><td><b>Met</b></td><td>AUG <small>the only one</small></td><td>TAC</td></tr>
+        <tr><td><b>Trp</b></td><td>UGG <small>the only one</small></td><td>ACC</td></tr>
+        <tr><td><b>Stop</b></td><td>UAA · UAG · UGA</td><td>ATT · ATC · ACT</td></tr>
+      </tbody>
+    </table>
+    <div class="note bad"><i>✕</i><span>Two fixes from your Level 4 page: <b>Leu has six codons</b> (you listed four), and <b>"ACT"</b> was written as an RNA codon — RNA has U, not T. Also check the DNA column: you wrote TGT twice and left TGC out.</span></div>
+    <div class="note good"><i>✓</i><span><b>Buster says TGT is "better" than TGA for threonine.</b> Disagree: both code Thr, so the protein, its fold and the trait are identical. Nothing is better; the code is redundant. Say "redundant" and "silent" in that answer.</span></div>
+  </div>
+</section>
+
+<!-- 13 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST 3.1 · Advanced, part two</div>
+    <h2>Met-Trp-Met-Ser-Stop, spelled every way</h2>
+    <table>
+      <thead><tr><th style="width:8%">#</th><th style="width:16%">Amino acid</th><th style="width:40%">All possible mRNA codons</th><th>All possible DNA triplets</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Met</b></td><td>AUG</td><td>TAC</td></tr>
+        <tr><td>2</td><td><b>Trp</b></td><td>UGG</td><td>ACC</td></tr>
+        <tr><td>3</td><td><b>Met</b></td><td>AUG</td><td>TAC</td></tr>
+        <tr><td>4</td><td><b>Ser</b></td><td>UCU · UCC · UCA · UCG · AGU · AGC</td><td>AGA · AGG · AGT · AGC · TCA · TCG</td></tr>
+        <tr><td>5</td><td><b>Stop</b></td><td>UAA · UAG · UGA</td><td>ATT · ATC · ACT</td></tr>
+      </tbody>
+    </table>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">B) Why can Maria taste PTC and Lucy can't?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>One different codon, one different amino acid</b>
+            <p>Where their DNA differs, the mRNA codon differs, so a different amino acid is built into the receptor. The binding site changes shape, PTC stops fitting Lucy's protein, and no bitter signal reaches her brain.</p>
+            <p>Use the words: <b>codon</b>, <b>DNA</b>, <b>amino acid</b>.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">C) How can their DNA differ and still make the identical protein?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The code is redundant</b>
+            <p>Most amino acids are coded by several codons, so a base that changes the third letter of a codon often still names the same amino acid. Same protein, same fold, same tasting — a silent mutation.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ----------------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">ET 3.2 · Mutation</div>
+    <h2>Four ways the letters change</h2>
+    <p class="lede">Take the brown-eyes gene: DNA <b>TAC CCC GAT CTG AAT TAC ATT</b> → mRNA AUG GGG CUA <b>GAC</b> UUA AUG UAA.</p>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Swap one base — and nothing changes?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-snip"/></svg></div><b>Substitution — silent</b>
+            <p>DNA CTG → CTA, so mRNA GAC → GAU. Both code Asp. The protein is unchanged, so the trait is unchanged.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Swap one base — and the protein changes?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trait"/></svg></div><b>Substitution — missense</b>
+            <p>DNA CTG → CTT, so mRNA GAC → GAA: Asp becomes Glu. One amino acid, one shape change — this is how sickle cell anaemia starts (Glu → Val).</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Swap one base — and the protein stops early?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div><b>Substitution — nonsense</b>
+            <p>DNA CTG → ATC makes mRNA GAC → UAG — a stop codon in the middle of the gene, so the chain ends there. The shortened protein usually can't do the job; the trait key on slide 11 is full of these.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Add or lose one base?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-codon"/></svg></div><b>Insertion or deletion — frameshift</b>
+            <p>Every codon after the change is read in the wrong threes, so every amino acid after it is wrong. This is the one that wrecks a protein — remember it for "most impactful".</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span>One base swapped = one codon at risk. One base added or lost = the whole rest of the protein. That single sentence answers most of ET 3.2.</span></div>
+  </div>
+</section>
+
+<!-- 15 ----------------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">ET 3.2 · how the mutation questions are graded</div>
+    <h2>Four moves, in this order</h2>
+    <div class="timeline">
+      <div><b>1 · Circle</b><span>Circle the one base that changed — in the DNA, not the mRNA.</span></div>
+      <div><b>2 · Name it</b><span>Extra base = insertion. Missing base = deletion. Swapped base = substitution. Say which and how you know.</span></div>
+      <div><b>3 · Translate both</b><span>Old codon → old amino acid. New codon → new amino acid. Show both, side by side.</span></div>
+      <div><b>4 · Say what it does</b><span>Silent, missense or nonsense — then the protein: still works, works differently, or is destroyed.</span></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:26%">Question</th><th>Answer shape</th></tr></thead>
+      <tbody>
+        <tr><td><b>Most impactful?</b></td><td>Insertion or deletion near the start of a gene — the frameshift changes every amino acid after it</td></tr>
+        <tr><td><b>Least impactful?</b></td><td>A third-base substitution that codes the same amino acid — silent, protein unchanged</td></tr>
+        <tr><td><b>Real-life, harmful</b></td><td>Sickle cell: one base in the β-globin gene, Glu → Val, and the red blood cells change shape</td></tr>
+        <tr><td><b>Real-life, helpful</b></td><td>Extra copies of the salivary amylase gene: more starch digested, an advantage in a high-starch diet</td></tr>
+      </tbody>
+    </table>
+    <div class="note good"><i>✓</i><span>Mutation questions are marked step by step. Even a half-right answer earns the first two moves: <b>circle</b> the base and <b>name</b> the type.</span></div>
+  </div>
+</section>
+
+<!-- 16 ----------------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">Last look before the test</div>
+    <h2>The six mistakes already on your papers</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">1. "AUG … and then Thr at the end."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>AUG = Met. Every time.</b>
+            <p>It's the start codon <i>and</i> the methionine codon. There is no other amino acid for AUG anywhere on the chart.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">2. "ACT" and "TGT" written as RNA codons.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>RNA has U, not T</b>
+            <p>Thr is ACU · ACC · ACA · ACG. The moment you type a T in an mRNA row, you've written DNA again.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">3. "Different genes produce different amino acid combinations."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Genes specify the order, ribosomes build it</b>
+            <p>A gene doesn't make amino acids — it says <i>which</i> amino acid goes in <i>which</i> position. That order sets the shape, and the shape sets the phenotype.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">4. "Leu has four codons."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Six: CUU CUC CUA CUG UUA UUG</b>
+            <p>"All the possible codons" means all of them. Leu starts with C <i>and</i> U — that's the pair you dropped.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">5. "Met-Arg-Pro-Ala-Stop → freckles."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Match the whole protein, not the trait you remember</b>
+            <p>That protein is the attached-earlobes row. Freckles is a different sequence further down the key — read across the row, don't guess from the name.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">6. The twins page handed in blank.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Blank = zero, not partial</b>
+            <p>Met-Trp-Met-Ser-Stop is the Level 4 task: the codon table plus the two "why" questions. A half-filled table still earns Proficient — an empty page earns nothing.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">The vocabulary the rubric asks for</div>
+    <h2>Twelve words, one line each</h2>
+    <table>
+      <thead><tr><th style="width:24%">Word</th><th>Say it like this</th></tr></thead>
+      <tbody>
+        <tr><td><b>nucleotide</b></td><td>sugar + phosphate + nitrogenous base — the monomer of DNA and RNA</td></tr>
+        <tr><td><b>nitrogenous base</b></td><td>A · T · C · G in DNA; A · U · C · G in RNA</td></tr>
+        <tr><td><b>gene</b></td><td>a stretch of DNA that codes for one protein</td></tr>
+        <tr><td><b>codon</b></td><td>three mRNA bases = one amino acid</td></tr>
+        <tr><td><b>anticodon</b></td><td>the three tRNA bases that pair with the codon</td></tr>
+        <tr><td><b>transcription</b></td><td>DNA → mRNA, in the nucleus, by RNA polymerase</td></tr>
+        <tr><td><b>translation</b></td><td>mRNA → protein, at the ribosome</td></tr>
+        <tr><td><b>mRNA</b></td><td>the copy that carries the message out of the nucleus</td></tr>
+        <tr><td><b>tRNA</b></td><td>the truck: one amino acid per trip, docked by its anticodon</td></tr>
+        <tr><td><b>ribosome</b></td><td>the machine that reads codons and links amino acids</td></tr>
+        <tr><td><b>RNA polymerase</b></td><td>the enzyme that builds the mRNA copy</td></tr>
+        <tr><td><b>phenotype</b></td><td>the trait you can see or measure — the protein's job, visible</td></tr>
+        <tr><td><b>mutation</b></td><td>a change in the DNA sequence</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 18 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap center">
+    <div class="kicker">Five questions before you close the laptop</div>
+    <h2>Say each one out loud, then flip</h2>
+    <div class="cards five" style="width:100%">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where does transcription happen, and what does it?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Nucleus · RNA polymerase</b><p>It copies one gene into mRNA using the base-pairing rules.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What pairs with A in DNA? In RNA?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>T in DNA, U in RNA</b><p>Everything else is the same: C pairs with G both times.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Codon vs anticodon?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>3 mRNA bases vs 3 tRNA bases</b><p>The anticodon pairs with the codon, so the right amino acid lands in the right place.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">DNA TAC GGT GAC → mRNA? protein?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>AUG CCA CUG → Met-Pro-Leu</b><p>Transcribe with U for T, then read the chart three bases at a time.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why can two different DNA sequences make the same protein?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Redundant code</b><p>Several codons name the same amino acid, so a third-base change can be silent.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good" style="max-width:70ch"><i>✓</i><span>You can already transcribe and translate. What the rubric keeps asking for is the sentence <b>after</b> the answer: what the change did to the protein, and what that does to the trait.</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="hud">
+  <div class="progress"><i id="bar"></i></div>
+  <div class="nav">
+    <button class="nb" id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nb" id="next" aria-label="Next slide">→</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  document.getElementById('tot').textContent = slides.length;
+  slides.forEach((s, k) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.title = `Slide ${k + 1}`;
+    d.addEventListener('click', () => show(k));
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = (i / (slides.length - 1)) * 100 + '%';
+    const w = slides[i].querySelector('.wrap');
+    if (w) w.scrollTop = 0;
+  }
+
+  // flip a card (click, or Enter/Space while focused)
+  function flip(el) {
+    el.classList.toggle('on');
+    el.setAttribute('aria-pressed', el.classList.contains('on'));
+  }
+  document.getElementById('deck').addEventListener('click', e => {
+    const c = e.target.closest('.flip');
+    if (c) flip(c);
+  });
+
+  document.addEventListener('keydown', e => {
+    const card = e.target instanceof Element && e.target.closest('.flip');
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); show(i + 1); break;
+      case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); show(i - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length - 1); break;
+      case ' ': if (!card) { e.preventDefault(); show(i + 1); } else { e.preventDefault(); flip(card); } break;
+      case 'Enter': if (card) { e.preventDefault(); flip(card); } break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+
+  show(0);
+
+  /* ================= step-through diagrams ================= */
+  // Each chip is a step: it highlights [data-step="n"] inside the svg and shows its caption.
+  document.querySelectorAll('.controls').forEach(host => {
+    const svg = host.parentNode.querySelector('svg.stg');
+    const chips = [...host.querySelectorAll('.chip')];
+    const cap = host.parentNode.querySelector('.caption');
+    if (!svg || !chips.length) return;
+    const groups = [...svg.querySelectorAll('[data-step]')];
+    let s = 0;
+
+    const go = n => {
+      s = (n + chips.length) % chips.length;
+      chips.forEach((c, k) => c.classList.toggle('on', k === s));
+      groups.forEach(g => g.classList.toggle('on', g.dataset.step.split(',').includes(String(s))));
+      if (cap) cap.innerHTML = chips[s].dataset.cap || '';
+    };
+    chips.forEach((c, k) => c.addEventListener('click', () => go(k)));
+    go(0);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ST2.1–2.3 / ET2.4 — Photosynthesis, Respiration &amp; the Carbon Cycle</title>
+<style>
+:root{
+  --bg:#060a16; --bg2:#0c1330;
+  --ink:#e9effc; --dim:#93a4c8; --faint:#5f7099;
+  --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --pink:#f472b6; --green:#34d399;
+  --card:#0f1830; --line:rgba(255,255,255,.10);
+  --accent:var(--cyan);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(800px 600px at 95% 105%, rgba(167,139,250,.16), transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+}
+
+/* ---------- chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);flex:0 0 auto;
+}
+.topbar b{color:var(--dim);font-weight:600}
+.counter{font-variant-numeric:tabular-nums;color:var(--dim)}
+.counter #cur{color:var(--accent);font-weight:700}
+
+.hud{flex:0 0 auto;padding:0 24px 18px;display:flex;align-items:center;gap:16px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;align-items:center;gap:10px}
+button.nb{
+  width:38px;height:38px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--ink);
+  border:1px solid var(--line);font-size:17px;line-height:1;
+  transition:.2s;display:grid;place-items:center;
+}
+button.nb:hover{background:rgba(255,255,255,.12);border-color:var(--accent);color:var(--accent)}
+button.nb:active{transform:scale(.94)}
+.dots{display:flex;gap:6px}
+.dots button{
+  width:8px;height:8px;padding:0;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.18);border:0;transition:.25s;
+}
+.dots button.on{background:var(--accent);width:22px}
+
+/* ---------- slides ---------- */
+#deck{position:relative;flex:1;min-height:0}
+.slide{
+  position:absolute;inset:0;opacity:0;transform:translateY(20px);pointer-events:none;
+  transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.wrap{height:100%;overflow:auto;padding:8px 40px 24px;max-width:1180px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:safe center;gap:18px}
+.wrap.center{align-items:center;text-align:center}
+
+.s-cyan{--accent:var(--cyan)}
+.s-violet{--accent:var(--violet)}
+.s-amber{--accent:var(--amber)}
+.s-pink{--accent:var(--pink)}
+.s-green{--accent:var(--green)}
+
+.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{margin:6px 0 0;font-size:clamp(34px,5.4vw,62px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{margin:0;font-size:clamp(24px,3.1vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:750}
+h3{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;color:var(--dim);font-size:17px;max-width:62ch}
+p{margin:0}
+small{color:var(--faint)}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hints span{font-size:13px;color:var(--dim);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+.hints b{color:var(--accent)}
+
+/* ---------- flip cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(238px,1fr))}
+.cards.two{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.cards.five{grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+.cards.five .flip{height:212px}
+.flip{position:relative;height:306px;overflow:hidden;cursor:pointer;outline:none;border-radius:18px;
+  display:flex;flex-direction:column;padding:14px 16px 12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  perspective:1400px;perspective-origin:50% 72%;
+  transition:transform .2s,background .45s,border-color .45s}
+.flip:hover{transform:translateY(-3px)}
+.flip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.flip::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:3px;
+  border-radius:99px;background:var(--accent);opacity:.85}
+.flip.on{background:linear-gradient(160deg,rgba(34,211,238,.15),rgba(167,139,250,.09));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.art{flex:0 0 auto;height:84px;display:grid;place-items:center}
+.art svg{height:100%;width:auto;max-width:100%}
+.flip-inner{position:relative;z-index:1;flex:1;min-height:0;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.2,.85,.25,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px;justify-content:flex-start}
+.front .q{font-size:15.5px;font-weight:600;line-height:1.4}
+.tap{margin-top:auto;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.back{transform:rotateY(180deg)}
+.back b{font-size:14.5px;color:var(--accent);letter-spacing:.01em;line-height:1.3}
+.back p{font-size:13.5px;color:var(--ink);line-height:1.45}
+.back p+p{margin-top:5px}
+
+/* ---------- bits ---------- */
+.note{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);font-size:14.5px;color:#fde9bd}
+.note.good{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.28);color:#c5f4e1}
+.note.bad{background:rgba(244,114,182,.09);border-color:rgba(244,114,182,.28);color:#fbd3e5}
+.note i{font-style:normal;font-size:16px;line-height:1.4}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:700}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+td b{color:var(--accent)}
+td small{display:block;line-height:1.35}
+
+.timeline{display:flex;gap:8px;flex-wrap:wrap}
+.timeline div{flex:1 1 130px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.06),transparent)}
+.timeline b{display:block;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.timeline span{font-size:13.5px;color:var(--dim)}
+
+ul.clean{margin:0;padding-left:20px;color:var(--dim)}
+ul.clean li{margin:5px 0}
+ul.clean b{color:var(--ink)}
+
+/* equation strip */
+.eq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;
+  font-size:clamp(17px,2.2vw,27px);font-weight:800;letter-spacing:-.01em;
+  padding:16px 20px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border:1px solid var(--line)}
+.eq .op{color:var(--faint);font-weight:600;font-size:.85em}
+.eq .arrow{color:var(--pink);font-weight:600}
+.eq .in{color:var(--cyan)}
+.eq .out{color:var(--green)}
+.eq small{font-size:12px;font-weight:600;letter-spacing:.04em}
+
+/* ---------- animated diagrams ---------- */
+.stage{width:100%;max-width:680px;margin:0 auto;padding:8px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  border:1px solid var(--line);border-radius:20px}
+.stage.wide{max-width:760px}
+.stage svg{display:block;width:100%;height:auto;max-height:min(46vh,440px)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{font:inherit;font-size:13px;padding:7px 14px;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--dim);border:1px solid var(--line);transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.chip.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:#fff;
+  border-color:var(--accent);font-weight:650}
+.caption{text-align:center;font-size:14.5px;color:var(--dim);max-width:76ch;margin:0 auto;min-height:44px}
+.caption b{color:var(--accent)}
+
+/* svg parts of the diagrams */
+.stg{font-size:12px;fill:#cbd8f2}
+.stg text{font-family:inherit}
+.stg .lbl{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;fill:#93a4c8;font-weight:700}
+.stg .in-t{fill:var(--cyan);font-weight:700}
+.stg .out-t{fill:var(--green);font-weight:700}
+.stg .acc-t{fill:var(--accent);font-weight:700}
+.stg .dim-t{fill:#93a4c8}
+.stg .box{fill:rgba(255,255,255,.045);stroke:rgba(255,255,255,.18);stroke-width:1.6}
+.stg .boxA{fill:rgba(34,211,238,.10);stroke:var(--cyan);stroke-width:1.6}
+.stg .b-a{stroke:var(--accent)}.stg .b-c{stroke:var(--cyan)}.stg .b-g{stroke:var(--green)}
+.stg .b-h{stroke:#60a5fa}.stg .b-p{stroke:#f472b6}.stg .b-y{stroke:#fbbf24}
+.stg .arc{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round}
+.stg .flow{stroke-dasharray:5 7;animation:dash 1.5s linear infinite}
+.stg [data-step]{opacity:.14;transition:opacity .45s}
+.stg [data-step].on{opacity:1}
+@keyframes dash{to{stroke-dashoffset:-24}}
+
+/* cards ease in when a slide appears */
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.slide.active .flip{animation:pop .5s backwards cubic-bezier(.2,.9,.25,1)}
+.slide.active .cards .flip:nth-child(2){animation-delay:.05s}
+.slide.active .cards .flip:nth-child(3){animation-delay:.1s}
+.slide.active .cards .flip:nth-child(4){animation-delay:.15s}
+.slide.active .cards .flip:nth-child(5){animation-delay:.2s}
+.slide.active .cards .flip:nth-child(6){animation-delay:.25s}
+
+@media (max-width:760px){
+  .wrap{padding:8px 18px 20px}
+  .hints{display:none}
+  .flip{height:auto;min-height:320px}
+  .art{height:80px}
+}
+</style>
+</head>
+<body>
+
+<svg id="glyphs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="g-leaf" viewBox="0 0 160 110">
+    <path d="M80 96V46" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80 62C60 62 44 46 44 26c20 0 36 16 36 36z" fill="#34d399" opacity=".9"/>
+    <path d="M80 52c20 0 36-16 36-36-20 0-36 16-36 36z" fill="#34d399" opacity=".6"/>
+    <g stroke="#34d399" stroke-width="1.6" opacity=".5">
+      <path d="M80 58L60 40M80 66L56 50"/>
+    </g>
+  </symbol>
+  <symbol id="g-chloro" viewBox="0 0 160 110">
+    <ellipse cx="80" cy="55" rx="52" ry="34" fill="rgba(52,211,153,.14)" stroke="#34d399" stroke-width="2.5"/>
+    <g fill="#22d3ee" stroke="rgba(255,255,255,.5)">
+      <rect x="50" y="38" width="34" height="6" rx="3"/><rect x="50" y="47" width="34" height="6" rx="3"/>
+      <rect x="50" y="56" width="34" height="6" rx="3"/><rect x="50" y="65" width="34" height="6" rx="3"/>
+    </g>
+    <g fill="#a78bfa" stroke="rgba(255,255,255,.4)">
+      <rect x="92" y="44" width="28" height="6" rx="3"/><rect x="92" y="53" width="28" height="6" rx="3"/>
+      <rect x="92" y="62" width="28" height="6" rx="3"/>
+    </g>
+    <circle cx="118" cy="34" r="4" fill="#fbbf24"/>
+  </symbol>
+  <symbol id="g-mito" viewBox="0 0 160 110">
+    <ellipse cx="80" cy="55" rx="54" ry="32" fill="rgba(167,139,250,.12)" stroke="#a78bfa" stroke-width="2.5"/>
+    <path d="M36 55c8-14 14 0 22-14s14 0 22-14 14 0 22-14" fill="none" stroke="#a78bfa" stroke-width="2.5" opacity=".85"/>
+    <path d="M36 55c8 14 14 0 22 14s14 0 22 14 14 0 22 14" fill="none" stroke="#a78bfa" stroke-width="2.5" opacity=".55"/>
+  </symbol>
+  <symbol id="g-atp" viewBox="0 0 160 110">
+    <rect x="56" y="30" width="30" height="52" rx="6" fill="none" stroke="#fbbf24" stroke-width="3"/>
+    <rect x="90" y="30" width="14" height="52" rx="4" fill="#fbbf24" opacity=".85"/>
+    <path d="M110 24v-8M106 20h8" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M71 60l-8-14h9l-6-16 14 20h-9l6 10z" fill="#fbbf24"/>
+  </symbol>
+  <symbol id="g-loop" viewBox="0 0 160 110">
+    <path d="M48 40A34 34 0 1 1 40 62" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+    <path d="M36 30l12 12-14 8z" fill="#22d3ee"/>
+    <path d="M112 70a34 34 0 1 1 8-22" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+    <path d="M124 80l-12-12 14-8z" fill="#34d399"/>
+  </symbol>
+  <symbol id="g-globe" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="40" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <ellipse cx="80" cy="55" rx="18" ry="40" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity=".7"/>
+    <path d="M42 40h76M42 70h76" stroke="#22d3ee" stroke-width="1.6" opacity=".7"/>
+    <circle cx="62" cy="36" r="3.4" fill="#34d399"/><circle cx="100" cy="72" r="3.4" fill="#34d399"/>
+  </symbol>
+  <symbol id="g-factory" viewBox="0 0 160 110">
+    <rect x="34" y="56" width="70" height="38" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+    <path d="M34 56l16-14 14 14 14-14 16 14" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+    <rect x="104" y="30" width="16" height="64" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+    <g fill="#f472b6" opacity=".45">
+      <circle cx="112" cy="22" r="6"/><circle cx="124" cy="16" r="5"/><circle cx="134" cy="24" r="4"/>
+    </g>
+  </symbol>
+  <symbol id="g-tree" viewBox="0 0 160 110">
+    <path d="M80 96V66" stroke="#a97a4f" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="80" cy="44" r="24" fill="#34d399" opacity=".9"/>
+    <circle cx="60" cy="56" r="16" fill="#34d399" opacity=".7"/>
+    <circle cx="100" cy="56" r="16" fill="#34d399" opacity=".7"/>
+  </symbol>
+  <symbol id="g-ocean" viewBox="0 0 160 110">
+    <g fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round">
+      <path d="M24 40q10-9 20 0t20 0 20 0 20 0 20 0"/>
+      <path d="M24 58q10-9 20 0t20 0 20 0 20 0 20 0" opacity=".8"/>
+      <path d="M24 76q10-9 20 0t20 0 20 0 20 0 20 0" opacity=".55"/>
+    </g>
+  </symbol>
+  <symbol id="g-jar" viewBox="0 0 160 110">
+    <rect x="52" y="30" width="56" height="62" rx="8" fill="rgba(251,191,36,.10)" stroke="#fbbf24" stroke-width="2.5"/>
+    <rect x="48" y="20" width="64" height="12" rx="4" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+    <g fill="#fbbf24" opacity=".75">
+      <circle cx="68" cy="56" r="4"/><circle cx="88" cy="48" r="3"/><circle cx="82" cy="68" r="3.5"/><circle cx="98" cy="76" r="3"/>
+    </g>
+  </symbol>
+  <symbol id="g-graph" viewBox="0 0 160 110">
+    <path d="M24 14v76h116" fill="none" stroke="#93a4c8" stroke-width="2"/>
+    <g fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round">
+      <path d="M24 90l44-58"/><path d="M24 90l68-40"/><path d="M24 90l96-18"/>
+    </g>
+  </symbol>
+  <symbol id="g-molecule" viewBox="0 0 160 110">
+    <circle cx="80" cy="55" r="16" fill="none" stroke="#e9effc" stroke-width="3"/>
+    <circle cx="42" cy="55" r="11" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <circle cx="118" cy="55" r="11" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <path d="M53 55h11M96 55h11" stroke="#93a4c8" stroke-width="2"/>
+  </symbol>
+  <symbol id="g-drought" viewBox="0 0 160 110">
+    <circle cx="40" cy="30" r="14" fill="#fbbf24"/>
+    <g stroke="#fbbf24" stroke-width="3" stroke-linecap="round">
+      <path d="M40 8v-4M60 30h4M18 30h4M54 16l3-3M26 44l-3 3"/>
+    </g>
+    <path d="M96 96V54" stroke="#a97a4f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M96 64c-14 2-20 12-18 24 12-2 18-12 18-24z" fill="#34d399" opacity=".55"/>
+    <path d="M96 58c10 4 12 14 8 22-8-2-10-10-8-22z" fill="#34d399" opacity=".4"/>
+    <path d="M24 100h116" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="8 6" opacity=".7"/>
+  </symbol>
+  <symbol id="g-spectrum" viewBox="0 0 160 110">
+    <defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c3aed"/><stop offset=".22" stop-color="#3b82f6"/>
+      <stop offset=".42" stop-color="#22d3ee"/><stop offset=".55" stop-color="#22c55e"/>
+      <stop offset=".72" stop-color="#eab308"/><stop offset="1" stop-color="#ef4444"/>
+    </linearGradient></defs>
+    <rect x="14" y="40" width="132" height="22" rx="4" fill="url(#sp)" opacity=".85"/>
+    <path d="M14 78q20-26 40-4t36-2 24 6 32-16" fill="none" stroke="#e9effc" stroke-width="2.5" opacity=".9"/>
+    <text x="14" y="102" fill="#5f7099" font-size="9">violet</text>
+    <text x="74" y="102" fill="#5f7099" font-size="9">green</text>
+    <text x="126" y="102" fill="#5f7099" font-size="9">red</text>
+  </symbol>
+  <symbol id="g-trap" viewBox="0 0 160 110">
+    <g transform="translate(50,56)">
+      <path d="M0-30l25 46h-50z" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M0-16v16" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="0" cy="8" r="2.6" fill="#fbbf24"/>
+    </g>
+    <g transform="translate(116,58) scale(.78)">
+      <path d="M0-30l25 46h-50z" fill="none" stroke="#f472b6" stroke-width="3.8" stroke-linejoin="round"/>
+      <path d="M0-16v16" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="0" cy="8" r="3" fill="#f472b6"/>
+    </g>
+  </symbol>
+  <symbol id="g-scale" viewBox="0 0 160 110">
+    <path d="M80 22v66M40 34h80" stroke="#e9effc" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 34l-16 26h32z" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M120 34l-16 26h32z" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M62 92h36" stroke="#e9effc" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="g-chain" viewBox="0 0 160 110">
+    <rect x="10" y="42" width="42" height="26" rx="8" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <rect x="59" y="42" width="42" height="26" rx="8" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+    <rect x="108" y="42" width="42" height="26" rx="8" fill="none" stroke="#34d399" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="g-bulb" viewBox="0 0 160 110">
+    <circle cx="80" cy="46" r="26" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+    <path d="M70 72h20M72 82h16" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M80 36v20M70 46h20" stroke="#fbbf24" stroke-width="2" opacity=".6"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div>Living Earth <b>· ST2.1 – ST2.3 / ET2.4</b></div>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">1</span></div>
+</header>
+
+<main id="deck">
+
+<!-- 1 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap center">
+    <div class="kicker">California Living Earth · Test Prep</div>
+    <h1>Photosynthesis, Respiration<br><span class="grad">&amp; the Carbon Cycle</span></h1>
+    <p class="lede">ST2.1 · ST2.2 · ST2.3 · ET2.4 — built from your worksheet packet, page by page.</p>
+    <div class="hints">
+      <span><b>Click</b> a card to flip it</span>
+      <span><b>← →</b> move slides</span>
+      <span>Answer out loud, <b>then</b> flip</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">What the test is actually grading</div>
+    <h2>Four standards, two levels each</h2>
+    <table>
+      <thead><tr><th style="width:20%">Standard</th><th style="width:40%">Proficient =</th><th>Advanced =</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>ST2.1</b><small>Photosynthesis</small></td>
+          <td>Identify inputs and outputs · name the two steps · complete the chloroplast model</td>
+          <td>Use the model to <b>predict the rate</b> · explain how <b>ATP and NADPH</b> connect the light reaction to the Calvin cycle</td>
+        </tr>
+        <tr>
+          <td><b>ST2.2</b><small>Cellular respiration</small></td>
+          <td>Identify inputs and outputs · name the three stages and where each happens</td>
+          <td>Use <b>data</b> to explain how ATP production is affected · include the vocabulary</td>
+        </tr>
+        <tr>
+          <td><b>ST2.3</b><small>Fermentation</small></td>
+          <td>Aerobic vs anaerobic · which makes more ATP · how that changes ATP made</td>
+          <td>Purpose of <b>each step</b> · why NAD⁺ regeneration matters · talk through a scenario</td>
+        </tr>
+        <tr>
+          <td><b>ET2.4</b><small>Carbon cycle</small></td>
+          <td>Where carbon is in each sphere · draw the arrows between them</td>
+          <td>How a <b>human activity</b> changes air quality and moves carbon between reservoirs</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note"><i>⚠️</i><span>Every Advanced task on these papers is the same move: take the model you already drew and <b>change one thing</b>. Practise that, not more definitions.</span></div>
+  </div>
+</section>
+
+<!-- 3 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">The whole unit on one line</div>
+    <h2>Energy comes in once. Carbon goes round forever.</h2>
+    <div class="timeline">
+      <div><b>1 · Light</b><span>Sunlight hits a leaf. Light energy is captured in the thylakoid.</span></div>
+      <div><b>2 · Glucose</b><span>That energy gets stored in C–H bonds — chemical energy you can hold.</span></div>
+      <div><b>3 · ATP</b><span>Respiration breaks glucose down and pays the energy out in small usable amounts.</span></div>
+      <div><b>4 · Back to CO₂</b><span>The carbon leaves as CO₂ and goes back to the air it came from.</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">In one sentence, what is photosynthesis <i>for</i>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-leaf"/></svg></div><b>Storing light energy in glucose</b>
+            <p>Light energy → chemical energy locked in the bonds of glucose. That glucose is food and building material.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">In one sentence, what is cellular respiration <i>for</i>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-atp"/></svg></div><b>Spending it</b>
+            <p>Breaking glucose apart to make ATP — the only energy form a cell can actually use to do work.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">So what is fermentation for?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-loop"/></svg></div><b>Keeping glycolysis alive without O₂</b>
+            <p>It doesn't make much ATP. It regenerates NAD⁺ so glycolysis can keep running until oxygen comes back.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">And the carbon cycle?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-globe"/></svg></div><b>The same two reactions, seen from outside</b>
+            <p>Photosynthesis takes carbon out of the air; respiration, fermentation and combustion put it back.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST2.1 · Photosynthesis</div>
+    <h2>Why plants bother, and why you should care</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is photosynthesis important for a <b>plant</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-leaf"/></svg></div><b>It makes its own food</b>
+            <p>Glucose powers the plant's cells and the leftover carbon becomes wood, roots and leaves. Plants don't eat — they build.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is it important for <b>humans</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-molecule"/></svg></div><b>Oxygen, food, and cleaner air</b>
+            <p>It releases the O₂ we breathe and starts every food chain. It also pulls CO₂ out of the air — the whole point of ET2.4.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Do plants die at night, when there's no light?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-bulb"/></svg></div><b>No — they live off the day's savings</b>
+            <p>They respire the glucose they made in daylight. The light reaction stops immediately; the Calvin cycle keeps going a few seconds more until ATP and NADPH run out.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What kind of energy transfer is this, exactly?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-atp"/></svg></div><b>Light energy → chemical energy</b>
+            <p>Energy is not created. It changes form and gets stored in glucose bonds. Say "transformed", not "made" — that's the wording the rubric wants.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST2.1 · The equation</div>
+    <h2>Six of each thing, on both sides</h2>
+    <div class="eq">
+      <span class="in">6 CO₂</span><span class="op">+</span><span class="in">6 H₂O</span><span class="op">+</span><span class="op">light</span>
+      <span class="arrow">→</span>
+      <span class="out">C₆H₁₂O₆</span><span class="op">+</span><span class="out">6 O₂</span>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which reactant gets split — and where does the O₂ come from?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-leaf"/></svg></div><b>Water, not CO₂</b>
+            <p>Splitting H₂O releases electrons, H⁺ and O₂. The oxygen you breathe was never in the CO₂ — this is the single most-missed detail on the standard.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What does the "6" in front of CO₂ actually mean?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-molecule"/></svg></div><b>Six molecules — six carbons</b>
+            <p>Six carbons go in, six carbons come out, all in glucose. Matter is conserved; nothing appears from nowhere.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where is the energy in the products?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-atp"/></svg></div><b>In glucose's C–H bonds</b>
+            <p>Chemical bonds are stored energy. Respiration later breaks those bonds and harvests the energy into ATP.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">The equation is one line. Why is the model two steps?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chloro"/></svg></div><b>The equation is only the summary</b>
+            <p>It hides that light energy is captured first and then spent on CO₂. The two steps are the <b>light-dependent reaction</b> and the <b>Calvin cycle</b>.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST2.1 · Build the model</div>
+    <h2>Inside one chloroplast</h2>
+    <div class="stage wide">
+      <svg class="stg" id="cloro" viewBox="0 0 500 322" role="img" aria-label="Inside a chloroplast: light and water in at the thylakoid, ATP and NADPH carry energy to the Calvin cycle in the stroma, glucose and oxygen out">
+        <ellipse class="box" cx="252" cy="162" rx="218" ry="134"/>
+        <text class="lbl" x="252" y="314" text-anchor="middle">chloroplast</text>
+
+        <g data-step="0">
+          <circle cx="36" cy="40" r="12" fill="#fbbf24"/>
+          <g stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round">
+            <path d="M36 20v-5M36 65v-5M16 40h-5M61 40h-5M22 26l-3-3M53 57l3 3M50 26l3-3M22 54l-3 3"/>
+          </g>
+          <text class="acc-t" x="56" y="26">light</text>
+          <path class="arc flow" d="M54 58 L104 106"/>
+          <path d="M104 106l-12-1 3-9z" fill="var(--accent)"/>
+        </g>
+
+        <g data-step="0,1,3">
+          <g fill="#22d3ee" stroke="rgba(255,255,255,.45)">
+            <rect x="106" y="96" width="62" height="10" rx="5"/><rect x="106" y="110" width="62" height="10" rx="5"/>
+            <rect x="106" y="124" width="62" height="10" rx="5"/><rect x="106" y="138" width="62" height="10" rx="5"/>
+            <rect x="106" y="152" width="62" height="10" rx="5"/><rect x="106" y="166" width="62" height="10" rx="5"/>
+          </g>
+          <g fill="#22d3ee" stroke="rgba(255,255,255,.35)" opacity=".72">
+            <rect x="178" y="116" width="46" height="9" rx="4.5"/><rect x="178" y="129" width="46" height="9" rx="4.5"/>
+            <rect x="178" y="142" width="46" height="9" rx="4.5"/><rect x="178" y="155" width="46" height="9" rx="4.5"/>
+          </g>
+          <text class="lbl" x="150" y="234" text-anchor="middle">thylakoid membrane</text>
+          <text class="acc-t" x="162" y="86" text-anchor="middle" font-size="11">light reaction</text>
+        </g>
+
+        <g data-step="3">
+          <path class="arc flow" d="M112 88 L74 46"/>
+          <path d="M74 46l12 4-5 7z" fill="var(--green)"/>
+          <text class="out-t" x="98" y="44">O₂</text>
+        </g>
+
+        <g data-step="0">
+          <path class="arc flow" d="M50 216 L104 190"/>
+          <path d="M104 190l-11 3 1-9z" fill="var(--accent)"/>
+          <text class="in-t" x="48" y="238">H₂O</text>
+        </g>
+
+        <g data-step="1">
+          <path class="arc flow" d="M232 124 Q266 116 298 134"/>
+          <path d="M298 134l-12-1 2-9z" fill="var(--accent)"/>
+          <text class="acc-t" x="265" y="112" text-anchor="middle" font-size="11">ATP + NADPH</text>
+        </g>
+
+        <g data-step="3">
+          <path class="arc flow" d="M300 194 Q264 204 232 194"/>
+          <path d="M232 194l12-4 1 9z" fill="#93a4c8"/>
+          <text class="dim-t" x="266" y="214" text-anchor="middle" font-size="10.5">ADP + P · NADP⁺</text>
+        </g>
+
+        <g data-step="2">
+          <circle cx="364" cy="162" r="60" fill="rgba(34,211,238,.07)" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="7 6"/>
+          <text x="364" y="157" text-anchor="middle" font-size="13" font-weight="700">Calvin</text>
+          <text x="364" y="174" text-anchor="middle" font-size="13" font-weight="700">cycle</text>
+          <text class="lbl" x="364" y="248" text-anchor="middle">stroma</text>
+        </g>
+
+        <g data-step="2">
+          <path class="arc flow" d="M468 108 L424 132"/>
+          <path d="M424 132l11-4 1 9z" fill="var(--accent)"/>
+          <text class="in-t" x="446" y="96">CO₂</text>
+        </g>
+
+        <g data-step="3">
+          <path class="arc flow" d="M412 226 L456 268"/>
+          <path d="M456 268l-12-3 5-8z" fill="var(--green)"/>
+          <text class="out-t" x="458" y="294" text-anchor="end" font-size="11">glucose C₆H₁₂O₆</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls" id="cloro-chips">
+      <button class="chip" data-cap="Light hits the <b>thylakoid membrane</b> and <b>water is split</b> — that split is where the O₂ you breathe comes from.">1 · Light + water</button>
+      <button class="chip" data-cap="That light energy charges up <b>ATP</b> (a battery) and <b>NADPH</b> (an electron carrier). Both are made in the thylakoid membrane.">2 · ATP + NADPH</button>
+      <button class="chip" data-cap="In the <b>stroma</b>, the Calvin cycle spends ATP and NADPH to attach CO₂ onto a growing sugar. No light is needed for this step directly.">3 · Calvin cycle</button>
+      <button class="chip" data-cap="<b>Glucose out</b>, <b>O₂ out</b>, and <b>ADP + NADP⁺</b> go back to be recharged. Nothing is wasted — it's a loop.">4 · Outputs</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 7 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST2.1 · Where things happen</div>
+    <h2>Thylakoid vs. stroma — the line your map got wrong</h2>
+    <table>
+      <thead><tr><th style="width:16%"></th><th style="width:42%">Light-dependent reaction</th><th>Calvin cycle</th></tr></thead>
+      <tbody>
+        <tr><td>Happens in</td><td><b>Thylakoid membrane</b> (the stacks)</td><td><b>Stroma</b> (the fluid around them)</td></tr>
+        <tr><td>Needs</td><td>Light, H₂O, ADP + P, NADP⁺</td><td>CO₂, ATP, NADPH</td></tr>
+        <tr><td>Produces</td><td><b>O₂, ATP, NADPH</b></td><td><b>Glucose</b> (via G3P), ADP + P, NADP⁺</td></tr>
+        <tr><td>Does NOT use</td><td>CO₂</td><td>Light — directly</td></tr>
+        <tr><td>Job in one line</td><td>Capture the energy</td><td>Spend it on carbon</td></tr>
+      </tbody>
+    </table>
+    <div class="note bad"><i>✕</i><span>On your concept map the light reaction "produces CO₂" and the stroma hangs off the light reaction. <b>The light reaction never produces CO₂ — it uses water and makes O₂.</b> CO₂ only enters at the Calvin cycle. Fix that first; it's the cheapest marks on the standard.</span></div>
+    <div class="note good"><i>✓</i><span>The linking sentence the rubric is fishing for: <b>"The light reaction makes ATP and NADPH; the Calvin cycle uses them to turn CO₂ into glucose."</b> Say it out loud until it's automatic.</span></div>
+  </div>
+</section>
+
+<!-- 8 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST2.1 · Light colour</div>
+    <h2>Why leaves are green (it's not a compliment)</h2>
+    <div class="stage" style="max-width:520px">
+      <svg class="stg" viewBox="0 0 160 110" role="img" aria-label="Absorption spectrum: high in violet-blue and red, low in green">
+        <use href="#g-spectrum"/>
+      </svg>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which colours does chlorophyll absorb best?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-spectrum"/></svg></div><b>Red and blue-violet</b>
+            <p>Those are the two peaks on the graph. They do most of the work in the light reaction.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Then why does a leaf look green?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-leaf"/></svg></div><b>Green is reflected, not used</b>
+            <p>Green bounces off the leaf into your eye. Green light is the colour the plant is <i>worst</i> at using.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What colour would grow a plant fastest under?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-bulb"/></svg></div><b>Red + blue (grow lights are purple)</b>
+            <p>That's why grow lamps look magenta — they combine the two colours the plant actually absorbs.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span>Your two papers contradict each other on this. One says green is "most absorbed", the other says green is "reflected". The reflected one is right. <b>Absorbed = red + blue. Reflected = green.</b></span></div>
+  </div>
+</section>
+
+<!-- 9 ------------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">ST2.1 · Advanced task</div>
+    <h2>Drought: finish the level-4 answer</h2>
+    <div class="stage" style="max-width:400px">
+      <svg class="stg" viewBox="0 0 160 110" role="img" aria-label="Drought: sun over a wilting plant in cracked soil"><use href="#g-drought"/></svg>
+    </div>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">"If we had a drought, what would happen to the rate of photosynthesis?"</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It slows down — but "less water" is not enough</b>
+            <p>You already wrote the prediction. The marks are in the chain: no water → the light reaction can't split H₂O → no electrons → no ATP or NADPH → the Calvin cycle has nothing to spend on CO₂ → no glucose.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">There's a second reason. Can you find it?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Closed stomata = no CO₂</b>
+            <p>To save water the plant closes its stomata, so CO₂ can't get in either. Now <b>both</b> steps are starved — the light reaction of water, the Calvin cycle of CO₂. Two reasons beats one.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><i>✓</i><span>Write it as one sentence with "because" in it: <b>"Photosynthesis slows because water is needed to split in the light reaction; without it there's no ATP or NADPH, and the Calvin cycle can't build glucose."</b> That sentence is the whole standard.</span></div>
+  </div>
+</section>
+
+<!-- 10 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST2.2 · Cellular respiration</div>
+    <h2>Turning food into something a cell can spend</h2>
+    <div class="eq">
+      <span class="in">C₆H₁₂O₆</span><span class="op">+</span><span class="in">6 O₂</span>
+      <span class="arrow">→</span>
+      <span class="out">6 CO₂</span><span class="op">+</span><span class="out">6 H₂O</span><span class="op">+</span><span class="out">ATP</span>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why can't a cell just use glucose directly?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-atp"/></svg></div><b>Too much energy at once</b>
+            <p>Burning glucose in one step would release a burst of heat the cell can't use. Breaking it into small steps lets the energy be banked in ATP a little at a time.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is ATP, in one picture?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-scale"/></svg></div><b>A rechargeable battery</b>
+            <p>ATP → ADP + P releases energy for work. Respiration recharges ADP + P back into ATP. That cycle is why ATP is "usable energy".</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does the process need oxygen at all?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-mito"/></svg></div><b>O₂ is the final electron acceptor</b>
+            <p>At the end of the electron transport chain, O₂ catches the electrons and becomes water. Without it the chain jams — and that's when your muscles ferment.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where does the energy end up?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-atp"/></svg></div><b>Mostly ATP, some heat</b>
+            <p>About 34–38 ATP per glucose in your packet's numbers, plus heat you lose. That heat is why you're warm.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST2.2 · The three stages</div>
+    <h2>Glycolysis → Krebs → Electron transport</h2>
+    <div class="stage wide">
+      <svg class="stg" id="resp" viewBox="0 0 520 312" role="img" aria-label="Three stages of cellular respiration with their locations, inputs and outputs">
+        <g data-step="0">
+          <rect class="boxA" x="8" y="74" width="144" height="162" rx="12"/>
+          <text class="acc-t" x="80" y="102" text-anchor="middle" font-size="13">GLYCOLYSIS</text>
+          <text class="lbl" x="80" y="120" text-anchor="middle">cytoplasm</text>
+          <text class="lbl" x="18" y="150">in</text>
+          <text class="in-t" x="50" y="150" font-size="12">glucose</text>
+          <text class="lbl" x="18" y="178">out</text>
+          <text x="50" y="178" font-size="12">2 pyruvate</text>
+          <text x="50" y="196" font-size="12">2 ATP · 2 NADH</text>
+          <text class="acc-t" x="80" y="224" text-anchor="middle" font-size="12">2 ATP</text>
+        </g>
+
+        <g data-step="1">
+          <rect class="box" x="176" y="74" width="168" height="162" rx="12"/>
+          <text x="260" y="102" text-anchor="middle" font-size="13" font-weight="700">KREBS CYCLE</text>
+          <text class="lbl" x="260" y="120" text-anchor="middle">mitochondrial matrix</text>
+          <text class="lbl" x="186" y="150">in</text>
+          <text x="218" y="150" font-size="12">2 pyruvate</text>
+          <text class="lbl" x="186" y="178">out</text>
+          <text class="out-t" x="218" y="178" font-size="12">6 CO₂</text>
+          <text x="218" y="196" font-size="12">2 ATP · 6 NADH</text>
+          <text x="218" y="212" font-size="12">2 FADH₂</text>
+          <text class="acc-t" x="260" y="230" text-anchor="middle" font-size="12">2 ATP</text>
+        </g>
+
+        <g data-step="2">
+          <rect class="box" x="368" y="74" width="144" height="162" rx="12"/>
+          <text x="440" y="96" text-anchor="middle" font-size="11.5" font-weight="700">ELECTRON</text>
+          <text x="440" y="110" text-anchor="middle" font-size="11.5" font-weight="700">TRANSPORT CHAIN</text>
+          <text class="lbl" x="440" y="128" text-anchor="middle">inner membrane</text>
+          <text class="lbl" x="378" y="154">in</text>
+          <text x="408" y="154" font-size="11.5">NADH, FADH₂</text>
+          <text class="in-t" x="408" y="170" font-size="12">O₂</text>
+          <text class="lbl" x="378" y="196">out</text>
+          <text class="out-t" x="408" y="196" font-size="12">H₂O</text>
+          <text class="acc-t" x="440" y="224" text-anchor="middle" font-size="12">~34 ATP</text>
+        </g>
+
+        <g data-step="0,1,2">
+          <path d="M154 155h16" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M172 155l-9-4v8z" fill="var(--accent)"/>
+          <path d="M346 155h16" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M364 155l-9-4v8z" fill="var(--accent)"/>
+        </g>
+
+        <g data-step="3">
+          <rect class="box b-a" x="60" y="258" width="400" height="46" rx="10"/>
+          <text x="260" y="278" text-anchor="middle" font-size="13">2 + 2 + ~34 → <tspan class="acc-t">about 36–38 ATP per glucose</tspan></text>
+          <text class="lbl" x="260" y="294" text-anchor="middle">your packet uses 34 for the last stage</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls" id="resp-chips">
+      <button class="chip" data-cap="<b>Glycolysis</b> — in the cytoplasm, no oxygen needed. One glucose splits into two pyruvate. Only <b>2 ATP</b>, but it's fast and it needs nothing else.">1 · Glycolysis</button>
+      <button class="chip" data-cap="<b>Krebs cycle</b> — pyruvate moves into the mitochondrial matrix. Its carbon leaves as <b>CO₂</b>, and the electrons go onto NADH and FADH₂. Again only 2 ATP.">2 · Krebs</button>
+      <button class="chip" data-cap="<b>Electron transport chain</b> — on the inner membrane. NADH and FADH₂ drop off electrons, H⁺ gets pumped, ATP synthase spins out <b>~34 ATP</b>. O₂ takes the electrons at the end and becomes water.">3 · ETC</button>
+      <button class="chip" data-cap="Add them up: <b>2 + 2 + ~34</b>. Almost all of the ATP comes from the one stage that needs oxygen — which is exactly why anaerobic respiration is so much worse.">4 · The total</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 12 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST2.2 · The details that earn marks</div>
+    <h2>Where the carbon went, and what needs oxygen</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">In the Krebs cycle, where does the carbon from pyruvate go?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-molecule"/></svg></div><b>Out as CO₂</b>
+            <p>Pyruvate's three carbons leave the cycle as CO₂. That's the same CO₂ you exhale — and the reason respiration belongs in the carbon cycle.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which stage actually needs O₂?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-mito"/></svg></div><b>Only the ETC</b>
+            <p>Glycolysis and Krebs run without oxygen. The ETC is the one that stops dead — which is why oxygen decides whether you get 38 ATP or 2.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does one stage make 34 ATP and the others make 2?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div><b>Electrons, not carbon</b>
+            <p>NADH and FADH₂ carry high-energy electrons. The ETC uses them to pump H⁺ across the membrane, and ATP synthase turns that flow into ATP. Lots of electrons → lots of ATP.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><i>✓</i><span>Same sentence, both directions: <b>"Respiration takes the energy out of glucose's bonds and puts the carbon back in the air as CO₂."</b> It answers ST2.2 and half of ET2.4 at once.</span></div>
+  </div>
+</section>
+
+<!-- 13 ----------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST2.2 · The level-3 question, exactly</div>
+    <h2>Four organisms, one graph</h2>
+    <div class="stage" style="max-width:420px">
+      <svg class="stg" viewBox="0 0 160 110" role="img" aria-label="Graph of oxygen consumed over time for organisms A, B, C, D; A is steepest">
+        <path d="M26 12v74h120" fill="none" stroke="#93a4c8" stroke-width="1.6"/>
+        <g fill="none" stroke-width="2.6" stroke-linecap="round">
+          <path d="M26 86L84 18" stroke="#22d3ee"/>
+          <path d="M26 86L104 34" stroke="#a78bfa"/>
+          <path d="M26 86L124 54" stroke="#fbbf24"/>
+          <path d="M26 86L142 68" stroke="#f472b6"/>
+        </g>
+        <g font-size="9" font-weight="700">
+          <text x="88" y="18" fill="#22d3ee">A</text>
+          <text x="108" y="34" fill="#a78bfa">B</text>
+          <text x="128" y="54" fill="#fbbf24">C</text>
+          <text x="145" y="68" fill="#f472b6">D</text>
+        </g>
+        <text x="26" y="100" fill="#5f7099" font-size="6.5">Time (min)</text>
+        <text x="14" y="50" fill="#5f7099" font-size="6.5" transform="rotate(-90 14 50)">O₂ consumed (mL)</text>
+      </svg>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">1. Write a title for the graph.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Oxygen consumption over time in four organisms</b>
+            <p>A title names both axes: what was measured, and for whom. Never just "graph" — that's a free half-mark you're leaving.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">2. Which organism is producing the most ATP?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>A — the steepest line</b>
+            <p>Steepest slope = fastest oxygen use = fastest aerobic respiration = most ATP per minute. You got this one right; the explanation is what earns the level.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">3. Caption it in 2–4 sentences, using oxygen, mitochondria, ATP, cellular respiration.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Model caption</b>
+            <p>"All four organisms use oxygen in their mitochondria to make ATP through cellular respiration. Organism A's line is steepest, so it consumes oxygen fastest. That means A has the highest rate of aerobic respiration and produces the most ATP."</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST2.3 · Fermentation</div>
+    <h2>With oxygen vs. without</h2>
+    <table>
+      <thead><tr><th style="width:20%"></th><th style="width:40%">Aerobic respiration</th><th>Anaerobic / fermentation</th></tr></thead>
+      <tbody>
+        <tr><td>Oxygen?</td><td>Yes</td><td>No</td></tr>
+        <tr><td>ATP per glucose</td><td><b>~34–38</b></td><td><b>2</b></td></tr>
+        <tr><td>Stages</td><td>Glycolysis → Krebs → ETC</td><td>Glycolysis → NAD⁺ regeneration</td></tr>
+        <tr><td>Purpose</td><td>Make lots of ATP</td><td>Regenerate NAD⁺ so glycolysis can keep going until O₂ returns</td></tr>
+        <tr><td>Where</td><td>Mitochondria</td><td>Cytoplasm</td></tr>
+        <tr><td>Product type</td><td>CO₂ + H₂O</td><td>Ethanol + CO₂, or lactic acid</td></tr>
+      </tbody>
+    </table>
+    <div class="cards two">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why bother fermenting for 2 ATP when aerobic gets 38?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Because 2 is more than 0</b>
+            <p>When oxygen runs out, the alternative is no ATP at all. Fermentation is slow and wasteful, but it keeps a muscle (or a yeast cell) alive until conditions improve.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What about cells with no mitochondria at all?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>They live on glycolysis alone</b>
+            <p>Some bacteria have no mitochondria, so fermentation is their whole energy strategy — not a backup plan. That's why they can thrive in sealed jars.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST2.3 · The loop that makes it work</div>
+    <h2>Fermentation in two moves</h2>
+    <div class="stage">
+      <svg class="stg" id="ferm" viewBox="0 0 500 322" role="img" aria-label="Glycolysis makes pyruvate and NADH; NAD+ regeneration turns NADH back into NAD+ so glycolysis can repeat; outputs are ethanol and carbon dioxide, or lactic acid">
+        <g data-step="0">
+          <text class="in-t" x="28" y="58">glucose</text>
+          <path class="arc flow" d="M30 74 L140 74"/>
+          <path d="M140 74l-11-4v8z" fill="var(--accent)"/>
+          <rect class="boxA" x="148" y="44" width="204" height="74" rx="12"/>
+          <text class="acc-t" x="250" y="70" text-anchor="middle" font-size="13">GLYCOLYSIS</text>
+          <text class="lbl" x="250" y="88" text-anchor="middle">cytoplasm · no O₂ needed</text>
+          <text x="250" y="106" text-anchor="middle" font-size="11.5">glucose → 2 pyruvate</text>
+        </g>
+
+        <g data-step="1">
+          <path class="arc flow" d="M148 100 C 96 108 96 186 148 194"/>
+          <path d="M148 194l-12-4v8z" fill="var(--accent)"/>
+          <text class="acc-t" x="72" y="150" text-anchor="middle" font-size="12">NADH</text>
+          <path class="arc flow" d="M352 194 C 404 186 404 108 352 100"/>
+          <path d="M352 100l12-4v8z" fill="var(--accent)"/>
+          <text class="acc-t" x="428" y="150" text-anchor="middle" font-size="12">NAD⁺</text>
+          <text x="250" y="150" text-anchor="middle" font-size="12">recycle the electrons</text>
+          <text x="250" y="168" text-anchor="middle" font-size="12">so glycolysis keeps going</text>
+          <rect class="box" x="148" y="200" width="204" height="72" rx="12"/>
+          <text x="250" y="226" text-anchor="middle" font-size="13" font-weight="700">NAD⁺ REGENERATION</text>
+          <text class="lbl" x="250" y="248" text-anchor="middle">NADH → NAD⁺ · no oxygen used</text>
+        </g>
+
+        <g data-step="2">
+          <path class="arc flow" d="M206 274 L196 288"/>
+          <path d="M196 288l1-11 8 4z" fill="var(--green)"/>
+          <path class="arc flow" d="M294 274 L304 288"/>
+          <path d="M304 288l-9-7 8-4z" fill="var(--green)"/>
+          <text class="out-t" x="148" y="304" font-size="11">→ 2 ethanol + 2 CO₂ <tspan class="lbl">(yeast)</tspan></text>
+          <text class="out-t" x="500" y="304" text-anchor="end" font-size="11">→ 2 lactic acid <tspan class="lbl">(muscle)</tspan></text>
+        </g>
+
+        <g data-step="0,3">
+          <text class="acc-t" x="250" y="190" text-anchor="middle" font-size="12">2 ATP — that's all</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls" id="ferm-chips">
+      <button class="chip" data-cap="<b>Move 1:</b> glycolysis splits glucose into 2 pyruvate and gives you <b>2 ATP</b>. This step is the same whether oxygen is there or not.">1 · Glycolysis</button>
+      <button class="chip" data-cap="<b>Move 2:</b> glycolysis made NADH and used up NAD⁺. If NAD⁺ runs out, glycolysis stops. So fermentation dumps the electrons and turns NADH back into <b>NAD⁺</b>.">2 · Recycle NAD⁺</button>
+      <button class="chip" data-cap="The electrons have to land somewhere: on <b>pyruvate</b>. In yeast that makes <b>ethanol + CO₂</b>; in your muscles it makes <b>lactic acid</b>. Same purpose, different product.">3 · Where the electrons land</button>
+      <button class="chip" data-cap="The payoff is tiny: <b>2 ATP</b>. Fermentation isn't there to make energy — it's there to keep glycolysis running until oxygen comes back.">4 · Why it matters</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 16 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST2.3 · Two flavours</div>
+    <h2>Alcoholic vs. lactic acid</h2>
+    <table>
+      <thead><tr><th style="width:18%"></th><th style="width:41%">Alcoholic fermentation</th><th>Lactic acid fermentation</th></tr></thead>
+      <tbody>
+        <tr><td>Who</td><td>Yeast, some bacteria</td><td>Your muscle cells, some bacteria</td></tr>
+        <tr><td>When</td><td>No oxygen (sealed dough, sealed jar)</td><td>No oxygen (sprint, heavy lifting — muscles outrun their O₂)</td></tr>
+        <tr><td>Outputs</td><td><b>CO₂</b> (the bubbles) + <b>ethanol</b> (the alcohol / sourness)</td><td><b>Lactic acid</b> — the burn</td></tr>
+        <tr><td>Food examples</td><td>Bread, kombucha, vinegar</td><td>Kimchi, pickles, sourdough, yogurt</td></tr>
+        <tr><td>Why do it</td><td>Regenerate NAD⁺ and make ATP until O₂ returns</td><td>Same — regenerate NAD⁺ to keep glycolysis going</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><i>⚠️</i><span>Write it as <b>"lactic acid"</b>, not "lactate acid" or "lactose". And it's not that there's zero oxygen in the whole body — the <i>muscle</i> has run out faster than blood can deliver it.</span></div>
+  </div>
+</section>
+
+<!-- 17 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST2.3 · Advanced task</div>
+    <h2>The kimchi jar question</h2>
+    <p class="lede">Buster wants more lactic acid, so he adds more sugar. His hypothesis: leave the lid <b>open</b> so the bacteria "can breathe" oxygen and grow faster.</p>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Identify the independent variable.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>How much sugar he adds</b>
+            <p>He changed the sugar, so sugar is what he's testing. (The lid is a different question — don't mix them.)</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Identify the dependent variable.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>How much lactic acid is produced</b>
+            <p>That's what he measures — the sourness. It depends on the sugar.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Identify the control group.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The normal recipe, no extra sugar</b>
+            <p>The store-bought brands are a reference, but the control is his own batch made exactly to the original recipe — same jar, same time, same conditions.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Do you agree with his lid hypothesis? Why or why not?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>No — oxygen doesn't help fermentation</b>
+            <p>Lactic acid bacteria ferment <i>without</i> oxygen. Opening the lid doesn't speed them up; it lets oxygen in, which can let aerobic spoilage microbes grow instead. The sugar is the lever, not the air.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><i>✓</i><span>Underline these three words in your answer, exactly as the rubric asks: <b>fermentation · lactic acid · oxygen</b>. Word it as a claim + evidence: <i>"Fermentation produces lactic acid without oxygen, so more air won't increase it — the extra sugar gives glycolysis more starting material instead."</i></span></div>
+  </div>
+</section>
+
+<!-- 18 ----------------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST2.3 · The law under everything</div>
+    <h2>Matter cycles. Energy flows.</h2>
+    <div class="eq" style="font-size:clamp(15px,1.8vw,20px);font-weight:700">
+      <span class="in">glucose (6 C)</span><span class="arrow">→</span>
+      <span class="out">2 ethanol (4 C)</span><span class="op">+</span><span class="out">2 CO₂ (2 C)</span>
+      <span class="op">=</span><span>6 C ✓</span>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What does "matter is conserved" mean here?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-molecule"/></svg></div><b>Every carbon is accounted for</b>
+            <p>Six carbons in glucose come out as 2 CO₂ + 2 ethanol. Nothing is destroyed. Point at the atoms — that's what the rubric means by "conservation of matter".</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What does "energy is conserved" mean here?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-atp"/></svg></div><b>It's transformed, not created</b>
+            <p>Some of glucose's energy becomes ATP, some stays in the ethanol or lactic acid, some is heat. Energy is never made from nothing — only moved.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Aerobic and anaerobic both start with glucose. What changes?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-scale"/></svg></div><b>How far the breakdown goes</b>
+            <p>Aerobic finishes the job — glucose all the way to CO₂ and H₂O. Anaerobic stops at ethanol or lactic acid, so most of the energy is left in the product. That's the 34 ATP you don't get.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span>That last card is the level-4 answer in one line: <b>"anaerobic stops early, so the energy left in ethanol/lactic acid never becomes ATP."</b> Memorise the shape of it, not the words.</span></div>
+  </div>
+</section>
+
+<!-- 19 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET2.4 · Carbon cycle · the phenomenon</div>
+    <h2>The Great Park, and the air we breathe</h2>
+    <p class="lede">Orange County's urban forests were sold as clean air. To explain that, you have to know where carbon sits and how it moves.</p>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where is carbon in the <b>atmosphere</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-globe"/></svg></div><b>As CO₂ gas</b>
+            <p>Only a small share of the air, but it's the carbon every plant takes in and every animal breathes out. Process: photosynthesis and respiration.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where is carbon in the <b>biosphere</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tree"/></svg></div><b>In glucose and living tissue</b>
+            <p>Wood, leaves, muscle, soil organisms — all built from carbon pulled out of the air. Process: photosynthesis builds it, respiration and fermentation release it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where is carbon in the <b>hydrosphere</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ocean"/></svg></div><b>Dissolved in water</b>
+            <p>CO₂ dissolves in the ocean and reacts to form carbonic acid. Process: dissolving (and release back out). This is why more CO₂ means more acidic seas.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where is carbon in the <b>geosphere</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-factory"/></svg></div><b>Fossil fuels and limestone</b>
+            <p>Carbon buried for millions of years. Process: combustion — burning it puts that ancient carbon straight back into the air.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET2.4 · Draw this model</div>
+    <h2>One cycle, four arrows</h2>
+    <div class="stage wide">
+      <svg class="stg" id="carbon" viewBox="0 0 640 340" role="img" aria-label="Carbon moving between the atmosphere, biosphere, hydrosphere and geosphere through photosynthesis, respiration, fermentation, dissolving and combustion">
+        <g data-step="0,1,2,3,4">
+          <rect class="box b-c" x="210" y="16" width="190" height="50" rx="10"/>
+          <text class="lbl" x="305" y="38" text-anchor="middle">atmosphere</text>
+          <text class="in-t" x="305" y="56" text-anchor="middle" font-size="13">CO₂</text>
+        </g>
+        <g data-step="0,1,2,4">
+          <rect class="box b-g" x="16" y="152" width="180" height="62" rx="10"/>
+          <text class="lbl" x="106" y="174" text-anchor="middle">biosphere</text>
+          <text class="out-t" x="106" y="194" text-anchor="middle" font-size="11">glucose · living things</text>
+        </g>
+        <g data-step="0,4">
+          <rect class="box b-h" x="444" y="152" width="180" height="62" rx="10"/>
+          <text class="lbl" x="534" y="174" text-anchor="middle">hydrosphere</text>
+          <text x="534" y="194" text-anchor="middle" font-size="11" fill="#60a5fa">dissolved CO₂</text>
+        </g>
+        <g data-step="3,4">
+          <rect class="box b-p" x="210" y="278" width="190" height="50" rx="10"/>
+          <text class="lbl" x="305" y="300" text-anchor="middle">geosphere</text>
+          <text x="305" y="318" text-anchor="middle" font-size="11" fill="#f472b6">fossil fuels</text>
+        </g>
+
+        <g data-step="0">
+          <path class="arc flow" d="M222 68 Q160 96 114 148"/>
+          <path d="M114 148l12-5v10z" fill="var(--accent)"/>
+          <text class="acc-t" x="84" y="62" font-size="11">photosynthesis</text>
+        </g>
+        <g data-step="1">
+          <path class="arc flow" d="M150 150 Q210 108 268 70"/>
+          <path d="M268 70l-12 3v-9z" fill="var(--accent)"/>
+          <text class="acc-t" x="300" y="96" font-size="11">respiration</text>
+        </g>
+        <g data-step="2">
+          <path class="arc flow" d="M186 150 Q250 112 328 70"/>
+          <path d="M328 70l-12 3v-9z" fill="var(--amber)"/>
+          <text fill="#fbbf24" x="198" y="134" font-size="11">fermentation</text>
+        </g>
+        <g data-step="0,4">
+          <path class="arc flow" d="M404 30 Q476 56 500 148"/>
+          <path d="M500 148l-9-7 8-5z" fill="#60a5fa"/>
+          <text x="410" y="22" font-size="10.5" fill="#60a5fa">CO₂ dissolves</text>
+        </g>
+        <g data-step="3">
+          <path class="arc flow" d="M400 300 Q434 282 434 250 L434 84 Q434 60 406 52"/>
+          <path d="M406 52l11-2-1 9z" fill="var(--amber)"/>
+          <text fill="#fbbf24" x="500" y="266" font-size="11">combustion</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls" id="carbon-chips">
+      <button class="chip" data-cap="<b>Photosynthesis</b> takes CO₂ out of the atmosphere and locks the carbon into glucose. Trees are a pump pulling carbon down — that's the Great Park claim.">1 · Photosynthesis</button>
+      <button class="chip" data-cap="<b>Cellular respiration</b> does the opposite: glucose + O₂ → CO₂ + H₂O + ATP. Every animal, plant and soil microbe runs this all day.">2 · Respiration</button>
+      <button class="chip" data-cap="<b>Fermentation</b> is the short version: glucose → ethanol + CO₂. It's how yeast puts the bubbles in bread and how a sealed jar builds pressure.">3 · Fermentation</button>
+      <button class="chip" data-cap="<b>Combustion</b> takes carbon that was buried in the geosphere and dumps it into the atmosphere in one step. It has no matching arrow taking it back down fast enough.">4 · Combustion</button>
+      <button class="chip" data-cap="Your level-3 model: arrows <b>both ways</b> between atmosphere and biosphere, plus one to the hydrosphere. Label every arrow with the process, not just the sphere.">5 · The whole model</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 21 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET2.4 · The three scenarios</div>
+    <h2>Change one thing, then trace it</h2>
+    <table>
+      <thead><tr><th style="width:26%">Change</th><th style="width:37%">What happens to the carbon?</th><th>What happens to air quality?</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>Increase in plants</b><small>more trees, more park</small></td>
+          <td>More photosynthesis → more CO₂ pulled out of the atmosphere into the biosphere</td>
+          <td>Better — less CO₂, more O₂, plus shade and less particulate dust</td>
+        </tr>
+        <tr>
+          <td><b>Decrease in plants</b><small>deforestation</small></td>
+          <td>Less photosynthesis → CO₂ builds up in the atmosphere; burning the cleared trees adds more</td>
+          <td>Worse — more CO₂, more heat, less filtering</td>
+        </tr>
+        <tr>
+          <td><b>Increase in factories</b><small>combustion</small></td>
+          <td>Burning fossil fuel moves carbon from the geosphere to the atmosphere, fast</td>
+          <td>Worse — CO₂ plus soot and pollutants</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note good"><i>✓</i><span>Answer both halves every time. The question says "affect the carbon cycle <b>AND</b> air quality" — the carbon half is a reservoir moving, the air-quality half is what a person breathes. Two sentences, two marks.</span></div>
+  </div>
+</section>
+
+<!-- 22 ----------------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET2.4 · Advanced task</div>
+    <h2>Fossil fuel up — now mark every reservoir</h2>
+    <p class="lede">"If there is an increase in fossil fuels, show how each area of carbon increases (+) or decreases (−)."</p>
+    <table>
+      <thead><tr><th style="width:24%">Reservoir</th><th style="width:12%">Change</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><b>Atmosphere</b></td><td style="color:#f472b6;font-weight:800">+</td><td>Combustion adds CO₂ faster than photosynthesis removes it</td></tr>
+        <tr><td><b>Geosphere</b></td><td style="color:#f472b6;font-weight:800">−</td><td>The carbon is being taken out of the ground and burned</td></tr>
+        <tr><td><b>Hydrosphere</b></td><td style="color:#f472b6;font-weight:800">+</td><td>Extra atmospheric CO₂ dissolves into the ocean → carbonic acid</td></tr>
+        <tr><td><b>Biosphere</b></td><td style="color:#f472b6;font-weight:800">−</td><td>Less carbon held in living things — pollution and heat stress forests, and cleared land stores less</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><i>⚠️</i><span>The rubric line "<b>only includes the given scenario and no extra vocabulary</b>" means: don't wander into methane, ozone or the nitrogen cycle. Four rows, four arrows, done.</span></div>
+  </div>
+</section>
+
+<!-- 23 ----------------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">Last look before the test</div>
+    <h2>The six mistakes already on your papers</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">1. "The light reaction produces CO₂."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>It produces O₂</b>
+            <p>Light + H₂O → ATP, NADPH, O₂. CO₂ only enters at the Calvin cycle, in the stroma.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">2. "Green is the colour plants absorb best."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Green is reflected</b>
+            <p>Red and blue-violet are absorbed. Green bounces off — that's why you see it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">3. "Pyruvate's carbon goes to the electron pools."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>It leaves as CO₂</b>
+            <p>Krebs releases the carbon as CO₂ and hands the electrons to NADH and FADH₂. Two different exits — don't merge them.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">4. "Fermentation makes energy for the cell."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>It recycles NAD⁺</b>
+            <p>Glycolysis makes the 2 ATP. Fermentation's job is to keep glycolysis supplied with NAD⁺ — say "because", not just "to make ATP".</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">5. Empty boxes on the carbon cycle page.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Blank = zero, not partial</b>
+            <p>Four spheres, one carbon form each, one process each. Even a rough arrow earns Proficient; a blank page earns nothing.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">6. Stopping at the fact.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-trap"/></svg></div><b>Add the because</b>
+            <p>"Oxygen is used" is Proficient. "Oxygen is the final electron acceptor, so without it the ETC jams and ATP drops" is Advanced. Same length, one level up.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 ----------------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap center">
+    <div class="kicker">Five questions before you close the laptop</div>
+    <h2>Say each one out loud, then flip</h2>
+    <div class="cards five" style="width:100%">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Where does the O₂ come from?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Splitting water</b><p>In the light reaction, on the thylakoid membrane.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What does the Calvin cycle need, and what does it make?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Needs CO₂ + ATP + NADPH → makes glucose</b><p>In the stroma. Light is only needed indirectly.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which stage of respiration needs oxygen, and why?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The ETC — O₂ is the final electron acceptor</b><p>It catches electrons and becomes water. Without it the chain jams.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does fermentation exist at all?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>To regenerate NAD⁺</b><p>So glycolysis can keep making its 2 ATP until oxygen returns.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How does a tree clean the air, in carbon-cycle words?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It moves carbon from atmosphere to biosphere</b><p>Photosynthesis pulls CO₂ in and stores it in wood; less CO₂ in the air means better air quality.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good" style="max-width:70ch"><i>✓</i><span>You already know the mechanics — equations, ATP counts, locations. The gap is the <b>"because"</b>. Every time you write one, add the sentence that says what it means.</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="hud">
+  <div class="progress"><i id="bar"></i></div>
+  <div class="nav">
+    <button class="nb" id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nb" id="next" aria-label="Next slide">→</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  document.getElementById('tot').textContent = slides.length;
+  slides.forEach((s, k) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.title = `Slide ${k + 1}`;
+    d.addEventListener('click', () => show(k));
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = (i / (slides.length - 1)) * 100 + '%';
+    const w = slides[i].querySelector('.wrap');
+    if (w) w.scrollTop = 0;
+  }
+
+  // flip a card (click, or Enter/Space while focused)
+  function flip(el) {
+    el.classList.toggle('on');
+    el.setAttribute('aria-pressed', el.classList.contains('on'));
+  }
+  document.getElementById('deck').addEventListener('click', e => {
+    const c = e.target.closest('.flip');
+    if (c) flip(c);
+  });
+
+  document.addEventListener('keydown', e => {
+    const card = e.target instanceof Element && e.target.closest('.flip');
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); show(i + 1); break;
+      case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); show(i - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length - 1); break;
+      case ' ': if (!card) { e.preventDefault(); show(i + 1); } else { e.preventDefault(); flip(card); } break;
+      case 'Enter': if (card) { e.preventDefault(); flip(card); } break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+
+  show(0);
+
+  /* ================= step-through diagrams ================= */
+  // Each chip is a step: it highlights [data-step="n"] inside the svg and shows its caption.
+  document.querySelectorAll('.controls').forEach(host => {
+    const svg = host.parentNode.querySelector('svg.stg');
+    const chips = [...host.querySelectorAll('.chip')];
+    const cap = host.parentNode.querySelector('.caption');
+    if (!svg || !chips.length) return;
+    const groups = [...svg.querySelectorAll('[data-step]')];
+    let s = 0;
+
+    const go = n => {
+      s = (n + chips.length) % chips.length;
+      chips.forEach((c, k) => c.classList.toggle('on', k === s));
+      groups.forEach(g => g.classList.toggle('on', g.dataset.step.split(',').includes(String(s))));
+      if (cap) cap.innerHTML = chips[s].dataset.cap || '';
+    };
+    chips.forEach((c, k) => c.addEventListener('click', () => go(k)));
+    go(0);
+  });
+})();
+</script>
+</body>
+</html>

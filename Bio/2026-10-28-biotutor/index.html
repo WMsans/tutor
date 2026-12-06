@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 2 Review — flashcards</title>
+<style>
+:root{
+  --bg:#060a16; --bg2:#0c1330;
+  --ink:#e9effc; --dim:#93a4c8; --faint:#5f7099;
+  --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --pink:#f472b6; --green:#34d399;
+  --card:#0f1830; --line:rgba(255,255,255,.10);
+  --accent:var(--cyan);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(800px 600px at 95% 105%, rgba(167,139,250,.16), transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+}
+
+/* ---------- chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);flex:0 0 auto;
+}
+.topbar b{color:var(--dim);font-weight:600}
+.counter{font-variant-numeric:tabular-nums;color:var(--dim)}
+.counter #cur{color:var(--accent);font-weight:700}
+
+.hud{flex:0 0 auto;padding:0 24px 18px;display:flex;align-items:center;gap:16px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;align-items:center;gap:10px}
+button.nb{
+  width:38px;height:38px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--ink);
+  border:1px solid var(--line);font-size:17px;line-height:1;
+  transition:.2s;display:grid;place-items:center;
+}
+button.nb:hover{background:rgba(255,255,255,.12);border-color:var(--accent);color:var(--accent)}
+button.nb:active{transform:scale(.94)}
+.dots{display:flex;gap:6px}
+.dots button{
+  width:8px;height:8px;padding:0;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.18);border:0;transition:.25s;
+}
+.dots button.on{background:var(--accent);width:22px}
+
+/* ---------- slides ---------- */
+#deck{position:relative;flex:1;min-height:0}
+.slide{
+  position:absolute;inset:0;opacity:0;transform:translateY(20px);pointer-events:none;
+  transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.wrap{height:100%;overflow:auto;padding:8px 40px 24px;max-width:1240px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:safe center;gap:18px}
+.wrap.center{align-items:center;text-align:center}
+
+.s-cyan{--accent:var(--cyan)}
+.s-violet{--accent:var(--violet)}
+.s-amber{--accent:var(--amber)}
+.s-pink{--accent:var(--pink)}
+.s-green{--accent:var(--green)}
+
+.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{margin:6px 0 0;font-size:clamp(34px,5.4vw,62px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{margin:0;font-size:clamp(24px,3.1vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:750}
+.grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;color:var(--dim);font-size:17px;max-width:62ch}
+p{margin:0}
+small{color:var(--faint)}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hints span{font-size:13px;color:var(--dim);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+.hints b{color:var(--accent)}
+
+/* ---------- flip cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.cards.three{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.cards.five{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.cards.five .flip{height:230px}
+.flip{position:relative;height:300px;overflow:hidden;cursor:pointer;outline:none;border-radius:18px;
+  display:flex;flex-direction:column;padding:14px 16px 12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  perspective:1400px;perspective-origin:50% 72%;
+  transition:transform .2s,background .45s,border-color .45s}
+.flip:hover{transform:translateY(-3px)}
+.flip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.flip::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:3px;
+  border-radius:99px;background:var(--accent);opacity:.85}
+.flip.on{background:linear-gradient(160deg,rgba(34,211,238,.15),rgba(167,139,250,.09));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.flip.tall{height:372px}
+.flip-inner{position:relative;z-index:1;flex:1;min-height:0;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.2,.85,.25,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px;justify-content:flex-start}
+.front .q{font-size:16px;font-weight:600;line-height:1.4}
+.front .term{font-size:21px;font-weight:750;letter-spacing:-.01em;line-height:1.2;color:var(--ink)}
+.tap{margin-top:auto;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.back{transform:rotateY(180deg)}
+.back b{font-size:15px;color:var(--accent);letter-spacing:.01em;line-height:1.3}
+.back p{font-size:14px;color:var(--ink);line-height:1.45}
+.back p+p{margin-top:5px}
+
+/* cards ease in when a slide appears */
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.slide.active .flip{animation:pop .5s backwards cubic-bezier(.2,.9,.25,1)}
+.slide.active .cards .flip:nth-child(2){animation-delay:.05s}
+.slide.active .cards .flip:nth-child(3){animation-delay:.1s}
+.slide.active .cards .flip:nth-child(4){animation-delay:.15s}
+.slide.active .cards .flip:nth-child(5){animation-delay:.2s}
+.slide.active .cards .flip:nth-child(6){animation-delay:.25s}
+
+@media (max-width:760px){
+  .wrap{padding:8px 18px 20px}
+  .hints{display:none}
+  .flip,.flip.tall{height:auto;min-height:320px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>Living Earth <b>· Unit 2 Review Packet · flashcards</b></div>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">1</span></div>
+</header>
+
+<main id="deck">
+
+<!-- 1 · title ------------------------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap center">
+    <div class="kicker">Unit 2 Review · LT 2.1–2.3 · ET 2.4</div>
+    <h1>Every question on the packet<br><span class="grad">nothing else</span></h1>
+    <p class="lede">Photosynthesis · cellular respiration · fermentation · the carbon cycle.</p>
+    <div class="hints">
+      <span><b>Click</b> a card to flip it</span>
+      <span><b>← →</b> move slides</span>
+      <span>Answer out loud, <b>then</b> flip</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · LT2.1 Q1–Q3 -------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">LT 2.1 · page 1 · Q1–Q3</div>
+    <h2>Energy, inputs, outputs</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Give an example of <b>chemical</b> energy.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ATP</b><p>The bonds in glucose too — any energy stored in chemical bonds.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Give an example of <b>stored</b> energy.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glucose</b><p>Plants store it as starch; animals as glycogen and fat.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What are the major <b>inputs</b> of photosynthesis?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>CO₂, water, light energy</b><p>Plus the recyclables: ADP + P and NADP⁺.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What are the major <b>outputs</b> of photosynthesis?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>O₂ and glucose</b><p>Plus ATP and NADPH, made in the light reaction.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · LT2.1 Q4–Q5 -------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">LT 2.1 · page 1 · Q4–Q5</div>
+    <h2>The two steps, one question each</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q4 · Which process/step of photosynthesis <b>needs</b> light?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The light-dependent reaction</b><p>In the thylakoid membrane.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q4a · That step's specific <b>inputs</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Light and H₂O</b><p>Plus ADP + P and NADP⁺.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q4b · What <b>energy transfer</b> happens in it?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Light energy → chemical energy</b><p>Carried by ATP and NADPH.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q5 · Which process/step does <b>not</b> need light?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The light-independent reaction</b><p>The Calvin cycle, in the stroma.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q5a · The Calvin cycle's <b>inputs</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>CO₂, ATP, NADPH</b></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q5b · Its <b>outputs</b>, and the energy transfer?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glucose — energy stored in its bonds</b><p>Chemical energy from ATP and NADPH ends up in glucose; ADP + P and NADP⁺ go back.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · LT2.1 Q6–Q7 -------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">LT 2.1 · page 1 · Q6–Q7</div>
+    <h2>The law, and three definitions</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which fundamental law dictates that 6 CO₂ are needed to make 1 glucose — and why?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Conservation of matter</b><p>Glucose has 6 carbons, and every one has to come from a CO₂. No atoms appear or disappear.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is a <b>chloroplast</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>An organelle that transforms light energy into chemical energy</b><p>Where photosynthesis happens in a plant cell.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is the <b>stroma</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The fluid around the thylakoids</b><p>Where the Calvin cycle happens.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is a <b>thylakoid</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The membrane stacks inside the chloroplast</b><p>Where the light-dependent reaction happens.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · LT2.1 Q8 ----------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">LT 2.1 · page 1 · Q8</div>
+    <h2>Aquatic plant lab: name the variables</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Independent variable?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The color of the light</b><p>The thing you chose to change.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Dependent variable?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The rate of photosynthesis</b><p>Measured in bubbles per minute.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Control group?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The same plant under normal white light</b><p>No filter — that's what the colored setups are compared against.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Constants?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Light intensity, distance, temperature, time, plant size, water</b><p>Everything held the same except the color.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · LT2.1 Q9–Q11 ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">LT 2.1 · page 1–3 · Q9–Q11</div>
+    <h2>Measuring, labelling, predicting</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How did we measure the rate of photosynthesis?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Count the O₂ bubbles</b><p>Bubbles produced by the plant in the water, per minute.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q10 · Complete the model — where does each label go?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Five arrows, five labels</b>
+            <p>Light energy → thylakoid · H₂O in, O₂ out · ATP + NADPH → stroma · CO₂ → Calvin cycle · glucose out · ADP + NADP⁺ back.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q11a · The light-independent reaction's proteins are mutated and broken. What happens to the rate?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It falls sharply</b><p>No CO₂ is fixed, so no glucose is made. ATP and NADPH pile up unused, NADP⁺ runs out, and the light reaction stalls too.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q11b · A mutation stops NADPH turning back into NADP⁺. What happens to the rate?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It falls</b><p>NADP⁺ is the final electron acceptor in the thylakoid. With none regenerated, electrons back up and ATP and NADPH stop being made.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · LT2.2 Q1–Q4 -------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">LT 2.2 · page 2 · Q1–Q4</div>
+    <h2>Cellular respiration: in and out</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q1a · Example of stored energy?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glucose</b></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q1b · Example of usable energy?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ATP</b></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q2 · How do humans get glucose, and how is it used?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>By eating</b><p>Digestion breaks starches and sugars into glucose, which is absorbed into the blood and burned in glycolysis.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q3 · What are the inputs of cellular respiration?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glucose + O₂</b><p>Plus ADP + P and NAD⁺.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q4 · What are the outputs?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>CO₂ + H₂O + ATP</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · LT2.2 Q5 ----------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">LT 2.2 · page 2 · Q5</div>
+    <h2>The three steps table, filled in</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Step 1 — name, oxygen, ATP?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glycolysis</b><p>No oxygen — anaerobic. 2 ATP. Happens in the cytoplasm.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Step 2 — name, oxygen, ATP?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Krebs cycle</b><p>Needs oxygen — aerobic. 2 ATP. In the mitochondrial matrix; also called the citric acid cycle.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Step 3 — name, oxygen, ATP?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Electron transport chain</b><p>Needs oxygen — it's the final electron acceptor. 32–34 ATP. On the inner membrane.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Total ATP per glucose?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>About 36–38</b><p>Nearly all of it from step 3.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · LT2.2 Q6–Q8 -------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">LT 2.2 · page 4 · Q6–Q8</div>
+    <h2>The two graphs</h2>
+    <div class="cards three">
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q6 · Write a caption for the ATP consumption &amp; exercise graph.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ATP falls as effort rises</b><p>As exercise intensity climbs, the ATP available to be used falls: the body spends stored ATP faster than aerobic respiration can replace it, so it relies on anaerobic pathways.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q7 · What elements are missing from that graph?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Numbers and units on both axes</b><p>It has a title, axis names and a key for the lines — but no scale, so you can describe the shape and not the values.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q8 · Compare aerobic and anaerobic energy production across intensity.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Both run, then aerobic takes over</b><p>Anaerobic production peaks at moderate intensity, then falls as lactate builds. Aerobic production keeps rising with intensity and dominates at the high end.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · LT2.3 Q1–Q5 ------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">LT 2.3 · page 5 · Q1–Q5</div>
+    <h2>Fermentation</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q1 · Difference between aerobic and anaerobic?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Oxygen, and how far it goes</b><p>Aerobic uses O₂ and finishes glucose breakdown (~36 ATP). Anaerobic needs no O₂ and stops after glycolysis (2 ATP).</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q2 · Which makes more ATP?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Aerobic</b><p>About 36 against 2 — roughly 18× more.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q3 · Inputs of anaerobic respiration?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glucose (+ NAD⁺)</b><p>No oxygen needed.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q4 · All possible outputs?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Lactic acid — or ethanol + CO₂</b><p>Plus 2 ATP and regenerated NAD⁺.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q5a · Purpose of glycolysis?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Make ATP without oxygen</b><p>2 per glucose, in the cytoplasm.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q5b · Purpose of NAD⁺ regeneration?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>To keep glycolysis running</b><p>Glycolysis needs NAD⁺ to accept electrons. Once it's all NADH, glycolysis stops — fermentation regenerates NAD⁺ so the 2 ATP keep coming.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · LT2.3 Q6–Q9 ------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">LT 2.3 · page 5 · Q6–Q9</div>
+    <h2>When you use it, and a jar of kimchi</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q6 · One example of when your body uses anaerobic respiration?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Sprinting or heavy lifting</b><p>Any burst where demand outruns oxygen delivery.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q7 · Which step of cellular respiration does <b>not</b> require oxygen — can bacteria, you and plants do it?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Glycolysis — yes, yes, yes</b><p>It happens in the cytoplasm, so every one of them can run it.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q8 · How does the alcohol fermentation diagram show conservation of matter and energy?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>6 carbons in, 6 carbons out</b><p>Glucose → 2 ethanol + 2 CO₂. Matter is transformed, never destroyed; energy moves into ATP and some leaves as heat.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q9 · In kimchi, why does salt give the right bacteria the advantage?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It selects the salt-tolerant microbes</b><p>Salt draws water out of the cabbage and stops most spoilage microbes. Lactic acid bacteria survive, ferment the sugars, and their acid lowers the pH so nothing else grows.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · ET2.4 Q1 ---------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET 2.4 · page 6 · Q1</div>
+    <h2>Define the four spheres</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Hydrosphere?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>All the water on Earth</b><p>Oceans, lakes, rivers, groundwater — carbon is dissolved in it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Atmosphere?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The layer of gases around Earth</b><p>Carbon is there as CO₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Biosphere?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>All living things and dead organic matter</b><p>Carbon is in glucose, wood, muscle and soil organisms.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Lithosphere?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Rock, soil, sediments and fossil fuels</b><p>Carbon is in limestone, coal, oil and gas.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · ET2.4 Q2 ---------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET 2.4 · page 6 · Q2</div>
+    <h2>Which process moves carbon, from where to where?</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Combustion: from — to —</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Lithosphere → atmosphere</b><p>Burning fossil fuels releases buried carbon as CO₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Photosynthesis: from — to —</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Atmosphere → biosphere</b><p>CO₂ becomes glucose.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Cellular respiration: from — to —</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Biosphere → atmosphere</b><p>Glucose is broken down and CO₂ is released.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Decomposition / fermentation: from — to —</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Biosphere → atmosphere and soil</b><p>Microbes release CO₂; fermentation also gives ethanol.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Dissolved / exchanged: from — to —</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Atmosphere ↔ hydrosphere</b><p>CO₂ dissolves into water and back out again.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · ET2.4 Q3–Q5 ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET 2.4 · page 6 · Q3–Q5</div>
+    <h2>Air quality, and the two reactions</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q3a · More plants — what happens to air quality?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Better</b><p>More photosynthesis removes CO₂ from the atmosphere and adds O₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q3b · Deforestation?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Worse</b><p>Less CO₂ is taken in, and burning the cleared wood puts its stored carbon straight back into the air.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q4 · How do photosynthesis and cellular respiration interact?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Same equation, opposite directions</b><p>Photosynthesis removes CO₂ and releases O₂; respiration uses O₂ and releases CO₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q5 · How does carbon cycle between the atmosphere and the biosphere?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Down by photosynthesis, up by respiration</b><p>Plants pull CO₂ in and store the carbon; animals eat the plants and both respire; decomposers return the rest.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · ET2.4 Q6–Q7 ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">ET 2.4 · page 6–7 · Q6–Q7</div>
+    <h2>Model it, then change one thing</h2>
+    <div class="cards">
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q6 · Where does each label go on the carbon cycle model?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>One label per arrow</b>
+            <p>Photosynthesis at the tree · respiration at the tree, cow and soil · combustion at the factory · decomposition/fermentation in the soil · dissolved/exchanged at the ocean · sediment into the lithosphere.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Q7 · Choose one scenario — how would it change air quality?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Pick one and trace it</b>
+            <p>More factories → +combustion → +CO₂ in the atmosphere → worse air. More plants → +photosynthesis → −CO₂ → better air.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Level 4 · Increase in aquatic plants: what gets a + and what gets a −?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>+ photosynthesis, dissolved O₂, biomass<br>− dissolved CO₂</b>
+            <p>The hydrosphere changes most; the atmosphere follows through dissolving and exchange. Carbon also builds up in sediment over time.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- V1 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 1/8 · photosynthesis</div>
+    <h2>Photosynthesis words</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Photosynthesis</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Light energy → chemical energy</b><p>How plants build glucose: 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Chloroplast</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The photosynthesis organelle</b><p>Where photosynthesis happens in a plant cell — it holds the thylakoids and the stroma.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Thylakoid</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The membrane stacks</b><p>Inside the chloroplast. Site of the light-dependent reaction.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Stroma</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The fluid around the thylakoids</b><p>Site of the light-independent reaction (Calvin cycle).</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Light-dependent reaction</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Needs light</b><p>Uses light and H₂O, makes O₂, ATP and NADPH.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Light-independent reaction</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The Calvin cycle</b><p>Uses CO₂, ATP and NADPH to make glucose. No light needed directly.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V2 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 2/8 · the molecules</div>
+    <h2>The four molecules to know</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Glucose</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>C₆H₁₂O₆</b><p>The sugar photosynthesis makes and respiration burns. Plants store it as starch, animals as glycogen and fat.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Carbon dioxide (CO₂)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>In and out</b><p>Taken in by the Calvin cycle to build glucose; given off by respiration, fermentation and combustion.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Oxygen (O₂)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>In and out</b><p>Released when water is split in the light reaction; used in respiration as the final electron acceptor.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Water (H₂O)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>In and out</b><p>Split in the light reaction for electrons and H⁺; made again at the end of the electron transport chain.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V3 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 3/8 · energy</div>
+    <h2>Energy molecules</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">ATP</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Adenosine triphosphate</b><p>The cell’s usable energy molecule. Energy is stored between the 2nd and 3rd phosphate.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">ADP</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ATP with two phosphates</b><p>The used-up form. Add a phosphate back and it becomes ATP again.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">NADPH</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Electron carrier</b><p>Made in the light reaction; delivers energy and electrons to the Calvin cycle.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">NADP⁺</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The empty carrier</b><p>Accepts electrons in the light reaction, and is regenerated in the Calvin cycle.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Chemical energy</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Energy in bonds</b><p>Stored in molecules such as glucose and ATP; released when bonds are broken.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Light energy</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Energy from the sun</b><p>Captured by chlorophyll and converted into chemical energy.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V4 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 4/8 · respiration</div>
+    <h2>Respiration words</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Cellular respiration</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Spending the glucose</b><p>C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + ATP. Three steps: glycolysis, Krebs, ETC.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Aerobic</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>With oxygen</b><p>The full breakdown of glucose — about 36–38 ATP per glucose.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Anaerobic</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Without oxygen</b><p>Stops after glycolysis — 2 ATP, plus fermentation.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Glycolysis</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Step 1</b><p>Glucose is split in the cytoplasm. No oxygen needed. 2 ATP.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Krebs cycle</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Step 2 · citric acid cycle</b><p>In the mitochondrial matrix. Aerobic. 2 ATP, and gives off CO₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Electron transport chain</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Step 3</b><p>Inner mitochondrial membrane. Aerobic — O₂ is the final electron acceptor. 32–34 ATP, and makes water.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Mitochondrion</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The respiration organelle</b><p>Where the Krebs cycle (matrix) and the electron transport chain (inner membrane) happen.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V5 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 5/8 · fermentation</div>
+    <h2>Fermentation words</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Fermentation</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The no-oxygen backup</b><p>Regenerates NAD⁺ so glycolysis can keep running. Makes no extra ATP.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Alcoholic fermentation</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Yeast</b><p>Glucose → ethanol + CO₂. Bread rises and beer brews this way.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Lactic acid fermentation</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Muscles, cheese, kimchi</b><p>Glucose → lactic acid. Done by muscle cells and by bacteria in fermented foods.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Lactic acid</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Waste product</b><p>Builds up in hard-working muscle and causes the burn.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Ethanol</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Alcohol</b><p>Given off with CO₂ by yeast during alcoholic fermentation.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">NAD⁺</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Carrier glycolysis needs</b><p>Glycolysis needs it to accept electrons; fermentation regenerates it from NADH.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V6 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 6/8 · carbon cycle</div>
+    <h2>The four spheres</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Atmosphere</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Air</b><p>The layer of gases around Earth — carbon is there as CO₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Biosphere</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Living things</b><p>All organisms and dead organic matter — carbon in glucose, wood and tissue.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Hydrosphere</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Water</b><p>Oceans, lakes, rivers, groundwater — carbon is dissolved in it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Lithosphere</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Rock, soil, fossil fuels</b><p>Also called the geosphere — carbon in limestone, coal, oil and gas.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V7 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 7/8 · carbon cycle</div>
+    <h2>Carbon cycle processes</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Combustion</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Burning</b><p>Moves carbon from the lithosphere (fossil fuels) to the atmosphere as CO₂.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Decomposition</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Microbes breaking down dead matter</b><p>Returns carbon to the atmosphere and the soil.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Dissolved / exchanged</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>In and out of water</b><p>CO₂ moving between the atmosphere and the hydrosphere.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Fossil fuels</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Coal, oil, gas</b><p>Ancient buried organisms — carbon parked in the lithosphere for millions of years.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Sediment</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The slow route down</b><p>Shells and dead organisms buried on the sea floor; over time they become limestone and fossil fuels.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V8 · vocabulary ------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">Vocabulary 8/8 · the lab</div>
+    <h2>Lab &amp; science words</h2>
+    <div class="cards three">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Independent variable</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>What you change</b><p>The one thing you deliberately vary — e.g. the color of the light.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Dependent variable</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>What you measure</b><p>It depends on the independent variable — e.g. the rate of photosynthesis.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Control group</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The comparison</b><p>The setup with nothing changed — e.g. the plant under plain white light.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Constants</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>What you keep the same</b><p>Everything else held fixed so the comparison is fair.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="term">Conservation of matter</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Atoms are not created or destroyed</b><p>6 CO₂ in means 6 carbons out — every carbon in glucose came from a CO₂.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="hud">
+  <div class="progress"><i id="bar"></i></div>
+  <div class="nav">
+    <button class="nb" id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nb" id="next" aria-label="Next slide">→</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  document.getElementById('tot').textContent = slides.length;
+  slides.forEach((s, k) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.title = `Slide ${k + 1}`;
+    d.addEventListener('click', () => show(k));
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = ((slides.length > 1 ? i / (slides.length - 1) : 0) * 100) + '%';
+    const w = slides[i].querySelector('.wrap');
+    if (w) w.scrollTop = 0;
+  }
+
+  function flip(el) {
+    el.classList.toggle('on');
+    el.setAttribute('aria-pressed', el.classList.contains('on'));
+  }
+  document.getElementById('deck').addEventListener('click', e => {
+    const c = e.target.closest('.flip');
+    if (c) flip(c);
+  });
+
+  document.addEventListener('keydown', e => {
+    const card = e.target instanceof Element && e.target.closest('.flip');
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); show(i + 1); break;
+      case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); show(i - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length - 1); break;
+      case ' ': if (card) { e.preventDefault(); flip(card); } else { e.preventDefault(); show(i + 1); } break;
+      case 'Enter': if (card) { e.preventDefault(); flip(card); } break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+
+  show(0);
+})();
+</script>
+</body>
+</html>

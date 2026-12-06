@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modern World History · Unit 2 — Enlightenment to Revolutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150f0a; --bg2:#26190f;
+  --ink:#f3e8d6; --dim:#c4ae92; --faint:#8e7a61;
+  --gold:#d9a441; --wax:#c0503a; --verd:#63a595; --indigo:#8f7fc0; --parch:#e6d8ba;
+  --card:#1f150d; --line:rgba(243,232,214,.12);
+  --accent:var(--gold);
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --display:"Cinzel","Cormorant Garamond",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;
+  font:17px/1.58 var(--serif);
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 620px at 10% -8%, rgba(217,164,65,.14), transparent 62%),
+    radial-gradient(820px 620px at 96% 108%, rgba(192,80,58,.13), transparent 62%),
+    linear-gradient(158deg,var(--bg),var(--bg2));
+}
+/* old-paper grain */
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.16;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 26px;font:600 11.5px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--faint);flex:0 0 auto;
+}
+.topbar b{color:var(--dim)}
+.counter{font-variant-numeric:tabular-nums;color:var(--dim)}
+.counter #cur{color:var(--accent);font-weight:700}
+
+.hud{flex:0 0 auto;padding:0 26px 16px;display:flex;align-items:center;gap:16px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(243,232,214,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--wax));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;align-items:center;gap:10px}
+button.nb{
+  width:38px;height:38px;border-radius:50%;cursor:pointer;
+  background:rgba(243,232,214,.05);color:var(--ink);
+  border:1px solid var(--line);font-size:16px;line-height:1;
+  transition:.2s;display:grid;place-items:center;
+}
+button.nb:hover{background:rgba(217,164,65,.14);border-color:var(--gold);color:var(--gold)}
+button.nb:active{transform:scale(.94)}
+.dots{display:flex;gap:6px}
+.dots button{width:8px;height:8px;padding:0;border-radius:99px;cursor:pointer;
+  background:rgba(243,232,214,.18);border:0;transition:.25s}
+.dots button.on{background:var(--accent);width:22px}
+
+/* ---------- slides ---------- */
+#deck{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;opacity:0;transform:translateY(20px);pointer-events:none;
+  transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1)}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.wrap{height:100%;overflow:auto;padding:6px 40px 24px;max-width:1200px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:center;gap:18px}
+.wrap.center{align-items:center;text-align:center}
+
+.s-gold{--accent:var(--gold)}
+.s-wax{--accent:var(--wax)}
+.s-verd{--accent:var(--verd)}
+.s-indigo{--accent:var(--indigo)}
+.s-parch{--accent:var(--parch)}
+
+.kicker{font:700 11.5px/1 var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+h1{margin:10px 0 0;font-family:var(--display);font-size:clamp(30px,4.8vw,56px);line-height:1.08;letter-spacing:.01em;font-weight:700}
+h2{margin:0;font-family:var(--display);font-size:clamp(21px,2.7vw,33px);line-height:1.16;font-weight:600;letter-spacing:.01em}
+h3{margin:0;font:700 12px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.grad{background:linear-gradient(92deg,var(--gold),var(--parch) 48%,var(--wax));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;color:var(--dim);font-size:18px;max-width:64ch;font-style:italic}
+p{margin:0}
+small{color:var(--faint)}
+.rule{height:1px;background:linear-gradient(90deg,var(--accent),transparent);opacity:.5}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hints span{font-size:14px;color:var(--dim);background:rgba(243,232,214,.05);
+  border:1px solid var(--line);border-radius:99px;padding:6px 15px}
+.hints b{color:var(--accent)}
+
+/* wax seal on the title */
+.seal{width:78px;height:78px;border-radius:50%;margin:0 auto 4px;
+  background:radial-gradient(circle at 36% 30%,#d1593f,#8e2f1f 70%);
+  box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 2px 6px rgba(255,255,255,.25);
+  display:grid;place-items:center;font:700 30px/1 var(--display);color:#f6d9c8;
+  border:2px solid rgba(255,220,200,.25)}
+
+/* ---------- flip cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.flip{position:relative;height:308px;overflow:hidden;cursor:pointer;outline:none;border-radius:12px;
+  display:flex;flex-direction:column;padding:14px 16px 12px;
+  background:linear-gradient(160deg,rgba(243,232,214,.07),rgba(243,232,214,.018));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(243,232,214,.07);
+  perspective:1400px;perspective-origin:50% 72%;
+  transition:transform .2s,background .45s,border-color .45s}
+.flip:hover{transform:translateY(-3px)}
+.flip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.flip::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;
+  border-radius:99px;background:var(--accent);opacity:.85}
+.flip.on{background:linear-gradient(160deg,rgba(217,164,65,.15),rgba(192,80,58,.08));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.art{flex:0 0 auto;height:88px;display:grid;place-items:center}
+.art svg{height:100%;width:auto;max-width:100%}
+.flip-inner{position:relative;z-index:1;flex:1;min-height:0;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.2,.85,.25,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px}
+.front{justify-content:flex-start}
+.front .q{font-size:16.5px;font-weight:600;line-height:1.42}
+.tap{margin-top:auto;font:700 10px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.back{transform:rotateY(180deg)}
+.back b{font:700 15px/1.3 var(--display);color:var(--accent);letter-spacing:.04em}
+.back p{font-size:15px;color:var(--ink);line-height:1.46}
+.back p+p{margin-top:5px}
+
+/* ---------- bits ---------- */
+.note{display:flex;gap:12px;align-items:flex-start;padding:13px 17px;border-radius:10px;
+  background:rgba(192,80,58,.1);border:1px solid rgba(192,80,58,.3);
+  border-left:3px solid var(--wax);font-size:15.5px;color:#f0d9c9}
+.note.good{background:rgba(99,165,149,.1);border-color:rgba(99,165,149,.3);
+  border-left-color:var(--verd);color:#cfe6de}
+.note.gold{background:rgba(217,164,65,.1);border-color:rgba(217,164,65,.3);
+  border-left-color:var(--gold);color:#f2e2bd}
+.note i{font-style:normal;font-size:16px;line-height:1.45}
+
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 10.5px/1.4 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+tbody tr:hover{background:rgba(243,232,214,.035)}
+td b{color:var(--accent)}
+
+.timeline{display:flex;gap:8px;flex-wrap:wrap}
+.timeline div{flex:1 1 138px;border-radius:10px;padding:11px 13px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(243,232,214,.06),transparent);position:relative}
+.timeline b{display:block;font:700 12px/1.3 var(--display);color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.timeline span{font-size:14.5px;color:var(--dim)}
+.timeline .yr{display:block;font-variant-numeric:tabular-nums;color:var(--faint);font-size:12.5px;letter-spacing:.06em}
+
+ul.clean{margin:0;padding-left:21px;color:var(--dim);font-size:16px}
+ul.clean li{margin:6px 0}
+ul.clean b{color:var(--ink)}
+
+/* stat tiles */
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stat{border:1px solid var(--line);border-radius:10px;padding:13px 15px;text-align:center;
+  background:linear-gradient(160deg,rgba(243,232,214,.06),transparent)}
+.stat b{display:block;font:700 27px/1.1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:5px;font-size:13.5px;color:var(--dim);letter-spacing:.03em}
+
+/* three columns */
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.col{border:1px solid var(--line);border-radius:10px;padding:15px 17px;
+  background:linear-gradient(160deg,rgba(243,232,214,.055),transparent)}
+.col h3{color:var(--accent);margin-bottom:9px}
+.col p,.col li{font-size:15px;color:var(--dim)}
+.col p+p{margin-top:8px}
+.col b{color:var(--ink)}
+
+/* social pyramid */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:7px}
+.tier{border:1px solid var(--line);border-radius:8px;padding:11px 16px;text-align:center;
+  background:linear-gradient(160deg,rgba(243,232,214,.07),transparent);position:relative}
+.tier b{display:block;font:700 15px/1.2 var(--display);color:var(--accent);letter-spacing:.05em}
+.tier span{font-size:14.5px;color:var(--dim)}
+.tier em{font-style:normal;display:block;font-size:12.5px;color:var(--faint);margin-top:3px;letter-spacing:.04em}
+.tier.t1{width:38%}
+.tier.t2{width:68%}
+.tier.t3{width:100%;border-color:rgba(192,80,58,.35)}
+.tier.t3 b{color:var(--wax)}
+
+/* cause chain */
+.chain{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.chain div{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  background:linear-gradient(160deg,rgba(243,232,214,.06),transparent);position:relative}
+.chain div+div{margin-left:22px}
+.chain div+div::before{content:"→";position:absolute;left:-19px;top:50%;transform:translateY(-50%);
+  color:var(--gold);font-size:17px}
+.chain b{display:block;font:700 11.5px/1.3 var(--display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.chain span{font-size:14.5px;color:var(--dim)}
+
+/* paper / document look for declarations */
+.doc{border:1px solid var(--line);border-radius:8px;padding:16px 18px;position:relative;
+  background:linear-gradient(170deg,rgba(230,216,186,.1),rgba(230,216,186,.03))}
+.doc::after{content:"";position:absolute;right:14px;bottom:12px;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,rgba(192,80,58,.75),rgba(142,47,31,.8));
+  box-shadow:inset 0 1px 4px rgba(255,255,255,.2)}
+.doc h3{color:var(--accent);margin-bottom:8px}
+.doc p{font-size:15px;color:var(--dim);font-style:italic}
+.doc b{font-style:normal;color:var(--ink)}
+
+/* ---------- animated diagram ---------- */
+.stage{width:100%;max-width:640px;margin:0 auto;padding:10px;
+  background:linear-gradient(160deg,rgba(243,232,214,.055),rgba(243,232,214,.012));
+  border:1px solid var(--line);border-radius:12px}
+.stage svg{display:block;width:100%;height:auto;max-height:min(44vh,400px)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{font:600 13px/1 var(--display);letter-spacing:.09em;padding:8px 15px;border-radius:99px;cursor:pointer;
+  background:rgba(243,232,214,.05);color:var(--dim);border:1px solid var(--line);transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.chip.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:#fff;
+  border-color:var(--accent)}
+.chip.next{background:color-mix(in srgb,var(--accent) 16%,transparent);
+  border-color:var(--accent);color:var(--ink)}
+.caption{text-align:center;font-size:16px;color:var(--dim);max-width:78ch;margin:0 auto;min-height:44px;font-style:italic}
+.caption b{color:var(--accent);font-style:normal}
+
+/* french revolution curve */
+.curve{fill:none;stroke:rgba(243,232,214,.3);stroke-width:2.5;stroke-linejoin:round}
+.node{fill:var(--bg);stroke:var(--faint);stroke-width:2.5;transition:.35s}
+.node.on{fill:var(--accent);stroke:var(--accent);r:9}
+.clab{font:13px var(--display);fill:var(--faint);text-anchor:middle;transition:.35s}
+.clab.on{fill:var(--accent)}
+.caxis{stroke:rgba(243,232,214,.14);stroke-width:1}
+
+/* cards ease in when a slide appears */
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.slide.active .flip{animation:pop .5s backwards cubic-bezier(.2,.9,.25,1)}
+.slide.active .cards .flip:nth-child(2){animation-delay:.05s}
+.slide.active .cards .flip:nth-child(3){animation-delay:.1s}
+.slide.active .cards .flip:nth-child(4){animation-delay:.15s}
+.slide.active .cards .flip:nth-child(5){animation-delay:.2s}
+.slide.active .cards .flip:nth-child(6){animation-delay:.25s}
+
+@media (max-width:760px){
+  .wrap{padding:6px 18px 20px}
+  .hints{display:none}
+  .flip{height:auto;min-height:320px}
+  .art{height:80px}
+  .tier.t1,.tier.t2,.tier.t3{width:100%}
+  .chain div+div{margin-left:0}
+  .chain div+div::before{display:none}
+}
+</style>
+</head>
+<body>
+<svg id="glyphs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+
+  <symbol id="g-flask" viewBox="0 0 160 110">
+    <path d="M66 14h28M70 14v30L44 88a6 6 0 0 0 5 9h62a6 6 0 0 0 5-9L90 44V14"
+          fill="none" stroke="#63a595" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M58 70h44" stroke="#63a595" stroke-width="2.2" opacity=".6"/>
+    <circle cx="72" cy="80" r="4" fill="#63a595"/>
+    <circle cx="90" cy="86" r="2.6" fill="#63a595"/>
+    <circle cx="82" cy="62" r="2" fill="#63a595"/>
+  </symbol>
+
+  <symbol id="g-torch" viewBox="0 0 160 110">
+    <path d="M70 46h20l-4 58H74z" fill="none" stroke="#d9a441" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M66 46h28M72 36h16" stroke="#d9a441" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M80 6c9 10 13 15 13 21a13 13 0 0 1-26 0c0-6 4-11 13-21z" fill="#d9a441" opacity=".9"/>
+    <path d="M80 18c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="#f3e8d6"/>
+  </symbol>
+
+  <symbol id="g-lock" viewBox="0 0 160 110">
+    <rect x="46" y="52" width="46" height="42" rx="6" fill="none" stroke="#d9a441" stroke-width="2.8"/>
+    <path d="M57 52V38a12 12 0 0 1 24 0v14" fill="none" stroke="#d9a441" stroke-width="2.8"/>
+    <circle cx="69" cy="71" r="4.5" fill="#d9a441"/>
+    <path d="M69 75v9" stroke="#d9a441" stroke-width="2.8" stroke-linecap="round"/>
+    <g stroke="#c4ae92" stroke-width="2.4" stroke-linecap="round">
+      <path d="M100 62h34M100 74h34"/>
+    </g>
+    <circle cx="100" cy="56" r="4" fill="none" stroke="#c4ae92" stroke-width="2.4"/>
+  </symbol>
+
+  <symbol id="g-scroll" viewBox="0 0 160 110">
+    <path d="M40 26h72a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10H50a10 10 0 0 0-10 10V36a10 10 0 0 0-10-10z"
+          fill="none" stroke="#63a595" stroke-width="2.6"/>
+    <g stroke="#63a595" stroke-width="2" opacity=".75" stroke-linecap="round">
+      <path d="M56 44h44M56 56h44M56 68h30"/>
+    </g>
+    <path d="M118 20c8 4 12 12 12 20-8-2-14-6-18-12" fill="none" stroke="#d9a441" stroke-width="2.2"/>
+  </symbol>
+
+  <symbol id="g-pillars" viewBox="0 0 160 110">
+    <path d="M30 34h100L80 12z" fill="none" stroke="#8f7fc0" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M26 92h108" stroke="#8f7fc0" stroke-width="2.6" stroke-linecap="round"/>
+    <g stroke="#8f7fc0" stroke-width="2.6">
+      <path d="M46 42v46M80 42v46M114 42v46"/>
+    </g>
+    <g stroke="#c4ae92" stroke-width="1.8" stroke-dasharray="3 4">
+      <path d="M46 42l68 46M114 42L46 88"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-quill" viewBox="0 0 160 110">
+    <path d="M124 12c-26 8-44 26-52 50l-14 30 30-14c24-8 42-26 50-52 2-8-6-16-14-14z"
+          fill="none" stroke="#d9a441" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M58 92L118 20" stroke="#d9a441" stroke-width="1.8" opacity=".7"/>
+    <g stroke="#c4ae92" stroke-width="2.2" stroke-linecap="round">
+      <path d="M18 74h44M18 86h30"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-doc" viewBox="0 0 160 110">
+    <path d="M42 10h56l22 22v68H42z" fill="none" stroke="#e6d8ba" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M98 10v22h22" fill="none" stroke="#e6d8ba" stroke-width="2.6" stroke-linejoin="round"/>
+    <g stroke="#c4ae92" stroke-width="2" stroke-linecap="round" opacity=".8">
+      <path d="M54 52h54M54 64h54M54 76h34"/>
+    </g>
+  </symbol>
+
+  <symbol id="g-crown" viewBox="0 0 160 110">
+    <path d="M34 84l-8-50 32 22L80 18l22 38 32-22-8 50z" fill="none" stroke="#c0503a" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M32 92h96" stroke="#c0503a" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="80" cy="76" r="4" fill="#d9a441"/>
+  </symbol>
+
+  <symbol id="g-tiers" viewBox="0 0 160 110">
+    <path d="M56 26h48l12 24H44z" fill="none" stroke="#e6d8ba" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M38 56h84l12 24H26z" fill="none" stroke="#c4ae92" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M20 86h120" stroke="#c0503a" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="g-sugar" viewBox="0 0 160 110">
+    <path d="M46 44l30-16 30 16v30l-30 16-30-16z" fill="none" stroke="#d9a441" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M46 44l30 16 30-16M76 60v30" fill="none" stroke="#d9a441" stroke-width="2.2"/>
+    <path d="M112 96c0-18 4-32 12-42M124 62c6 2 9 7 9 13M116 76c-6 1-10 5-11 11"
+          fill="none" stroke="#63a595" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="g-chain" viewBox="0 0 160 110">
+    <g fill="none" stroke="#c0503a" stroke-width="5" stroke-linecap="round">
+      <path d="M22 44h22a10 10 0 0 1 0 20H34a10 10 0 0 0 0 20h14"/>
+      <path d="M138 66h-22a10 10 0 0 1 0-20h10a10 10 0 0 0 0-20H112"/>
+    </g>
+    <path d="M62 36l36 38M98 36L62 74" stroke="#d9a441" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+  </symbol>
+
+  <symbol id="g-ship" viewBox="0 0 160 110">
+    <path d="M22 78h116l-14 22H36z" fill="none" stroke="#e6d8ba" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M80 78V14" stroke="#e6d8ba" stroke-width="2.6"/>
+    <path d="M80 22c22 6 30 20 32 34H80z" fill="none" stroke="#d9a441" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M74 34C58 40 52 50 50 60h24z" fill="none" stroke="#d9a441" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M16 66q8-6 16 0t16 0 16 0" fill="none" stroke="#63a595" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="g-flag" viewBox="0 0 160 110">
+    <path d="M40 96V14" stroke="#e6d8ba" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 18h72l-14 22 14 22H44z" fill="none" stroke="#c0503a" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="104" cy="18" r="0"/>
+    <path d="M40 96h22" stroke="#e6d8ba" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="g-cap" viewBox="0 0 160 110">
+    <path d="M132 96V16" stroke="#e6d8ba" stroke-width="3" stroke-linecap="round"/>
+    <path d="M52 34c0-12 12-18 24-12l10 6-8 8 8 8-10 6c-12 6-24 0-24-16z"
+          fill="none" stroke="#c0503a" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M52 34q-14 4-14 16t14 14" fill="none" stroke="#c0503a" stroke-width="2.4"/>
+  </symbol>
+
+  <symbol id="g-coins" viewBox="0 0 160 110">
+    <g fill="none" stroke="#d9a441" stroke-width="2.6">
+      <ellipse cx="52" cy="80" rx="26" ry="9"/>
+      <path d="M26 80v14a26 9 0 0 0 52 0V80"/>
+      <path d="M26 87a26 9 0 0 0 52 0"/>
+      <ellipse cx="110" cy="58" rx="24" ry="8"/>
+      <path d="M86 58v12a24 8 0 0 0 48 0V58"/>
+    </g>
+    <path d="M100 24h42M100 34h42M100 44h28" stroke="#c4ae92" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="g-globe" viewBox="0 0 160 110">
+    <circle cx="80" cy="56" r="42" fill="none" stroke="#e6d8ba" stroke-width="2.6"/>
+    <ellipse cx="80" cy="56" rx="17" ry="42" fill="none" stroke="#c4ae92" stroke-width="2"/>
+    <path d="M40 42h80M40 70h80" stroke="#c4ae92" stroke-width="2"/>
+    <path d="M126 56l14-9v18z" fill="#c0503a"/>
+  </symbol>
+
+  <symbol id="g-sails" viewBox="0 0 160 110">
+    <path d="M18 94h124" stroke="#c4ae92" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M80 94V10" stroke="#e6d8ba" stroke-width="2.6"/>
+    <path d="M76 20c-18 14-24 34-24 52h24z" fill="none" stroke="#63a595" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M86 30c16 12 22 28 22 42H86z" fill="none" stroke="#63a595" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div>Modern World History <b>· Unit 2</b></div>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">1</span></div>
+</header>
+
+<div class="hud">
+  <button class="nb" id="prev" type="button" aria-label="Previous slide">‹</button>
+  <div class="progress"><i id="bar"></i></div>
+  <button class="nb" id="next" type="button" aria-label="Next slide">›</button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<main id="deck">
+
+<!-- 1 ------------------------------------------------------------- -->
+<section class="slide s-gold">
+  <div class="wrap center">
+    <div class="seal">2</div>
+    <div class="kicker">California Modern World History · Online Tutoring</div>
+    <h1>Enlightenment<br><span class="grad">to Revolutions</span></h1>
+    <p class="lede">Unit 2 — built from your unit organizer and the Haitian Revolution reading.</p>
+    <div class="hints">
+      <span><b>Click</b> a card to flip it</span>
+      <span><b>← →</b> move slides</span>
+      <span>Answer <b>out loud</b> before you flip</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------- -->
+<section class="slide s-gold">
+  <div class="wrap">
+    <div class="kicker">Unit 2 · The Big Idea</div>
+    <h2>Changes in thinking lead to revolution</h2>
+    <p class="lede">That sentence is the whole unit. Every revolution in Unit 2 is the political
+      explosion of an idea that had been simmering in books, salons, and coffeehouses for generations.</p>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why do new ideas about government actually cause revolutions? What has to happen first?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-torch"/></svg></div>
+            <b>Idea → grievance → action</b>
+            <p>An idea changes what people <i>believe is possible</i>. That alone isn't enough — a
+              <b>grievance</b> (taxes, food shortages, being treated as property) has to make the old
+              order feel unbearable.</p>
+            <p>Then the two meet: people who now know a better option will act on it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which came first in this unit: the <i>change in thinking</i>, or the <i>revolutions</i>? Why does that order matter?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-flask"/></svg></div>
+            <b>Thinking first, always</b>
+            <p>Enlightenment thinkers wrote in the 1600s–1700s. The American Revolution was 1775–1783,
+              the French 1789–1799, Haiti 1791–1804.</p>
+            <p>That order is why this unit is a <b>cause-and-consequence</b> unit, not a list of wars.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Look at your unit organizer. What is the unit <i>about</i>, in one sentence, the way you'd say it to a friend?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-globe"/></svg></div>
+            <b>New thinking → revolution</b>
+            <p>Your organizer links four bubbles: <b>Revolution in Thought (Enlightenment)</b> →
+              <b>French Revolution</b> → <b>Latin American Revolutions</b>, with
+              <b>Industrial Revolution</b> next in Unit 3.</p>
+            <p>Follow those links and you'll never lose the thread.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note gold"><i>✦</i><span><b>The question your teacher will ask:</b> "How did the
+      Enlightenment influence the revolutions?" That is a <b>causation</b> question — the single most
+      common Unit 2 prompt. Every slide here is built to answer it.</span></div>
+  </div>
+</section>
+
+<!-- 3 ------------------------------------------------------------- -->
+<section class="slide s-indigo">
+  <div class="wrap">
+    <div class="kicker">Unit 2 · The Map</div>
+    <h2>Five links in one chain</h2>
+    <div class="timeline">
+      <div><span class="yr">1600s–1700s</span><b>Revolution in Thought</b><span>The Enlightenment. Reason replaces tradition; government becomes something you can argue about.</span></div>
+      <div><span class="yr">1775–1783</span><b>American Revolution</b><span>Enlightenment ideals put into a Declaration of Independence.</span></div>
+      <div><span class="yr">1789–1799</span><b>French Revolution</b><span>"Liberty, equality, fraternity" — and the Reign of Terror.</span></div>
+      <div><span class="yr">1791–1804</span><b>Haitian Revolution</b><span>Enslaved people take those ideals further than anyone else did.</span></div>
+      <div><span class="yr">Next unit</span><b>Industrial Revolution</b><span>New power from machines and factories, not from ideas.</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Each revolution is a response to the one before it. Trace the chain: which revolution <i>inspires</i> which?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sails"/></svg></div>
+            <b>Enlightenment → America → France → Haiti</b>
+            <p>Enlightenment thinkers supply the <b>ideas</b>. America proves they can be applied.
+              France tries to apply them in Europe. Haiti pushes them to their limit.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which revolution changed the <i>most</i> people in the shortest time? Defend your answer.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ship"/></svg></div>
+            <b>The Haitian Revolution</b>
+            <p>It ended slavery — not just for one nation, but as a legal fact for the first time
+              anywhere on earth. It also made European empires afraid to build on
+              <b>enslaved labor</b> again.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Your organizer says Unit 3 is the Industrial Revolution. What <b>kind</b> of change is that, compared to Unit 2?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-doc"/></svg></div>
+            <b>Material, not ideological</b>
+            <p>Unit 2 is about <b>ideas</b> changing who holds power. Unit 3 is about
+              <b>technology</b> changing how people work and live.</p>
+            <p>Same question either way: who gained power, and who lost it?</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ------------------------------------------------------------- -->
+<section class="slide s-verd">
+  <div class="wrap">
+    <div class="kicker">Before the Enlightenment</div>
+    <h2>Revolution in thought</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Before the Enlightenment, what held power over people's lives? Give two.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-crown"/></svg></div>
+            <b>God and the monarch</b>
+            <p><b>God</b> — the Church taught that a person's place was ordained by God.
+              <b>The monarch</b> — divine right, hereditary power.</p>
+            <p>You didn't choose your ruler and you couldn't question the arrangement.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">The Scientific Revolution: what tools replace "the Church says so"?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-flask"/></svg></div>
+            <b>Logic · observation · reasoning · testing</b>
+            <p>Combine those four and you get the <b>scientific method</b> — and the path to
+              <b>truth</b>.</p>
+            <p>The idea that mattered politically: if you can <i>test</i> a claim, then authority
+              isn't the same as being right.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What did the Enlightenment keep from the Renaissance, and what did it throw away?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-quill"/></svg></div>
+            <b>Kept: human achievement. Threw away: God-given rank.</b>
+            <p><b>Renaissance kept:</b> art, culture, and the exchange of ideas across Europe, and it
+              made <b>$$$</b> (money and trade) central.</p>
+            <p><b>Enlightenment threw away:</b> the idea that rulers and priests had authority by
+              divine right.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">The Reformation cracked the Church's power. How does that connect to the Enlightenment?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-scroll"/></svg></div>
+            <b>Direct relationship with God, without the Church</b>
+            <p>The Reformation said people could read the Bible for themselves. It weakened the
+              institution that told people <b>church corrupt</b> how to live.</p>
+            <p>Once authority is a choice, Enlightenment thinkers ask the same of kings.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note gold"><i>↓</i><span>Watch the direction of power: <b>Church power goes down</b>,
+      then <b>monarch power goes down</b>. That is the arc of the whole unit.</span></div>
+  </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------- -->
+<section class="slide s-gold">
+  <div class="wrap">
+    <div class="kicker">The Enlightenment</div>
+    <h2>The four thinkers on your organizer</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">John Locke — what did he argue governments need, in order to be legitimate?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-lock"/></svg></div>
+            <b>Natural rights + a contract</b>
+            <p>Every person is born with <b>natural rights</b> — life, liberty, property.</p>
+            <p>Government exists only because people <b>contract</b> to give it power. Break the
+              contract and the people may take it back.</p>
+            <p><b>Why it matters:</b> this is the argument the American Revolution is built on.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Jean-Jacques Rousseau — if Locke says government is a contract, where does authority really come from?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-scroll"/></svg></div>
+            <b>The social contract — with the people</b>
+            <p>Authority belongs to the <b>general will</b>, the people as a whole — not to a king.</p>
+            <p>Locke: rights first, then a contract. <b>Rousseau: the collective comes first.</b></p>
+            <p><b>Why it matters:</b> the French Revolution's language comes from Rousseau, not Locke.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Montesquieu — a government with too much power in one place breaks. What's the fix?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-pillars"/></svg></div>
+            <b>Separation of powers</b>
+            <p>Split power into separate <b>branches</b> that check each other, so no one place can
+              take it all.</p>
+            <p><b>Why it matters:</b> this is why the U.S. Constitution has three branches, and why
+              the first French constitutions tried to copy it.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Voltaire — what two rights did he fight for, using his pen rather than a sword?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-quill"/></svg></div>
+            <b>Freedom of speech and of religion</b>
+            <p>He used satire and pamphlets to argue that criticism of government is not disloyalty —
+              it's a <b>civic duty</b>.</p>
+            <p><b>Why it matters:</b> he made being skeptical of authority respectable in Europe.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span><b>Exam trap:</b> Locke and Rousseau are often swapped in essays.
+      Locke's key words are <b>natural rights</b> and <b>property</b>; Rousseau's are the
+      <b>social contract</b> and the <b>general will</b>.</span></div>
+  </div>
+</section>
+
+<!-- 6 ------------------------------------------------------------- -->
+<section class="slide s-parch">
+  <div class="wrap">
+    <div class="kicker">From Idea to Document</div>
+    <h2>The Enlightenment becomes law</h2>
+    <div class="cols">
+      <div class="doc">
+        <h3>Declaration of Independence · 1776</h3>
+        <p>"We hold these truths to be self-evident, that <b>all men are created equal</b>, that they
+          are endowed by their Creator with certain unalienable <b>Rights</b>, that among these are
+          <b>Life, Liberty and the pursuit of Happiness</b>."</p>
+      </div>
+      <div class="doc">
+        <h3>Declaration of the Rights of Man and of the Citizen · 1789</h3>
+        <p>"Men are born and remain <b>free and equal in rights</b>. Social distinctions may be founded
+          only upon the <b>general good</b>."</p>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Both declarations use similar words. What single word in both shows this is one idea spreading?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-doc"/></svg></div>
+            <b>"Rights" — and "equal"</b>
+            <p>The Declaration of Independence is <b>1776</b>; the Declaration of the Rights of Man is
+              <b>1789</b>.</p>
+            <p>The French Revolution was partly <b>influenced by</b> what the Americans had already
+              written down.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">If a government breaks a contract, what does Locke say the people are allowed to do?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cap"/></svg></div>
+            <b>Take the power back</b>
+            <p>That is the whole justification for revolution, in one sentence.</p>
+            <p>Note the difference from France: <b>the Americans rebelled</b> to keep rights.
+              <b>The French overthrew</b> a king to redefine who holds them.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">"The government must work <i>for</i> the people." Why did one revolution write that word, and the other didn't?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tiers"/></svg></div>
+            <b>Whose country is it?</b>
+            <p>The 13 colonies were <b>already self-governing</b> — they only had to remove a king who
+              wasn't one of them.</p>
+            <p>France had <b>one king for the whole nation</b>, and ordinary people had no say at all.
+              So France had to rebuild the state, not just swap its head.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ------------------------------------------------------------- -->
+<section class="slide s-verd">
+  <div class="wrap">
+    <div class="kicker">1775 – 1783</div>
+    <h2>The American Revolution</h2>
+    <div class="timeline">
+      <div><span class="yr">Before</span><b>Colonies</b><span>British colonies of Europe. Kings and queens rule from far away. Colonists had no vote in Parliament.</span></div>
+      <div><span class="yr">Trigger</span><b>Taxes</b><span>Taxes without representation — <b>no taxation without representation</b>.</span></div>
+      <div><span class="yr">1776</span><b>Declaration</b><span>Independence declared; natural rights written into law.</span></div>
+      <div><span class="yr">1783</span><b>Result</b><span>Britain recognizes independence. New nation, new ideas.</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Your organizer lists causes as <b>Political · Economic · Social</b>. Fill in the political one.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-crown"/></svg></div>
+            <b>P — representation</b>
+            <p>Colonists had <b>no voice</b> in the government that taxed them, and they had learned
+              from Locke that a government without their consent is illegitimate.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">And the <b>economic</b> and <b>social</b> causes?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ship"/></svg></div>
+            <b>E — taxes · S — a shared identity</b>
+            <p><b>Economic:</b> taxes on goods, plus the phrase
+              <b>"taxation without representation."</b></p>
+            <p><b>Social:</b> colonists already had a shared language, religion, and identity — and the
+              Enlightenment gave them a <b>shared vocabulary of rights</b>.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Enlightenment ideas + American taxes = revolution. What is that called, and why would your teacher want that word?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-torch"/></svg></div>
+            <b>Catalyst — and the trigger was high taxes</b>
+            <p>The ideas were the <b>catalyst</b>. The <b>trigger</b> was high taxes.</p>
+            <p>Essays that name the catalyst <i>and</i> the trigger score higher than ones that
+              only list events.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ------------------------------------------------------------- -->
+<section class="slide s-wax">
+  <div class="wrap">
+    <div class="kicker">Before the French Revolution</div>
+    <h2>France: one kingdom, three estates</h2>
+    <div class="pyr">
+      <div class="tier t1"><b>First Estate</b><span>Clergy</span><em>land, wealth, and the Church's authority</em></div>
+      <div class="tier t2"><b>Second Estate</b><span>Nobility</span><em>land, titles, exemption from most taxes</em></div>
+      <div class="tier t3"><b>Third Estate</b><span>Everyone else — about 97% of the people</span><em>pay the taxes, have no vote, and carry the food shortage</em></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Who is the Third Estate — and what do they have in common?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tiers"/></svg></div>
+            <b>Peasants, workers, and the new middle class</b>
+            <p>Bourgeoisie — merchants, lawyers, professionals — plus every peasant and urban worker.</p>
+            <p>They are <b>97% of the population</b> and they pay nearly all the taxes.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">France's <b>economic</b> cause — what made the Third Estate furious?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sugar"/></svg></div>
+            <b>Unfair taxes + a food crisis</b>
+            <p>Peasants paid the <b>tithe</b> to the Church, the <b>feudal dues</b> to the nobility,
+              and <b>taxes</b> to the king — for bread they couldn't afford.</p>
+            <p>Their slogan: <b>"Bread and liberty."</b></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">France's <b>social</b> cause — why does the pyramid bother you as a historian?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-crown"/></svg></div>
+            <b>Rank by birth</b>
+            <p>Your place was fixed before you were born. The Enlightenment said a person's worth comes
+              from <b>what they do and think</b>, not from their family.</p>
+            <p>That is a direct attack on the whole pyramid.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ------------------------------------------------------------- -->
+<section class="slide s-wax">
+  <div class="wrap">
+    <div class="kicker">Watch it run</div>
+    <h2>The French Revolution, phase by phase</h2>
+    <div class="stage"><svg id="frcurve" viewBox="0 0 340 200" role="img" aria-label="Curve of the French Revolution from 1789 to 1804"></svg></div>
+    <div class="controls" id="fr-chips">
+      <button class="chip" type="button">1789 National Assembly</button>
+      <button class="chip" type="button">1792 Republic</button>
+      <button class="chip" type="button">1793–94 Terror</button>
+      <button class="chip" type="button">1799 Napoleon</button>
+      <button class="chip next" type="button">Next phase →</button>
+    </div>
+    <p class="caption"></p>
+  </div>
+</section>
+
+<!-- 10 ------------------------------------------------------------ -->
+<section class="slide s-wax">
+  <div class="wrap">
+    <div class="kicker">1789 – 1799</div>
+    <h2>The Revolution turns on itself</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why did the Revolution that promised liberty start executing people?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cap"/></svg></div>
+            <b>War, fear, and enemies inside the country</b>
+            <p>Other European monarchies <b>fought France</b> to restore the king. Anyone suspected of
+              helping them was a <b>political opponent</b>.</p>
+            <p><b>The Reign of Terror:</b> the guillotine becomes state policy. Thousands die — far more
+              than in the fights with foreign armies.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">After the Terror, the Revolution ends with a name. What does that tell you about the Revolution's goal?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-crown"/></svg></div>
+            <b>Napoleon Bonaparte, 1799 — an emperor</b>
+            <p>The Revolution <b>began</b> by destroying the monarchy <b>ended</b> with a new,
+              hereditary one.</p>
+            <p>That's <b>continuity and change</b>: the goal was liberty, the outcome was order under
+              one strong ruler.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What did the Revolution <i>keep</i>, even after Napoleon?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-doc"/></svg></div>
+            <b>The ideas stay</b>
+            <p>Napoleon could restore a crown, but he could not restore <b>feudal privileges</b> or
+              <b>titles of nobility</b>.</p>
+            <p>Property was confiscated and sold. The <b>Declaration of the Rights of Man</b> stayed
+              on the books. <b>Change in power, continuity in principle.</b></p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">How did watching the French Revolution change events across the <b>Atlantic</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ship"/></svg></div>
+            <b>It gave enslaved people a script</b>
+            <p>In Saint-Domingue, French officers even told enslaved rebels to be
+              <b>"free like the French"</b> — then France <b>refused</b> to free them.</p>
+            <p>That hypocrisy is what turned a slave rebellion into a revolution of
+              <b>equality</b>.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note gold"><i>✦</i><span><b>Vocabulary you'll be tested on:</b> abolished (legally ended) ·
+      revolution (overthrow of a government) · nationalism (belief your nation deserves its own
+      independence) · liberty (freedom from control).</span></div>
+  </div>
+</section>
+
+<!-- 11 ------------------------------------------------------------ -->
+<section class="slide s-indigo">
+  <div class="wrap">
+    <div class="kicker">1791 – 1804 · Why It Happened</div>
+    <h2>The Haitian Revolution: the ideas arrive</h2>
+    <div class="chain">
+      <div><b>Enlightenment</b><span>Locke, Rousseau, Voltaire — liberty, equality, natural rights</span></div>
+      <div><b>American Revolution</b><span>1775–1783 — proof that colonists can defeat an empire</span></div>
+      <div><b>French Revolution</b><span>1789–1799 — liberty and equality written into law, then withheld from Black people</span></div>
+      <div><b>Haitian Revolution</b><span>1791–1804 — those words applied to everyone, including the enslavers</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">In one sentence: why was the Haitian Revolution <i>inspired</i> by the American Revolution?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-flag"/></svg></div>
+            <b>The same fight, one step further</b>
+            <p>Just as the American colonies fought <b>British rule</b>, the enslaved fought
+              <b>French colonialism and enslavement</b>.</p>
+            <p>They also borrowed American ideals of <b>self-governance</b> — and went further, by
+              fighting for the <b>abolition of slavery</b>, which the Americans did not.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">And the <b>French</b> connection? Where exactly is the turning point?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cap"/></svg></div>
+            <b>The Declaration of the Rights of Man (1789)</b>
+            <p>France said <b>liberty and equality</b> belonged to all men — then refused to extend
+              them to enslaved Africans.</p>
+            <p>Enslaved people took the document <b>literally</b>: if all men are equal, then
+              <b>slavery itself</b> is unjust.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is this called the first <b>successful</b> revolution led by enslaved people?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div>
+            <b>Because it won — and it abolished slavery</b>
+            <p>Earlier slave revolts (Haiti 1791, Barbados, Jamaica, the American South) had been
+              violently suppressed.</p>
+            <p>This one ended with <b>independence in 1804</b> and <b>legal abolition of slavery</b>,
+              and it became a model for abolition movements across the Atlantic world.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>⚠️</i><span><b>Exam trap:</b> the Haitian Revolution was <b>inspired by</b>
+      the American and French Revolutions, but it was <b>not the same thing</b> and it went further.
+      If a prompt asks "how were they similar <i>and</i> different," similarity = shared ideals of
+      liberty and equality; difference = Haiti's leaders pushed those ideals to include
+      <b>abolition of slavery</b>.</span></div>
+  </div>
+</section>
+
+<!-- 12 ------------------------------------------------------------ -->
+<section class="slide s-indigo">
+  <div class="wrap">
+    <div class="kicker">Before the Haitian Revolution</div>
+    <h2>The most profitable colony in the world</h2>
+    <div class="stats">
+      <div class="stat"><b>#1</b><span>most profitable colony on earth</span></div>
+      <div class="stat"><b>800k</b><span>enslaved Africans imported</span></div>
+      <div class="stat"><b>90%</b><span>of the population was enslaved</span></div>
+      <div class="stat"><b>1685</b><span>Code Noir established by France</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What did Saint-Domingue produce — and who got the money?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sugar"/></svg></div>
+            <b>Sugar, coffee, and indigo</b>
+            <p>Western half of the island of Hispaniola, grown on large <b>plantations</b> and
+              exported to Europe.</p>
+            <p>The colony sent nearly all its <b>profits back to France</b> — that is what
+              <b>colonial exploitation</b> means.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Describe the daily conditions on a plantation. What does "at a high cost" mean?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div>
+            <b>Brutal, exhausting, and short-lived</b>
+            <p>Enslaved people worked <b>long hours in extreme heat</b>, often with little food or rest.</p>
+            <p><b>Life expectancy was short</b> from overwork, malnutrition, and cruel punishments.
+              The colony's wealth <i>was</i> the cost.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Was this only about enslaved people? Who else was oppressed in Saint-Domingue?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tiers"/></svg></div>
+            <b>Free people of color too</b>
+            <p><b>Gens de couleur libres</b> were often wealthy and owned property — but still faced
+              discrimination and were denied full <b>political power</b>.</p>
+            <p>The racial hierarchy capped how high any of them could rise. Many would join the
+              revolution for that reason alone.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ------------------------------------------------------------ -->
+<section class="slide s-wax">
+  <div class="wrap">
+    <div class="kicker">Before the Haitian Revolution</div>
+    <h2>The Code Noir and the racial hierarchy</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>The Code Noir · 1685</h3>
+        <ul class="clean">
+          <li>Laws that <b>strictly regulated</b> every part of an enslaved person's life</li>
+          <li>Enslaved Africans were treated as <b>property, not people</b></li>
+          <li>Legalized <b>harsh punishments</b></li>
+          <li>Made it illegal to gather in large groups or practice their own religion</li>
+          <li>Purpose: <b>keep control and prevent uprisings</b></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Social hierarchy of Saint-Domingue</h3>
+        <div class="pyr">
+          <div class="tier t1"><b>White colonists</b><span>planters &amp; officials</span><em>all political and economic power</em></div>
+          <div class="tier t2"><b>Gens de couleur libres</b><span>free people of color</span><em>some wealth, no political power</em></div>
+          <div class="tier t3"><b>Enslaved Africans</b><span>90% of the population</span><em>no rights at all</em></div>
+        </div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why did the Code Noir <i>ban</i> large gatherings and religious practice? What's the real reason?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-lock"/></svg></div>
+            <b>To prevent uprisings</b>
+            <p>Banning assembly removed the one thing an enslaved population could still do:
+              <b>organize</b>.</p>
+            <p>African religious practice was banned for the same reason — shared beliefs build
+              shared identity.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is the link between the Enlightenment and a society built on <b>heredity</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-torch"/></svg></div>
+            <b>They are opposites</b>
+            <p>The Enlightenment says a person is <b>free and equal</b> and that rights come from being
+              human.</p>
+            <p>Saint-Domingue says a person can be <b>chattel</b> because of an accident of birth.
+              That contradiction is the reason the revolution happened.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note gold"><i>✦</i><span><b>Key point to remember:</b> while Enlightenment ideas of
+      freedom and equality were spreading in Europe, <b>they were not applied to the enslaved people
+      in Saint-Domingue.</b> The wealthy white colonists had little interest in giving up power.</span></div>
+  </div>
+</section>
+
+<!-- 14 ------------------------------------------------------------ -->
+<section class="slide s-indigo">
+  <div class="wrap">
+    <div class="kicker">Check your understanding</div>
+    <h2>The "before" picture, in four sentences</h2>
+    <table>
+      <thead><tr><th>Topic</th><th>What you must be able to say</th></tr></thead>
+      <tbody>
+        <tr><td><b>Sugar economy</b></td><td>The colony was the world's leading sugar producer — built on enslaved Africans treated brutally.</td></tr>
+        <tr><td><b>Black Codes</b></td><td>Harsh laws kept enslaved people under control and left them with no rights or freedoms.</td></tr>
+        <tr><td><b>Racial hierarchy</b></td><td>White colonists held the most power; free people of color had limited rights; the enslaved had none — and they were the majority.</td></tr>
+        <tr><td><b>Exploitation</b></td><td>All the wealth benefited France, while the majority lived in poverty and constant oppression.</td></tr>
+      </tbody>
+    </table>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which of those four was the <i>cause</i> and which was the <i>effect</i>? Be specific.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sugar"/></svg></div>
+            <b>Exploitation was the cause; poverty and oppression were the effect</b>
+            <p>France extracted wealth by <b>forcing labor</b>. The workers who produced the sugar
+              got none of the profit.</p>
+            <p>Say cause <i>and</i> effect in the same sentence — that's a top-band essay move.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why is "the majority had no rights" the most useful fact on this slide for explaining <i>why</i> they revolted?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div>
+            <b>Because it explains the scale of the reaction</b>
+            <p>Enslaved people were <b>90%</b> of the population. When the revolution came, it was
+              not a small rebellion of a minority — it was the <b>overwhelming majority</b> moving.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ------------------------------------------------------------ -->
+<section class="slide s-verd">
+  <div class="wrap">
+    <div class="kicker">During the Haitian Revolution</div>
+    <h2>1791 – 1804</h2>
+    <div class="timeline">
+      <div><span class="yr">Before</span><b>Colonies</b><span>European colonies ruled by kings and queens. Colonists had no say. Exploration and resource extraction.</span></div>
+      <div><span class="yr">1791</span><b>Revolt begins</b><span>Enslaved people in Saint-Domingue rise up. It becomes a war.</span></div>
+      <div><span class="yr">1802</span><b>Louverture</b><span>Leadership passes through Toussaint Louverture, who fights France and Britain in turn.</span></div>
+      <div><span class="yr">1804</span><b>Independence</b><span>Jean-Jacques Dessalines declares independence. Haiti renames itself — an independent Black republic.</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why was this so hard to win? What was France's reply to a slave revolt?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cap"/></svg></div>
+            <b>Enormous military force</b>
+            <p>France sent <b>armies</b> under Napoleon Bonaparte, plus troops from Spain and Britain,
+              to restore slavery.</p>
+            <p>They also tried the <b>carrot</b>: promising freedom to any enslaved person who
+              fought for France — while executing the leaders who had already risen.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What happened to Toussaint Louverture — and why does it matter?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-flag"/></svg></div>
+            <b>Betrayed, deported, and died in a French prison</b>
+            <p>He was the <b>Emperor of Haiti</b> and a brilliant general who won back the island.</p>
+            <p>He was <b>captured by the French, deported, and died in 1803</b> — a year before
+              independence. His movement survived without him.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does <b>1804</b> count as a turning point in world history, not just in Haitian history?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-globe"/></svg></div>
+            <b>Two firsts</b>
+            <p><b>First independent Black republic</b> in the world, and the
+              <b>first nation to abolish slavery</b> entirely.</p>
+            <p>It proved enslavement based on race could be <b>legally defeated</b> — which inspired
+              abolitionists across the Atlantic world.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why did some colonial powers refuse to recognize Haiti for years? What's the power move?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ship"/></svg></div>
+            <b>Diplomatic isolation</b>
+            <p>European powers and the United States refused to acknowledge Haitian independence for
+              <b>decades</b>, and refused to trade with it.</p>
+            <p>Why? Because Haiti had come from <b>enslaved European power</b> — recognizing it would
+              undermine the legitimacy of slavery everywhere else.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ------------------------------------------------------------ -->
+<section class="slide s-gold">
+  <div class="wrap">
+    <div class="kicker">After the Haitian Revolution</div>
+    <h2>Ten terms you must be able to define</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Independence</b> vs <b>sovereignty</b> — what's the difference?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-flag"/></svg></div>
+            <b>Independence (1804) · Sovereignty (after)</b>
+            <p><b>Independence</b> = freedom from external control. Achieved in 1804.</p>
+            <p><b>Sovereignty</b> = the authority of a state to govern itself. Haiti had to
+              <i>establish</i> it after winning independence — and many countries refused to
+              recognize it.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Abolition</b> — and why is it different from "emancipation"?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-chain"/></svg></div>
+            <b>Abolition</b>
+            <p>The <b>legal ending of slavery</b>. Haiti was the first nation to abolish slavery
+              <b>entirely</b>.</p>
+            <p>Freeing individuals one by one would not end the system — abolition ends it as
+              <b>law</b>.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Debt to France (1825)</b> — why would the winners owe money to the people they beat?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-coins"/></svg></div>
+            <b>France demanded compensation</b>
+            <p>France imposed an <b>indemnity</b>: payment for "lost property" — <b>including the
+              people</b> who had been enslaved.</p>
+            <p>Haiti had to borrow from France to pay it, and the debt crushed its economy for
+              generations.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Political instability</b> and <b>social stratification</b> — did the revolution settle things?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tiers"/></svg></div>
+            <b>No — it created new problems</b>
+            <p><b>Political instability:</b> a series of leaders ruling as <b>dictators</b>, and
+              internal conflicts.</p>
+            <p><b>Social stratification:</b> society stayed divided into classes — often along
+              <b>racial lines</b> between the formerly enslaved and those of mixed descent.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Agrarian economy</b> and <b>economic isolation</b> — how do you rebuild a country without slaves?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sugar"/></svg></div>
+            <b>Transition and isolation</b>
+            <p><b>Agrarian economy:</b> based mainly on agriculture. Haiti struggled to move from a
+              <b>plantation economy</b> without enslaved labor.</p>
+            <p><b>Economic isolation:</b> trade sanctions and exclusion from other nations limited
+              growth.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Human rights</b> and <b>reparations</b> — why are these two terms still being argued today?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-scroll"/></svg></div>
+            <b>The argument is not over</b>
+            <p><b>Human rights:</b> rights all people are entitled to — and problems with them
+              persisted in the post-revolutionary period.</p>
+            <p><b>Reparations:</b> compensating for historical injustice. This is exactly the debate
+              about the debt to France.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ------------------------------------------------------------ -->
+<section class="slide s-gold">
+  <div class="wrap">
+    <div class="kicker">After the Haitian Revolution</div>
+    <h2>Political, social, economic</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Political</h3>
+        <p>Haiti emerged as the <b>first independent Black republic</b>, proclaiming independence in
+          <b>1804</b> and <b>abolishing slavery</b>.</p>
+        <p>The revolution <b>dismantled colonial rule</b> and freed formerly enslaved individuals.</p>
+        <p>But power quickly became <b>unstable</b> — a cycle of leaders ruling as
+          <b>dictators</b>, including <b>Jean-Jacques Dessalines</b> and later
+          <b>François Duvalier</b>, marked by internal conflicts and <b>political unrest</b> that
+          blocked stable <b>democratic institutions</b>.</p>
+      </div>
+      <div class="col">
+        <h3>Social</h3>
+        <p>The revolution aimed to create <b>equality among all citizens</b> — but the legacy of
+          <b>racial divisions persisted</b>.</p>
+        <p>Formerly enslaved individuals gained freedom and rights; tensions between the
+          <b>formerly enslaved</b> and those of <b>mixed descent</b> continued.</p>
+        <p>The rigid social hierarchies of colonial rule were <b>not entirely eradicated</b>, so
+          struggles for equality carried on.</p>
+      </div>
+      <div class="col">
+        <h3>Economic</h3>
+        <p>Haiti struggled to shift from a <b>plantation economy</b> to an <b>agrarian economy</b>.</p>
+        <p>It faced <b>trade sanctions</b> and <b>economic isolation</b>, limiting growth.</p>
+        <p>And in <b>1825</b>, the <b>indemnity to France</b> for lost property — including
+          enslaved people — severely damaged the economy.</p>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">A revolution can <b>win</b> and still leave problems. Explain how that's true for Haiti in one sentence.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sails"/></svg></div>
+            <b>Success at the goal, not at the aftermath</b>
+            <p>Haiti abolished slavery and won independence, but had no <b>stable democracy</b>, no
+              <b>markets</b>, and an <b>indemnity</b> to pay.</p>
+            <p>Freedom was achieved; equality and stability were not.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which of the three areas — political, social, economic — suffered the <i>longest</i>, and what proves it?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-coins"/></svg></div>
+            <b>Economic — the 1825 indemnity</b>
+            <p>Political instability continued but changed hands repeatedly. The debt, however, kept
+              <b>paying France interest</b> for over a century.</p>
+            <p>Use the word <b>long-lasting</b> when a change outlives the people who caused it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ------------------------------------------------------------ -->
+<section class="slide s-parch">
+  <div class="wrap">
+    <div class="kicker">Continuity &amp; Change</div>
+    <h2>Before and after, side by side</h2>
+    <table>
+      <thead><tr><th></th><th>Before the Revolution</th><th>After the Revolution</th></tr></thead>
+      <tbody>
+        <tr><td><b>Political</b></td><td>French colonial rule; racial hierarchy with no rights for the majority</td><td>Independent Black republic, 1804; abolition of slavery; then political instability and dictatorship</td></tr>
+        <tr><td><b>Social</b></td><td>Society strictly divided by race; 90% of the population denied all human rights</td><td>Aimed at equality for all citizens, but racial divisions and stratification persisted</td></tr>
+        <tr><td><b>Economic</b></td><td>Plantation economy — sugar, coffee, indigo — with profits sent to France</td><td>Struggled to become agrarian; trade sanctions and isolation; 1825 indemnity to France</td></tr>
+        <tr><td><b>Ideas</b></td><td>Enlightenment liberty and equality existed in Europe but were withheld here</td><td>Those ideals applied — legally — to all people, and became a model for abolition movements worldwide</td></tr>
+      </tbody>
+    </table>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which rows show <b>change</b>, which show <b>continuity</b>, and which show both at once?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-sails"/></svg></div>
+            <b>Change · continuity · both</b>
+            <p><b>Change:</b> independence and abolition. <b>Continuity:</b> inequality and
+              economic hardship.</p>
+            <p><b>Both:</b> the <i>ideas</i> row — the ideals changed the law completely, yet the
+              social result stayed partly the same. <b>Continuity and change in one answer</b> is
+              the highest-scoring move in this unit.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Your reading's two driving questions — can you answer them now?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-doc"/></svg></div>
+            <b>Q1: How did things change in Latin America?</b>
+            <p>Colonial rule collapsed; new independent nations emerged; but colonial social hierarchies
+              and economic dependence often survived.</p>
+            <p><b>Q2: How did the Haitian Revolution impact Haiti and the wider world?</b></p>
+            <p>In Haiti: independence, abolition, then instability and debt. In the world: proof
+              that racial slavery could be defeated — and a model for later abolition movements.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ------------------------------------------------------------ -->
+<section class="slide s-indigo">
+  <div class="wrap">
+    <div class="kicker">The whole unit in one chain</div>
+    <h2>Cause → event → consequence</h2>
+    <div class="chain">
+      <div><b>Cause</b><span>Reason, observation, testing — and rights that belong to every person</span></div>
+      <div><b>Change</b><span>The Enlightenment: government is justified by the consent of the governed</span></div>
+      <div><b>Catalyst</b><span>American Revolution proves an empire can be resisted; French Revolution writes the ideals into law</span></div>
+      <div><b>Trigger</b><span>High taxes and no representation; a colony of 800,000 enslaved people treated as property</span></div>
+      <div><b>Event</b><span>Revolution: independence in 1804 and the abolition of slavery</span></div>
+      <div><b>Consequence</b><span>Instability, isolation, and an indemnity — plus a global model for ending slavery</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which link breaks if you remove the Enlightenment? Say the chain without it.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-torch"/></svg></div>
+            <b>The chain breaks at link 2</b>
+            <p>Without the Enlightenment there is no language of <b>rights</b> — so the revolutions
+              are riots and uprisings, not revolutions.</p>
+            <p>The Haitian Revolution wouldn't describe itself as an argument for
+              <b>equality</b>; it would just be a slave revolt.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What's the difference between a <b>catalyst</b> and a <b>trigger</b>? Use this unit's examples.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-cap"/></svg></div>
+            <b>Catalyst = long-term ideas. Trigger = the immediate spark.</b>
+            <p><b>Catalyst:</b> Enlightenment ideals of liberty and equality.</p>
+            <p><b>Trigger:</b> French taxes without representation in America; the Code Noir and
+              800,000 enslaved people in Saint-Domingue.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which consequences are <i>unintended</i>? That's often what earns the top mark.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-coins"/></svg></div>
+            <b>The ones nobody wanted</b>
+            <p>Nobody in 1791 predicted the <b>1825 indemnity</b> or a century of <b>isolation</b>.</p>
+            <p>But <b>abolition</b> <i>was</i> intended — that's the point of the revolution. Always
+              sort consequences into intended and unintended.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ------------------------------------------------------------ -->
+<section class="slide s-verd">
+  <div class="wrap">
+    <div class="kicker">Vocabulary check</div>
+    <h2>Can you define these without looking?</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Code Noir</b></span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-lock"/></svg></div>
+            <b>1685 French law code for slavery</b>
+            <p>Regulated every part of an enslaved person's life, treated them as <b>property</b>,
+              and existed to prevent uprisings.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Gens de couleur libres</b></span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tiers"/></svg></div>
+            <b>Free people of color</b>
+            <p>Free Black and mixed-race people — often wealthy, but denied full
+              <b>political power</b> by the racial hierarchy.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Natural rights</b> · <b>social contract</b></span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-scroll"/></svg></div>
+            <b>Rights you are born with · the deal by which people create government</b>
+            <p>Locke: <b>natural rights</b> — life, liberty, property. A government that breaks the
+              <b>social contract</b> loses its legitimacy.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Abolition</b> · <b>indemnity</b></span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-coins"/></svg></div>
+            <b>Legally ending slavery · a payment demanded as compensation</b>
+            <p>Haiti abolished slavery in <b>1804</b>; France demanded an <b>indemnity</b> in
+              <b>1825</b> for lost property — including enslaved people.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Colonial exploitation</b> · <b>economic isolation</b></span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ship"/></svg></div>
+            <b>Wealth extracted abroad · being shut out of world trade</b>
+            <p><b>Exploitation</b> = profits taken from the colony by France.
+              <b>Isolation</b> = the sanctions and exclusion Haiti faced afterward.</p></div></div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner"><div class="face front"><span class="q"><b>Sovereignty</b> · <b>social stratification</b></span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-crown"/></svg></div>
+            <b>Authority to govern itself · society layered into classes</b>
+            <p><b>Sovereignty</b> is what Haiti had to establish after independence;
+              <b>stratification</b> is the racial layering that survived the revolution.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 ------------------------------------------------------------ -->
+<section class="slide s-wax">
+  <div class="wrap">
+    <div class="kicker">Exam practice</div>
+    <h2>Which evidence supports the claim?</h2>
+    <p class="lede">Claim: <b>The Haitian Revolution changed the world more than it changed Haiti.</b>
+      Click each piece of evidence, then decide whether it supports, complicates, or contradicts the claim.</p>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Evidence A — "Haiti became the first nation to abolish slavery entirely."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-globe"/></svg></div>
+            <b>Supports</b>
+            <p>Slavery was legal almost everywhere else. Ending it everywhere in one place gave the
+              world a <b>proof of possibility</b> and a model for later abolition movements.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Evidence B — "France imposed an indemnity on Haiti in 1825 for lost property, including enslaved people."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-coins"/></svg></div>
+            <b>Complicates</b>
+            <p>The revolution won, but the <b>consequences inside Haiti</b> were severe: debt,
+              isolation, and instability that lasted generations.</p>
+            <p>Good answers say <b>both</b> — the global impact was huge <i>and</i> the domestic
+              outcome was costly.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Evidence C — "European powers and the United States refused to recognize Haiti for decades and refused to trade with it."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-ship"/></svg></div>
+            <b>Supports</b>
+            <p>Reactions this strong show that Haiti was seen as a <b>threat</b> to slaveholding
+              societies everywhere.</p>
+            <p>That is evidence the revolution mattered far beyond its borders.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Evidence D — "After independence, Haiti remained divided along racial lines between formerly enslaved people and those of mixed descent."</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><div class="art" aria-hidden="true"><svg viewBox="0 0 160 110"><use href="#g-tiers"/></svg></div>
+            <b>Complicates</b>
+            <p>Inside Haiti, the goal of <b>equality among all citizens</b> was never fully reached.</p>
+            <p>Use this to show the difference between <b>ending a system</b> and
+              <b>erasing its effects</b>.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note gold"><i>✦</i><span><b>How to answer:</b> claim → evidence → so what. Say
+      <i>which</i> piece of evidence you're using and <i>why</i> it counts. Naming the evidence earns
+      more credit than restating the claim.</span></div>
+  </div>
+</section>
+
+<!-- 22 ------------------------------------------------------------ -->
+<section class="slide s-gold">
+  <div class="wrap center">
+    <div class="kicker">Before you go</div>
+    <h2>Four traps to avoid on the test</h2>
+    <div class="cards" style="width:100%">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Trap 1: "The French Revolution gave all people equality." Why is that wrong?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It gave all men equality <i>on paper</i></b>
+            <p>Enslaved people and women were excluded, and the Reign of Terror followed.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Trap 2: "Haiti's revolution failed because it didn't last." What went wrong with the question?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>It succeeded at its stated goal</b>
+            <p>Independence <b>and</b> abolition were both achieved in 1804. Judge a revolution by
+              its goals, not by how stable the country was afterwards.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Trap 3: Naming only events and no ideas. What's missing?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The Enlightenment as the catalyst</b>
+            <p>Events get you a middle mark. Naming <b>liberty, equality, and natural rights</b> as
+              the ideas behind the events gets you the top band.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Trap 4: Stopping at 1804. What should every "after" answer mention?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The three costs</b>
+            <p><b>Political instability</b> with dictators · <b>social stratification</b> along racial
+              lines · <b>economic isolation</b> and the <b>1825 indemnity</b>.</p></div>
+        </div>
+      </div>
+    </div>
+    <p class="lede">You now have the unit's chain, the documents, the vocabulary, and the traps.
+      Answer out loud — that's what makes it stick.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  document.getElementById('tot').textContent = slides.length;
+  slides.forEach((s, k) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.title = `Slide ${k + 1}`;
+    d.addEventListener('click', () => show(k));
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = (i / (slides.length - 1)) * 100 + '%';
+    const w = slides[i].querySelector('.wrap');
+    if (w) w.scrollTop = 0;
+  }
+
+  function flip(el) {
+    el.classList.toggle('on');
+    el.setAttribute('aria-pressed', el.classList.contains('on'));
+  }
+  document.getElementById('deck').addEventListener('click', e => {
+    const c = e.target.closest('.flip');
+    if (c) flip(c);
+  });
+
+  document.addEventListener('keydown', e => {
+    const card = e.target instanceof Element && e.target.closest('.flip');
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); show(i + 1); break;
+      case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); show(i - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length - 1); break;
+      case ' ': if (!card) { e.preventDefault(); show(i + 1); } else { e.preventDefault(); flip(card); } break;
+      case 'Enter': if (card) { e.preventDefault(); flip(card); } break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+
+  show(0);
+
+  /* ---------- french revolution curve ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const byId = id => document.getElementById(id);
+
+  (() => {
+    const svg = byId('frcurve'); if (!svg) return;
+    const STEPS = [
+      { x: 60,  y: 148, yr: '1789', cap: '<b>1789 — National Assembly.</b> The Third Estate demands a voice. Three weeks later the Bastille falls and the king loses power. <b>Change:</b> the monarchy begins to collapse.' },
+      { x: 140, y: 104, yr: '1792', cap: '<b>1792 — Republic declared.</b> The king is executed and France becomes a republic. War breaks out with European monarchies. <b>Change:</b> there is no going back.' },
+      { x: 210, y: 40,  yr: '1793–94', cap: '<b>1793–94 — Reign of Terror.</b> Suspected <b>political opponents</b> are executed by guillotine. This is the peak of the revolution — and of the killing.' },
+      { x: 290, y: 88,  yr: '1799', cap: '<b>1799 — Napoleon.</b> A new <b>emperor</b> takes power. <b>Change and continuity:</b> the Revolution ends in monarchy, but feudal privilege and titles of nobility stay abolished.' }
+    ];
+    const pts = [[28,168],[60,148],[140,104],[210,40],[290,88],[312,120]];
+
+    svg.append(el('line', { x1: 20, y1: 176, x2: 320, y2: 176, class: 'caxis' }));
+    svg.append(el('polyline', { points: pts.map(p => p.join(',')).join(' '), class: 'curve' }));
+
+    STEPS.forEach(s => {
+      svg.append(el('circle', { cx: s.x, cy: s.y, r: 7, class: 'node' }));
+      const t = el('text', { x: s.x, y: s.y + 26, class: 'clab' });
+      t.textContent = s.yr;
+      svg.append(t);
+    });
+
+    const nodes = [...svg.querySelectorAll('.node')];
+    const labs = [...svg.querySelectorAll('.clab')];
+    const chips = [...byId('fr-chips').querySelectorAll('.chip')].filter(c => !c.classList.contains('next'));
+    const cap = byId('frcurve').closest('.wrap').querySelector('.caption');
+    let s = 0;
+
+    const go = n => {
+      s = (n + STEPS.length) % STEPS.length;
+      nodes.forEach((d, k) => d.classList.toggle('on', k === s));
+      labs.forEach((d, k) => d.classList.toggle('on', k === s));
+      chips.forEach((c, k) => c.classList.toggle('on', k === s));
+      cap.innerHTML = STEPS[s].cap;
+    };
+    chips.forEach((c, k) => c.addEventListener('click', () => go(k)));
+    byId('fr-chips').querySelector('.chip.next').addEventListener('click', () => go(s + 1));
+    go(0);
+  })();
+
+  /* ---------- self-checks ---------- */
+  const badCards = [...document.querySelectorAll('.flip')].filter(f => f.querySelectorAll('.face').length !== 2);
+  console.assert(badCards.length === 0, 'flip cards without exactly 2 faces:', badCards);
+  console.assert(slides.length === 22, 'expected 22 slides, got ' + slides.length);
+  const cardsPerSlide = slides.map(s => s.querySelectorAll('.flip').length);
+  console.assert(Math.max(...cardsPerSlide) <= 6, 'no slide should have more than 6 cards:', cardsPerSlide);
+  console.assert(byId('fr-chips').querySelectorAll('.chip:not(.next)').length === 4, 'FR revolution should have 4 phases');
+  console.assert((i / (slides.length - 1)) * 100 === 0, 'progress bar should start at 0');
+})();
+</script>
+</body>
+</html>

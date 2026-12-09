@@ -163,9 +163,76 @@ now animate the book's own curves. Three things that only showed up on screen:
 Every coordinate on a slide is computed, not estimated: `x⁴ − x³ − 5x² + 1` turns at exactly
 `−1.25, 0, 2` because `f′(x) = x(4x + 5)(x − 2)`.
 
+## Round 2 — doubled to 50, ten per set
+
+24 more questions appended to the array; because slides are built per set with
+`QS.filter(q => q.t === tier.n)`, they land at the end of their own set without touching order.
+
+1. **The footer grew to 40px on every slide.** 50 rail ticks plus a two-line source citation plus a
+   wrapping reveal hint stacked up, so the footer's top edge rose 18px and three question slides ran
+   into it. Shortened the source strings to a footnote ("Barron's §8.10 extended"), set the hint to one
+   line, put `.foot-right` on `flex:none`, and tightened the rail to 8px ticks with a 3px gap. The check
+   now measures rail-right against footer-right-left as well as content-bottom against footer-top.
+2. **Apostrophes inside LaTeX broke a generator line.** `$D'>0$` closed the string early; written as
+   `$D^{\prime}>0$` instead. Same lesson as round 1 — the question array is generated, not hand-typed.
+3. Every new answer was checked numerically in Python before it went in: equation roots on a 400,000
+   point grid, the S4d inequality's two intervals against sampled points, and the ranges of the secant
+   and cosecant questions against their stated intervals.
+
 ## Known limits
 
 - Chromium only, 1280×720 only; projector and Safari/Firefox untested.
 - The three explain scenes animate from `t = 0` on entry; review them with `#6t=0.7`, `#7t=0.95`,
   `#15t=1`.
 - Practice 2 has no graph on purpose (see Round 2); Practice 4 and 8 are text-only.
+
+---
+
+# Polish log — Trigonometry Practice (Unit 3)
+
+Same approved shell as the diagnostic (Manim palette, Computer Modern, 1280×720, `A` to reveal).
+New deck, 50 questions in five topic sets (ten each), sourced from Barron's Ch. 8/9 and four CED sample-exam
+items. Every question adds a `work` array — numbered steps under the answer — and a `src` citation
+in the footer, because "the answer" was the part students could already get and "why" was not.
+
+1. **All LaTeX was eaten on the first build.** The question array was hand-written into the deck and
+   the backslashes were escaped twice on some fields and not at all on others, so `\tfrac` printed as
+   `tfrac` and `\\le` printed as a line break. Rebuilt the array from a generator that JSON-encodes
+   each string exactly once; the check is now `new Function('return ' + arraySource)` plus a scan for
+   `.katex-error` on every slide.
+2. **Answers did not fit under figures.** The diagnostic reserves 126px for answer + note; four steps
+   need more. Reduced prompt/math/answer type by 2–6px, dropped `.answer-block`'s min-height, and
+   tightened `.answer-block` gaps. Verified by measuring every slide's lowest element against the
+   footer top in headless Chromium; all 50 now clear it.
+3. **Tier cards overflowed.** "Graph to equation, data to model" wrapped to two lines at 62px and
+   pushed the preview sketch off the bottom of the slide. Shortened the five names to fit one line
+   and deleted the per-card sketch — it was decorative, clipped, and its parabola/cubic/exp shapes
+   belonged to the other deck.
+
+Also: added `polar` and `vline` support to the graph helper (the limaçon and the tide line),
+a compact `dtable.sm` variant for the 13-column temperature table, and set two errors in the source
+rather than copying them — Barron's §8.10 example drops the endpoint solutions `x = 0` and `x = 2π`,
+and its Ch. 8 multiple-choice Q4 has a sine value that contradicts its own answer key.
+
+## Round 2 — doubled to 50, ten per set
+
+24 more questions appended to the array; because slides are built per set with
+`QS.filter(q => q.t === tier.n)`, they land at the end of their own set without touching order.
+
+1. **The footer grew to 40px on every slide.** 50 rail ticks plus a two-line source citation plus a
+   wrapping reveal hint stacked up, so the footer's top edge rose 18px and three question slides ran
+   into it. Shortened the source strings to a footnote ("Barron's §8.10 extended"), set the hint to one
+   line, put `.foot-right` on `flex:none`, and tightened the rail to 8px ticks with a 3px gap. The check
+   now measures rail-right against footer-right-left as well as content-bottom against footer-top.
+2. **Apostrophes inside LaTeX broke a generator line.** `$D'>0$` closed the string early; written as
+   `$D^{\prime}>0$` instead. Same lesson as round 1 — the question array is generated, not hand-typed.
+3. Every new answer was checked numerically in Python before it went in: equation roots on a 400,000
+   point grid, the S4d inequality's two intervals against sampled points, and the ranges of the secant
+   and cosecant questions against their stated intervals.
+
+## Known limits
+
+- Chromium only, 1280×720 only; projector and Safari/Firefox untested.
+- Barron's Chapter 8 answer explanations are truncated in the source PDF (only Q1 survives), so every
+  Barron's answer here was recomputed and checked numerically in Python before it went in.
+- `docs/source-map.md` still maps the diagnostic only.

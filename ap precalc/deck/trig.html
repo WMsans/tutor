@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — Unit 3 Trigonometry Practice</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; --t2:#58c4dd; --t3:#f4d345; --t4:#b07fd0; --t5:#fc6255;
+  --ok:#83c167;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+
+.slide{position:absolute;inset:0;padding:64px 76px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* ---------- motion vocabulary ---------- */
+.in{opacity:0;animation:in .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- chrome ---------- */
+.chrome{position:absolute;inset:56px 76px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.qnum{font-size:16px;letter-spacing:.1em;color:var(--faint);font-variant-numeric:tabular-nums}
+.qnum b{color:var(--ink);font-weight:400}
+
+.foot{position:absolute;left:76px;right:76px;bottom:36px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:3px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:10px}
+.rail i{display:block;background:#2f353b;width:8px;height:3px;border-radius:2px;transition:height .35s var(--ease),box-shadow .35s}
+.rail i.past{height:6px}
+.rail i.now{height:10px;box-shadow:0 0 12px -1px currentColor}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- title ---------- */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:26px}
+h1{font-weight:400;font-size:66px;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--t3)}
+.sub{margin-top:28px;font-size:24px;line-height:1.5;color:var(--dim);max-width:520px}
+.hint{margin-top:38px;font-size:17px;color:var(--faint)}
+.hint kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+
+svg .axis{stroke:#59616a;stroke-width:1.4;fill:none}
+svg .tread{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:140;stroke-dashoffset:140;animation:draw .55s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+svg text{font-family:'CM',Georgia,serif;font-size:11px;fill:#8b939c;letter-spacing:.06em}
+svg text.t{font-size:12px;letter-spacing:0}
+
+/* ---------- how it works ---------- */
+.slide.on.hiw{display:grid;grid-template-columns:1fr 340px;gap:64px;align-items:center;height:100%}
+.hiw h2{font-weight:400;font-size:40px;margin-bottom:34px}
+.rule-list>div{display:flex;gap:18px;align-items:baseline;padding:15px 0;border-top:1px solid #22282e}
+.rule-list>div:last-child{border-bottom:1px solid #22282e}
+.rule-list p{font-size:23px;line-height:1.45;color:#cfd6dd}
+.rule-list b{font-weight:400;color:#fff}
+.rule-list i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-4px)}
+.count{text-align:left}
+.count .big{font-size:74px;line-height:1;color:var(--t3)}
+.count .big span{font-size:26px;color:var(--dim);display:block;margin-top:14px;letter-spacing:.02em}
+.count .fine{font-size:18px;line-height:1.5;color:var(--dim);margin-top:26px;max-width:300px}
+
+/* ---------- tier card ---------- */
+.tier-wrap{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;height:100%}
+.tiercard .kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:12px}
+.tiercard .kicker i{width:10px;height:10px;border-radius:50%}
+.tiercard h2{font-weight:400;font-size:56px;margin:20px 0 0;letter-spacing:-.01em}
+.tiercard .line{height:2px;width:180px;margin:30px 0 26px}
+.tiercard .what{font-size:23px;line-height:1.5;color:var(--dim);max-width:640px}
+.tiercard .topics{font-size:18px;color:var(--faint);margin-top:26px;line-height:1.6}
+.tier-wrap .ladder{opacity:.95}
+
+/* ---------- question ---------- */
+.q{padding:88px 76px 34px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.prompt{font-size:27px;line-height:1.42;color:#cfd6dd;max-width:1000px}
+.math{margin-top:20px;font-size:46px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+.math .katex-display{margin:0}
+.answer-block{margin-top:26px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:16px;opacity:0}
+.answer .lead{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none;transform:translateY(-2px)}
+.answer .val{font-size:38px;color:#fff}
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:4px;opacity:0}
+.slide.revealed .steps{animation:in .6s var(--ease) forwards;animation-delay:.46s}
+.wstep{display:flex;gap:14px;align-items:baseline;font-size:18px;line-height:1.4;color:#c3cbd3;max-width:1090px}
+.wstep .n{flex:none;width:16px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transform:translateY(-1px)}
+.wstep .tx .katex{font-size:1.04em}
+.src{font-size:13px;color:var(--faint);letter-spacing:.02em;white-space:nowrap;line-height:1.3}
+.answer .val .katex{font-size:1em}
+.note{font-size:19px;line-height:1.45;color:var(--dim);max-width:940px;opacity:0;padding-left:1px}
+.note b{font-weight:400;color:#c3cbd3}
+
+/* ---------- figures, tables, rubric ---------- */
+.q .qgrid{display:grid;grid-template-columns:1.16fr .84fr;gap:44px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.q .fig{border-left:1px solid #22282e;padding-left:30px}
+.q .qgrid.solo .fig{border-left:0;padding-left:0;max-width:720px;margin:8px auto 0}
+.q .fig svg{display:block;width:100%;height:auto}
+.fig .ax{stroke:#4a5158;stroke-width:1.2;fill:none}
+.fig .grid{stroke:#ffffff0f;stroke-width:1}
+.fig .cv{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.fig .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.fig .pt.open{fill:#0a0b0d;stroke:#f4d345;stroke-width:2}
+.fig text{font-family:'CM',Georgia,serif;font-size:14px;fill:#8b939c}
+.fig text.tk{font-size:13px}
+.fig text.lb{font-size:15px;fill:#cfd6dd}
+.dtable{border-collapse:collapse;margin:0 auto;font-size:23px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:7px 14px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:16px;letter-spacing:.08em}
+.dtable.sm{font-size:15px}
+.dtable.sm th,.dtable.sm td{padding:5px 6px}
+.dtable.sm td:first-child,.dtable.sm th:first-child{padding-right:10px}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:20px}
+.q.wide .answer-block{margin-top:18px}
+.q.wide .wstep{font-size:17px}
+.q.wide .note{font-size:18px}
+.q .answer.long .val{font-size:30px}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.foot-right{display:flex;align-items:center;gap:20px;flex:none}
+.slide.revealed .reveal-hint{opacity:0}
+.slide.revealed .answer.ready{animation:ansIn .5s var(--ease) forwards;animation-delay:.05s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .6s var(--ease) forwards;animation-delay:.34s}
+.slide.revealed .val .katex{opacity:1}
+
+/* ---------- scorecard ---------- */
+.score{justify-content:center}
+.score h2{font-weight:400;font-size:44px;margin-bottom:8px}
+.score .lede{font-size:20px;color:var(--dim);margin-bottom:30px}
+.rows>div{display:grid;grid-template-columns:26px 210px 1fr;gap:20px;align-items:baseline;padding:12px 0;border-top:1px solid #22282e}
+.rows>div:last-child{border-bottom:1px solid #22282e}
+.rows i{width:9px;height:9px;border-radius:50%;transform:translateY(-3px)}
+.rows .name{font-size:20px;color:#e6ebef}
+.rows .next{font-size:19px;color:var(--dim);line-height:1.4}
+.close{font-size:20px;color:#cfd6dd;margin-top:26px}
+
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  svg .tread{stroke-dashoffset:0;animation:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+/* ---------------- content ---------------- */
+const TIERS = [
+  { n:1, color:'var(--t1)', short:'Exact values', name:'The circle, by heart',
+    what:'Signs, reference angles, and two conditions that have to be read together. Unit 3 is unbuildable without this, and the book tests it in combinations rather than one value at a time.',
+    topics:'3.1–3.3 · periodic behaviour, radian measure, coterminal and reference angles, quadrant signs' },
+  { n:2, color:'var(--t2)', short:'Models', name:'Graphs and models',
+    what:'Read amplitude, period and midline off a picture — then build the same four numbers out of a table of monthly temperatures and a bouncing carriage.',
+    topics:'3.4–3.7 · sinusoidal graphs, transformations, context and data modelling' },
+  { n:3, color:'var(--t3)', short:'tan & inverses', name:'Tangents and inverses',
+    what:'Periods that are not $2\\pi$, asymptotes you solve for instead of remembering, and the restricted ranges that decide an inverse-trig answer.',
+    topics:'3.8–3.11 · tangent, secant, cosecant, cotangent, arcsin, arccos, arctan' },
+  { n:4, color:'var(--t4)', short:'Equations', name:'Solving and identities',
+    what:'Every solution in the interval, inequalities as intersections of two conditions, and exact values for angles that are not on the circle at all.',
+    topics:'3.10, 3.12 · solving by reference angle, sum and difference, double angle' },
+  { n:5, color:'var(--t5)', short:'Polar', name:'Polar and polar rates',
+    what:'Distance from the origin as a function of angle: negative radii, inner loops, and what a rate of change even means when the output is a radius.',
+    topics:'3.13–3.15 · conversion, polar graphs, rates of change' }
+];
+
+const QS = [
+  { t:1,
+    prompt:"No calculator. Two conditions, one angle.",
+    math:"\\sin\\theta=-\\tfrac35,\\quad \\cos\\theta>0,\\quad \\sec\\theta+\\tan\\theta=\\ ?",
+    ans:"\\tfrac12",
+    work:[
+      "$\\sin\\theta<0$ allows III or IV; $\\cos\\theta>0$ allows I or IV. The overlap is IV — that is settled before any arithmetic.",
+      "In Quadrant IV the reference triangle is $3$-$4$-$5$ with $\\cos\\theta=+\\tfrac45$ and $\\tan\\theta=-\\tfrac34$. Only $y$ is negative there.",
+      "$\\sec\\theta=\\dfrac{1}{\\cos\\theta}=\\tfrac54$. Adding: $\\tfrac54-\\tfrac34=\\tfrac12$."],
+    note:"The mechanics are elementary; the marks are in the signs. Taking $\\tan\\theta=+\\tfrac34$ here gives $\\tfrac54+\\tfrac34=2$ — a confident, wrong answer.",
+    src:"Barron’s §8.2–8.3" },
+
+  { t:1,
+    prompt:"$A$ is in Quadrant I with $\\sin A=\\frac{5}{13}$.",
+    math:"\\sin A\\cdot\\tan A=\\ ?",
+    ans:"\\tfrac{25}{156}",
+    work:[
+      "Draw the $5$-$12$-$13$ triangle. $\\sin A=\\tfrac{5}{13}$ fixes the opposite side and the hypotenuse, so the adjacent side is $12$.",
+      "$\\tan A=\\dfrac{\\sin A}{\\cos A}=\\dfrac{5/13}{12/13}=\\tfrac{5}{12}$. Dividing by $\\tfrac{12}{13}$ is the same as cancelling it.",
+      "Multiply the ratios: $\\tfrac{5}{13}\\cdot\\tfrac{5}{12}=\\tfrac{25}{156}$. The denominators multiply to $156$."],
+    note:"Every wrong option is an arithmetic slip on $\\tfrac{5}{13}\\cdot\\tfrac{5}{12}$, not a trigonometry slip. The $3$-$4$-$5$ family turns up in Unit 3 every year.",
+    src:"Barron’s Ch. 8 Q2" },
+
+  { t:1,
+    prompt:"$x$ is a positive acute angle and $\\cos x=a$, with $0<a<1$. Write $\\tan x$ in terms of $a$, with no trigonometry left in it.",
+    math:"\\tan x=\\ ?",
+    ans:"\\dfrac{\\sqrt{1-a^{2}}}{a}",
+    work:[
+      "Put $x$ in a right triangle: adjacent $=a$ and hypotenuse $=1$, because $\\cos=\\text{adj}/\\text{hyp}$.",
+      "Pythagoras gives the opposite side as $\\sqrt{1-a^{2}}$. Acute means the positive root, not $\\pm$.",
+      "$\\tan=\\text{opp}/\\text{adj}$, so $\\tan x=\\dfrac{\\sqrt{1-a^{2}}}{a}$."],
+    note:"The distractors are the same triangle with the wrong side on top. Written alone, $\\sqrt{1-a^{2}}$ is $\\sin x$.",
+    src:"Barron’s Ch. 8 Q3" },
+
+  { t:1,
+    prompt:"No calculator. Reduce to angles on the circle before evaluating.",
+    math:"\\sin\\!\\left(\\frac{13\\pi}{3}\\right)+\\cos\\!\\left(\\frac{19\\pi}{4}\\right)=",
+    ans:"\\dfrac{\\sqrt3-\\sqrt2}{2}",
+    work:[
+      "Subtract whole revolutions until the angle lands in $[0,2\\pi)$: $\\tfrac{13\\pi}{3}-4\\pi=\\tfrac{\\pi}{3}$, and $\\tfrac{19\\pi}{4}-4\\pi=\\tfrac{3\\pi}{4}$.",
+      "Both values are now on the circle: $\\sin\\tfrac{\\pi}{3}=\\tfrac{\\sqrt3}{2}$ and $\\cos\\tfrac{3\\pi}{4}=-\\tfrac{\\sqrt2}{2}$.",
+      "The second angle is in Quadrant II, where cosine is negative — that minus sign is the only thing being tested.",
+      "Add over a common denominator: $\\dfrac{\\sqrt3}{2}-\\dfrac{\\sqrt2}{2}=\\dfrac{\\sqrt3-\\sqrt2}{2}$."],
+    note:"Subtracting $2\\pi$ once leaves $\\tfrac{13\\pi}{3}$ still off the circle. Keep subtracting; here it takes two revolutions.",
+    src:"Barron’s §8.3" },
+
+  { t:1,
+    prompt:"A wheel of radius $30$ cm turns at $45$ revolutions per minute. Give the linear speed of a point on the rim, exactly, in cm per second.",
+    math:"v=r\\omega=\\ ?",
+    ans:"45\\pi\\ \\text{cm/s}\\ (\\approx 141.4)",
+    work:[
+      "Convert the rate to radians per second first: $45\\ \\dfrac{\\text{rev}}{\\text{min}}\\cdot\\dfrac{2\\pi\\ \\text{rad}}{1\\ \\text{rev}}\\cdot\\dfrac{1\\ \\text{min}}{60\\ \\text{s}}=1.5\\pi$ rad/s.",
+      "Then $v=r\\omega=30\\cdot 1.5\\pi=45\\pi$ cm/s.",
+      "Units: cm $\\times$ rad/s gives cm/s, because a radian is a ratio of two lengths and carries no dimension."],
+    note:"$v=r\\omega$ holds only once $\\omega$ is in radians per unit time. Left in revolutions per minute it gives $1350$, which is off by $2\\pi\\cdot 60$.",
+    src:"CED 3.2 · angular speed" },
+
+  { t:1,
+    prompt:"The terminal side of $\\theta$ in standard position passes through the point shown. Find $\\tan\\theta$ and $\\csc\\theta$ exactly.",
+    math:"P\\left(\\sqrt7,\\,-3\\right)",
+    ans:"\\tan\\theta=-\\dfrac{3\\sqrt7}{7},\\quad \\csc\\theta=-\\tfrac43",
+    work:[
+      "First the distance, which is always positive: $r=\\sqrt{7+9}=\\sqrt{16}=4$.",
+      "$P$ is not on the unit circle, and it does not need to be — the ratios only ask for $x$, $y$ and $r$.",
+      "$\\tan\\theta=\\dfrac{y}{x}=\\dfrac{-3}{\\sqrt7}$, rationalised to $-\\dfrac{3\\sqrt7}{7}$. Quadrant IV, so tangent should be negative.",
+      "$\\csc\\theta=\\dfrac{r}{y}=\\dfrac{4}{-3}=-\\dfrac43$ — reciprocal of sine, so it is $r/y$, not $y/r$."],
+    note:"$\\sqrt7$ is not a tidy chord length, so this is not an angle you can name. Every question of this shape is answered from $x$, $y$ and $r$ alone.",
+    src:"Barron’s §8.8" },
+
+  { t:1,
+    prompt:"A sector has central angle $2$ radians and an arc length of $10$ cm. Give the radius and the area of the sector, exactly.",
+    ans:"r=5\\ \\text{cm},\\quad A=25\\ \\text{cm}^{2}",
+    work:[
+      "Arc length with the angle in radians is $s=r\\theta$, so $10=r\\cdot 2$ and $r=5$ cm.",
+      "Sector area is $A=\\tfrac12 r^{2}\\theta=\\tfrac12\\cdot 25\\cdot 2=25$ cm$^2$.",
+      "Both formulas assume radians. Substituting degrees gives an answer that is wrong by a factor of $180/\\pi$."],
+    note:"No factor of $2\\pi$ anywhere: these formulas are already in radians, which is the point of measuring angles that way.",
+    src:"CED 3.2 · arc length" },
+
+  { t:1,
+    prompt:"No calculator. $\\theta$ is in Quadrant II with $\\sin\\theta=\\frac13$. Give $\\cos\\theta$ and $\\tan\\theta$ exactly.",
+    math:"\\cos\\theta=\\ ?\\qquad \\tan\\theta=\\ ?",
+    ans:"\\cos\\theta=-\\tfrac{2\\sqrt2}{3},\\quad \\tan\\theta=-\\tfrac{\\sqrt2}{4}",
+    work:[
+      "Pythagorean identity: $\\cos^{2}\\theta=1-\\tfrac19=\\tfrac89$, so $\\cos\\theta=\\pm\\tfrac{2\\sqrt2}{3}$.",
+      "Quadrant II kills the positive root: cosine is negative there.",
+      "$\\tan\\theta=\\dfrac{\\sin\\theta}{\\cos\\theta}=\\dfrac{1/3}{-2\\sqrt2/3}=-\\dfrac{1}{2\\sqrt2}=-\\dfrac{\\sqrt2}{4}$.",
+      "Sanity check: tangent is negative in Quadrant II, and $\\tfrac{\\sqrt2}{4}\\approx 0.35$ is small, as it must be near the $y$-axis."],
+    note:"$\\tfrac13$ is not a special angle, so there is no reference angle to look up. The identity and the quadrant are the entire solution.",
+    src:"Barron’s §8.3" },
+
+  { t:1,
+    prompt:"$f$ is periodic with period $6$, and $f(x)=x^{2}-1$ on $0\\le x<6$. Find $f(14)$ and $f(-5)$.",
+    ans:"f(14)=3,\\qquad f(-5)=0",
+    work:[
+      "The period only lets you move the input by whole multiples of $6$; the function itself is only known on one window.",
+      "$f(14)=f(14-12)=f(2)=4-1=3$.",
+      "$f(-5)=f(-5+6)=f(1)=1-1=0$. Add periods until the input lands in $[0,6)$.",
+      "Working backwards from $14$ one period at a time is safer than dividing: $14\\div 6$ leaves a remainder of $2$, which is the same statement."],
+    note:"A period is a shift, not a formula. Both answers come from moving the input inside the window, never from evaluating $x^2-1$ at $14$.",
+    src:"Barron’s §8.1" },
+
+  { t:1,
+    prompt:"No calculator. Reduce both angles before multiplying.",
+    math:"\\cos\\!\\left(\\frac{19\\pi}{6}\\right)\\cdot\\sin\\!\\left(\\frac{11\\pi}{4}\\right)=",
+    ans:"-\\dfrac{\\sqrt6}{4}",
+    work:[
+      "$\\tfrac{19\\pi}{6}-2\\pi=\\tfrac{7\\pi}{6}$, which is Quadrant III, so $\\cos\\tfrac{7\\pi}{6}=-\\tfrac{\\sqrt3}{2}$.",
+      "$\\tfrac{11\\pi}{4}-2\\pi=\\tfrac{3\\pi}{4}$, Quadrant II, so $\\sin\\tfrac{3\\pi}{4}=\\tfrac{\\sqrt2}{2}$.",
+      "Multiply: $-\\tfrac{\\sqrt3}{2}\\cdot\\tfrac{\\sqrt2}{2}=-\\tfrac{\\sqrt6}{4}$. One sign from each angle; the product is negative."],
+    note:"Two different denominators, two different numbers of revolutions to subtract. Doing it once from memory is how one of the two lands in the wrong quadrant.",
+    src:"Barron’s §8.3" },
+
+  { t:2,
+    prompt:"The graph of $g$ is shown on $0\\le x\\le 24$. State the amplitude, the period and the midline, then write an equation for $g$.",
+    fig:{ xr:[0,24], yr:[-3.6,1.6], xticks:[0,4,8,12,16,20,24], yticks:[-3,-1,1], hline:[-1], curves:[{ f:x=>2*Math.cos(Math.PI*x/6) - 1, from:0, to:24, color:"#58c4dd" }] },
+    ans:"2,\\quad 12,\\quad y=-1,\\quad g(x)=2\\cos\\!\\left(\\tfrac{\\pi x}{6}\\right)-1",
+    work:[
+      "Read the extremes off the picture: maximum $1$, minimum $-3$. Amplitude is half the gap, $\\tfrac{1-(-3)}{2}=2$; midline is the average, $\\tfrac{1+(-3)}{2}=-1$.",
+      "One full cycle runs peak to peak, $x=0$ to $x=12$, so the period is $12$ and $b=\\tfrac{2\\pi}{12}=\\tfrac{\\pi}{6}$.",
+      "The curve starts at a maximum on the $y$-axis, which is exactly what cosine does with no phase shift — so no $c$ is needed.",
+      "Assemble: $g(x)=2\\cos\\left(\\tfrac{\\pi x}{6}\\right)-1$. A sine here would force a shift of $3$ units and one more chance to be wrong."],
+    note:"Amplitude is half the peak-to-trough distance, not the distance itself. And a cosine that starts at a peak needs no shift, however tempting one looks.",
+    src:"Barron’s §8.5–8.6" },
+
+  { t:2,
+    prompt:"Mean monthly maximum temperature for a town, by month number $m$. Write a sine model $T(m)=a\\sin\\big(b(m-c)\\big)+d$, and say where each constant came from.",
+    table:{ small:true, head:["$m$","1","2","3","4","5","6","7","8","9","10","11","12"], rows:[["$T$","28","27","25.5","22","18.5","16","15","16","18","21.5","24","26"]] },
+    ans:"T(m)=6.5\\sin\\!\\left(\\tfrac{\\pi}{6}(m-10)\\right)+21.5",
+    work:[
+      "Extremes: $28$ in month $1$, $15$ in month $7$. Amplitude $a=\\tfrac{28-15}{2}=6.5$.",
+      "Midline $d=\\tfrac{28+15}{2}=21.5$, computed before the shift — the shift is read off the midline, not guessed.",
+      "The cycle repeats every $12$ months, so $\\tfrac{2\\pi}{b}=12$ and $b=\\tfrac{\\pi}{6}$.",
+      "A sine begins on its midline and rises. The data hits $21.5$ in month $10$ and is climbing toward the January peak, so $c=10$.",
+      "Check month $1$: $6.5\\sin\\left(\\tfrac{\\pi}{6}(-9)\\right)+21.5=6.5(1)+21.5=28$."],
+    note:"The curve also crosses the midline on the way down, between April and May, and a model built on that crossing needs a negative amplitude. Read the direction of travel, not just the value.",
+    src:"Barron’s Table 8.12" },
+
+  { t:2,
+    prompt:"The tide above mean sea level is $h(t)=4\\sin\\!\\left(\\frac{\\pi t}{6}\\right)$ metres, $t$ hours after midnight. A ship needs at least $2$ m of water. Give every interval that day when it can cross.",
+    fig:{ xr:[0,24], yr:[-4.6,4.6], xticks:[0,4,8,12,16,20,24], yticks:[-4,-2,2,4], hline:[2], curves:[{ f:x=>4*Math.sin(Math.PI*x/6), from:0, to:24, color:"#b07fd0" }] },
+    ans:"t\\in[1,5]\\ \\cup\\ [13,17]",
+    work:[
+      "An inequality on a periodic function: solve the equation first, then decide which side of the solutions satisfies the inequality.",
+      "$4\\sin\\tfrac{\\pi t}{6}\\ge 2\\Rightarrow\\sin\\tfrac{\\pi t}{6}\\ge\\tfrac12$, so $\\tfrac{\\pi t}{6}\\in\\left[\\tfrac{\\pi}{6},\\tfrac{5\\pi}{6}\\right]$ and $t\\in[1,5]$.",
+      "Sine repeats every $12$ hours here, so add one period: $[13,17]$. The dashed line is the $2$ m mark, and the curve is above it exactly there.",
+      "Nothing else in $[0,24]$ reaches $2$ m, so those two intervals are the whole answer."],
+    note:"The answer is intervals, not four numbers. Writing $t=1,5,13,17$ is the shape of answer that loses everything after the first mark.",
+    src:"Barron’s §8.7 tide" },
+
+  { t:2,
+    prompt:"A carriage sits at its highest point, $120$ ft, at $t=0$. It falls to a low of $20$ ft, and is back at the top at $t=8$ s, one complete bounce. Write $H(t)$.",
+    math:"H(t)=\\ ?",
+    ans:"H(t)=50\\cos\\!\\left(\\tfrac{\\pi t}{4}\\right)+70",
+    work:[
+      "Amplitude is half the travel: $\\tfrac{120-20}{2}=50$. Midline is the average: $\\tfrac{120+20}{2}=70$.",
+      "One bounce of $8$ s is one period, so $b=\\tfrac{2\\pi}{8}=\\tfrac{\\pi}{4}$.",
+      "At $t=0$ the carriage is at the maximum, and cosine is at its maximum at $0$ — no phase shift, no reflection.",
+      "Assemble, then check the bottom: $H(4)=50(-1)+70=20$."],
+    note:"Sine is not wrong in principle, but it needs $H=50\\sin\\left(\\tfrac{\\pi}{4}(t-2)\\right)+70$. A missing shift of $2$ s is a wrong model, not a different form.",
+    src:"CED Q24" },
+
+  { t:2,
+    prompt:"State the amplitude, the period, the phase shift, the midline and the range.",
+    math:"y=-3\\sin(2x+\\pi)+1",
+    ans:"3,\\quad \\pi,\\quad \\tfrac{\\pi}{2}\\ \\text{left},\\quad y=1,\\quad [-2,4]",
+    work:[
+      "Factor the $2$ out of the input first: $2x+\\pi=2\\left(x+\\tfrac{\\pi}{2}\\right)$. Nothing else can be read until that is done.",
+      "Amplitude is $|a|=3$ — the minus sign reflects the curve over its midline, it does not shrink the amplitude.",
+      "Period $=\\tfrac{2\\pi}{b}=\\tfrac{2\\pi}{2}=\\pi$. The $+\\tfrac{\\pi}{2}$ inside shifts left; the $+1$ outside lifts the midline to $y=1$.",
+      "Range is the midline give or take the amplitude: $1-3$ to $1+3$, so $[-2,4]$."],
+    note:"Left unfactored, the phase shift reads as $\\pi$. Factoring first is worth a mark on every transformation question in the unit.",
+    src:"Barron’s §8.6" },
+
+  { t:2,
+    prompt:"Visitor numbers at a resort rise and fall through the year: a maximum of $10{,}000$ in month $3$ and a minimum of $4{,}000$ in month $9$. Write a sine model in the month number $t$.",
+    ans:"y(t)=3000\\sin\\!\\left(\\tfrac{\\pi t}{6}\\right)+7000",
+    work:[
+      "Amplitude $=\\tfrac{10000-4000}{2}=3000$; midline $=\\tfrac{10000+4000}{2}=7000$.",
+      "Maximum month $3$ to minimum month $9$ is half a cycle, so a full cycle is $12$ months and $b=\\tfrac{2\\pi}{12}=\\tfrac{\\pi}{6}$.",
+      "Test the unshifted sine: $3000\\sin\\left(\\tfrac{\\pi\\cdot 3}{6}\\right)+7000=3000(1)+7000=10{,}000$. It already peaks at month $3$, so $c=0$.",
+      "The model is therefore $y=3000\\sin\\left(\\tfrac{\\pi t}{6}\\right)+7000$; check the minimum at month $9$: $3000(-1)+7000=4000$."],
+    note:"The phase shift is worth checking rather than assuming. Here it comes out as zero, which is the one case where a shift hides itself.",
+    src:"Barron’s §8.7 Fig 8.48" },
+
+  { t:2,
+    prompt:"Minutes of daylight are modelled by $D(t)=160\\cos\\!\\left(\\frac{2\\pi}{365}(t-172)\\right)+729$ for $1\\le t\\le 365$. Describe the behaviour of $D$ on day $150$.",
+    ans:"\\text{increasing at a decreasing rate}",
+    work:[
+      "The largest daylight is at $t=172$, where the cosine equals $1$ — that is the middle of June, as expected.",
+      "Day $150$ is before that peak, so $D$ is still rising. Two things are needed, not one: increasing, and how the increase is changing.",
+      "A cosine slows as it approaches its maximum. On day $80$, near the midline, $D$ rises by about $2.7$ minutes a day; on day $150$, near the peak, it rises by about $1.0$. Rising, but by less each day.",
+      "So $D^{\\prime}>0$ while $D$ is concave down: increasing at a decreasing rate."],
+    note:"“Increasing” alone is half the answer, and it is the half everyone gets. The other half comes from where day $150$ sits relative to the peak.",
+    src:"CED Q22" },
+
+  { t:2,
+    prompt:"On $0\\le x\\le 2\\pi$, give the interval where $\\sin x$ is decreasing and $\\cos x$ is increasing at the same time.",
+    ans:"\\left(\\pi,\\tfrac{3\\pi}{2}\\right)",
+    work:[
+      "$\\sin x$ decreases from $x=\\tfrac{\\pi}{2}$ to $x=\\tfrac{3\\pi}{2}$.",
+      "$\\cos x$ increases from $x=\\pi$ to $x=2\\pi$.",
+      "The overlap of those two intervals is $\\left(\\pi,\\tfrac{3\\pi}{2}\\right)$: sine is falling through $0$ to $-1$ while cosine is climbing out of $-1$.",
+      "A sketch of both curves on one set of axes shows exactly one region where the sine falls and the cosine rises."],
+    note:"Two conditions means two intervals and an intersection. Answering with one of the two intervals is the standard miss.",
+    src:"Barron’s §8.5" },
+
+  { t:2,
+    prompt:"Write a cosine equation with amplitude $2$, period $6$, midline $y=-1$, whose graph has a minimum at $x=0$.",
+    math:"y=\\ ?",
+    ans:"y=-2\\cos\\!\\left(\\tfrac{\\pi x}{3}\\right)-1",
+    work:[
+      "Period $6$ gives $b=\\tfrac{2\\pi}{6}=\\tfrac{\\pi}{3}$; amplitude $2$; midline $-1$ ends the equation at $y=\\pm2\\cos\\left(\\tfrac{\\pi x}{3}\\right)-1$.",
+      "A plain cosine starts at its maximum, so it is the wrong choice here: the curve starts at a minimum.",
+      "The minus sign reflects it, which puts the minimum at $x=0$: $-2\\cos(0)-1=-3$.",
+      "Check the top: at $x=3$, $-2\\cos(\\pi)-1=2-1=1$, so the range is $[-3,1]$ as the amplitude and midline require."],
+    note:"“Starts at a minimum” is the reflection test. The last variable to decide is the sign of $a$, and it is decided by that one fact.",
+    src:"Barron’s §8.6" },
+
+  { t:2,
+    prompt:"A sinusoidal function has range $[-3,5]$ and period $8$. Write two equations for it of the form $y=a\\sin(bx)+d$ — one with $a>0$ and one with $a<0$.",
+    ans:"y=4\\sin\\!\\left(\\tfrac{\\pi x}{4}\\right)+1\\ \\text{ and }\\ y=-4\\sin\\!\\left(\\tfrac{\\pi x}{4}\\right)+1",
+    work:[
+      "Midline is the midpoint of the range: $d=\\tfrac{-3+5}{2}=1$.",
+      "Amplitude is half the height of the range: $|a|=\\tfrac{5-(-3)}{2}=4$.",
+      "Period $8$ gives $b=\\tfrac{2\\pi}{8}=\\tfrac{\\pi}{4}$.",
+      "Both signs of $a$ produce the same range, midline and period; they differ only in whether the curve leaves the midline upward or downward. Nothing in the question fixes that, which is why two answers are asked for."],
+    note:"Range and period determine $|a|$, $b$ and $d$ — never the sign of $a$. A graph or a starting direction is what fixes the sign.",
+    src:"Barron’s §8.5–8.6" },
+
+  { t:3,
+    prompt:"On $[0,\\pi]$, give the vertical asymptote and the $x$-intercept of the graph.",
+    math:"y=\\tan\\!\\left(\\theta-\\tfrac{\\pi}{4}\\right)",
+    ans:"x=\\tfrac{3\\pi}{4};\\qquad x=\\tfrac{\\pi}{4}",
+    work:[
+      "Tangent is undefined where its argument is an odd multiple of $\\tfrac{\\pi}{2}$: $\\theta-\\tfrac{\\pi}{4}=\\tfrac{\\pi}{2}$ gives $\\theta=\\tfrac{3\\pi}{4}$.",
+      "Tangent is zero where its argument is zero: $\\theta-\\tfrac{\\pi}{4}=0$, so $\\theta=\\tfrac{\\pi}{4}$.",
+      "Both are the parent features shifted right by $\\tfrac{\\pi}{4}$: the asymptote from $\\tfrac{\\pi}{2}$, the intercept from $0$."],
+    note:"The shift moves the asymptotes with the curve. Solving the two equations is faster than remembering where the features land.",
+    src:"Barron’s Ch. 8 Q8" },
+
+  { t:3,
+    prompt:"State the period, the phase shift, the first positive vertical asymptote, and the $x$-value where the branch crosses its own midline.",
+    math:"y=2\\tan\\!\\big(3\\left(x-\\tfrac{\\pi}{4}\\right)\\big)+1",
+    ans:"\\tfrac{\\pi}{3},\\quad \\tfrac{\\pi}{4}\\ \\text{right},\\quad x=\\tfrac{5\\pi}{12},\\quad x=\\tfrac{\\pi}{4}",
+    work:[
+      "The period of tangent is $\\tfrac{\\pi}{b}$, not $\\tfrac{2\\pi}{b}$: here $\\tfrac{\\pi}{3}$.",
+      "The $-\\tfrac{\\pi}{4}$ inside is a shift right by $\\tfrac{\\pi}{4}$. The $+1$ moves the midline to $y=1$ and never moves an asymptote.",
+      "Asymptote: $3\\left(x-\\tfrac{\\pi}{4}\\right)=\\tfrac{\\pi}{2}\\Rightarrow x-\\tfrac{\\pi}{4}=\\tfrac{\\pi}{6}\\Rightarrow x=\\tfrac{5\\pi}{12}$.",
+      "The midline crossing is where tangent itself is zero: $x-\\tfrac{\\pi}{4}=0$, so $x=\\tfrac{\\pi}{4}$."],
+    note:"Tangent\\u2019s period is $\\pi$ before any dilation. Using $\\tfrac{2\\pi}{b}$ halves every tangent period you write.",
+    src:"Barron’s §8.8" },
+
+  { t:3,
+    prompt:"Solve on $0\\le x<2\\pi$.",
+    math:"1+3\\sec x=-5",
+    ans:"x=\\tfrac{2\\pi}{3},\\ \\tfrac{4\\pi}{3}",
+    work:[
+      "Isolate the reciprocal function before converting: $3\\sec x=-6$, so $\\sec x=-2$.",
+      "Reciprocate: $\\cos x=-\\tfrac12$. Inverting turns the question into one about cosine, where the picture is familiar.",
+      "Cosine is negative in II and III and the reference angle is $\\tfrac{\\pi}{3}$, so $x=\\pi-\\tfrac{\\pi}{3}$ and $x=\\pi+\\tfrac{\\pi}{3}$.",
+      "That gives $\\tfrac{2\\pi}{3}$ and $\\tfrac{4\\pi}{3}$; both are below $2\\pi$."],
+    note:"$\\sec x=-2$ is a fine halfway answer and worth nothing. Also, $-2$ is a legal secant value — the bound $|{\\cdot}|\\le 1$ applies to cosine, not secant.",
+    src:"CED Q15" },
+
+  { t:3,
+    prompt:"Exact value, no calculator.",
+    math:"\\tan\\!\\left(\\arccos\\!\\left(-\\tfrac{\\sqrt3}{2}\\right)\\right)=",
+    ans:"-\\dfrac{\\sqrt3}{3}",
+    work:[
+      "Work inside out. $\\arccos$ returns an angle in $[0,\\pi]$, and the only such angle with cosine $-\\tfrac{\\sqrt3}{2}$ is $\\tfrac{5\\pi}{6}$.",
+      "Now take the tangent: reference angle $\\tfrac{\\pi}{6}$, in Quadrant II, where tangent is negative.",
+      "$\\tan\\tfrac{\\pi}{6}=\\tfrac{\\sqrt3}{3}$, so the value is $-\\tfrac{\\sqrt3}{3}$."],
+    note:"$-\\tfrac{\\pi}{6}$ has the same cosine but sits outside the arccosine range. That restriction is the whole question.",
+    src:"Barron’s §8.9" },
+
+  { t:3,
+    prompt:"State the domain and the range.",
+    math:"y=\\arccos\\!\\left(\\tfrac{x}{2}\\right)",
+    ans:"[-2,2];\\qquad [0,\\pi]",
+    work:[
+      "The inner argument has to be in the domain of $\\arccos$: $-1\\le\\tfrac{x}{2}\\le 1$, so $-2\\le x\\le 2$.",
+      "The output of arccosine is always an angle in $[0,\\pi]$. That range is fixed by the definition, and $\\tfrac{x}{2}$ does not touch it.",
+      "So the inside scaling narrows the domain and leaves the range alone. Anything multiplying the outside would do the opposite."],
+    note:"The inside changes the domain; only the outside changes the range. Swapping those two is the standard error.",
+    src:"Barron’s Table 8.15" },
+
+  { t:3,
+    prompt:"State the period, the equations of all vertical asymptotes, and the range.",
+    math:"y=-2\\sec\\!\\left(\\tfrac{\\pi x}{2}\\right)+1",
+    ans:"4;\\quad x=1+2k;\\quad (-\\infty,-1]\\cup[3,\\infty)",
+    work:[
+      "Secant has the period of cosine: $\\tfrac{2\\pi}{\\pi/2}=4$.",
+      "Asymptotes are where the cosine is zero: $\\tfrac{\\pi x}{2}=\\tfrac{\\pi}{2}+k\\pi\\Rightarrow x=1+2k$.",
+      "The range of secant is $(-\\infty,-1]\\cup[1,\\infty)$. Multiplying by $-2$ flips both rays: $(-\\infty,-2]\\cup[2,\\infty)$.",
+      "Adding $1$ lifts both pieces: $(-\\infty,-1]\\cup[3,\\infty)$. The gap between $-1$ and $3$ is genuinely empty."],
+    note:"A negative multiplier swaps which ray carries the local maximum. One test point, $y(0)=-1$, settles the picture in ten seconds.",
+    src:"Barron’s §8.11" },
+
+  { t:3,
+    prompt:"The terminal side of $\\theta$ passes through $(-5,\\,12)$. Give $\\tan\\theta$ and state the quadrant.",
+    math:"\\tan\\theta=\\ ?",
+    ans:"\\tan\\theta=-\\tfrac{12}{5},\\quad \\text{Quadrant II}",
+    work:[
+      "$x=-5$ and $y=12$, so $\\tan\\theta=\\dfrac{y}{x}=\\dfrac{12}{-5}=-\\dfrac{12}{5}$.",
+      "The tangent is a ratio of coordinates, so its sign is decided once: negative $x$ with positive $y$.",
+      "Positive $y$, negative $x$ is Quadrant II. The distance $r=13$ is not needed for a tangent, only for sine and cosine."],
+    note:"The quadrant is the question. $-\\tfrac{12}{5}$ is what a sign slip in Quadrant IV would give as well, and there sine is negative — so the quadrant is the only way to tell them apart.",
+    src:"Barron’s §8.8" },
+
+  { t:3,
+    prompt:"Write as an algebraic expression in $x$, with no trigonometry left, and give the domain.",
+    math:"\\sin\\!\\big(\\arctan x\\big)=",
+    ans:"\\dfrac{x}{\\sqrt{1+x^{2}}},\\quad x\\in\\mathbb{R}",
+    work:[
+      "Let $\\theta=\\arctan x$. That means $\\tan\\theta=\\tfrac{x}{1}$, so a right triangle has opposite $x$ and adjacent $1$.",
+      "Pythagoras: the hypotenuse is $\\sqrt{1+x^{2}}$, which is positive for every $x$.",
+      "$\\sin\\theta=\\dfrac{x}{\\sqrt{1+x^{2}}}$. It is negative for negative $x$, and that is correct — $\\arctan$ returns a Quadrant IV angle there."],
+    note:"$\\arctan$ returns an angle in $\\left(-\\tfrac{\\pi}{2},\\tfrac{\\pi}{2}\\right)$, so the cosine on the bottom is always positive and no $\\pm$ appears. The $\\pm$ belongs to $\\arcsin$, not here.",
+    src:"Barron’s Table 8.24" },
+
+  { t:3,
+    prompt:"State the period, the vertical asymptotes on $[0,2\\pi]$, and the range.",
+    math:"y=3\\csc x+1",
+    ans:"2\\pi;\\quad x=0,\\pi,2\\pi;\\quad (-\\infty,-2]\\cup[4,\\infty)",
+    work:[
+      "Cosecant has the period of sine: $2\\pi$.",
+      "Asymptotes sit where $\\sin x=0$: $x=k\\pi$, so $x=0,\\pi,2\\pi$ on the closed interval.",
+      "Range of $\\csc$ is $(-\\infty,-1]\\cup[1,\\infty)$. Times $3$: $(-\\infty,-3]\\cup[3,\\infty)$.",
+      "Add $1$: $(-\\infty,-2]\\cup[4,\\infty)$. The gap $(-2,4)$ is empty — no input produces those heights."],
+    note:"The shift moves the range but never the asymptotes. Every one of these questions separates the horizontal features (period, asymptotes) from the vertical ones (range, midline).",
+    src:"Barron’s §8.11" },
+
+  { t:3,
+    prompt:"Exact value, no calculator. Work inside out.",
+    math:"\\sin^{-1}\\!\\left(\\cos\\frac{2\\pi}{3}\\right)=",
+    ans:"-\\dfrac{\\pi}{6}",
+    work:[
+      "Inside first: $\\cos\\tfrac{2\\pi}{3}=-\\tfrac12$, since $\\tfrac{2\\pi}{3}$ is in Quadrant II.",
+      "Now $\\arcsin\\left(-\\tfrac12\\right)$: the angle with sine $-\\tfrac12$ in the arcsin range $\\left[-\\tfrac{\\pi}{2},\\tfrac{\\pi}{2}\\right]$ is $-\\tfrac{\\pi}{6}$.",
+      "It is not $\\tfrac{7\\pi}{6}$ or $\\tfrac{11\\pi}{6}$, even though both have sine $-\\tfrac12$: the range of arcsine stops at $\\pm\\tfrac{\\pi}{2}$."],
+    note:"The inner value is negative and the outer function is arcsine, so the answer must land in Quadrant IV. Any answer past $\\tfrac{\\pi}{2}$ in either direction is out of range.",
+    src:"Barron’s §8.9" },
+
+  { t:4,
+    prompt:"Solve on $0\\le x\\le 2\\pi$, exact values only.",
+    math:"\\sqrt2\\cos\\!\\left(x-\\tfrac{3\\pi}{4}\\right)+1=0",
+    ans:"x=0,\\ \\tfrac{3\\pi}{2},\\ 2\\pi",
+    work:[
+      "Isolate the cosine: $\\cos\\left(x-\\tfrac{3\\pi}{4}\\right)=-\\tfrac{1}{\\sqrt2}=-\\tfrac{\\sqrt2}{2}$.",
+      "On the full circle the cosine equals $-\\tfrac{\\sqrt2}{2}$ at $\\tfrac{3\\pi}{4}+2k\\pi$ and at $\\tfrac{5\\pi}{4}+2k\\pi$.",
+      "The argument $x-\\tfrac{3\\pi}{4}$ runs from $-\\tfrac{3\\pi}{4}$ to $\\tfrac{5\\pi}{4}$ on $[0,2\\pi]$, so three copies of a solution are in play: $\\tfrac{3\\pi}{4}$, $\\tfrac{5\\pi}{4}$ and $\\tfrac{5\\pi}{4}-2\\pi=-\\tfrac{3\\pi}{4}$.",
+      "Add $\\tfrac{3\\pi}{4}$ to each: $x=\\tfrac{3\\pi}{2}$, $x=2\\pi$, $x=0$. Check the last: $\\sqrt2\\cos\\left(-\\tfrac{3\\pi}{4}\\right)+1=\\sqrt2\\left(-\\tfrac{\\sqrt2}{2}\\right)+1=0$."],
+    note:"Two branches, then solve each for $x$ — not for the argument. Two of the three answers sit on the closed endpoints, which is exactly where they get dropped.",
+    src:"Barron’s §8.10" },
+
+  { t:4,
+    prompt:"Find every $\\theta$ with $-\\pi\\le\\theta\\le\\pi$ satisfying both inequalities at once.",
+    math:"2\\cos\\theta>-1\\quad\\text{and}\\quad 2\\sin\\theta>\\sqrt3",
+    ans:"\\theta\\in\\left(\\tfrac{\\pi}{3},\\tfrac{2\\pi}{3}\\right)",
+    work:[
+      "Each inequality gives its own interval, and the answer is the intersection — so solve them separately first.",
+      "$\\sin\\theta>\\tfrac{\\sqrt3}{2}$ on $[-\\pi,\\pi]$ leaves $\\left(\\tfrac{\\pi}{3},\\tfrac{2\\pi}{3}\\right)$: sine only clears that bar near the top of the circle.",
+      "$\\cos\\theta>-\\tfrac12$ on $[-\\pi,\\pi]$ leaves $\\left(-\\tfrac{2\\pi}{3},\\tfrac{2\\pi}{3}\\right)$: everything to the right of the line $x=-\\tfrac12$.",
+      "The first interval sits wholly inside the second, so the overlap is $\\left(\\tfrac{\\pi}{3},\\tfrac{2\\pi}{3}\\right)$."],
+    note:"Two solution sets, then one intersection. Answering with the wider interval means the second inequality was never applied — and it is the binding one.",
+    src:"CED Q18" },
+
+  { t:4,
+    prompt:"Exact value, no calculator, no decimals.",
+    math:"\\cos\\!\\left(\\frac{7\\pi}{12}\\right)=",
+    ans:"\\dfrac{\\sqrt2-\\sqrt6}{4}",
+    work:[
+      "$\\tfrac{7\\pi}{12}$ is not on the unit circle, so split it into two angles that are: $\\tfrac{\\pi}{3}+\\tfrac{\\pi}{4}=\\tfrac{4\\pi}{12}+\\tfrac{3\\pi}{12}$.",
+      "Cosine sum identity: $\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$ — minus, because it is a sum.",
+      "Substitute: $\\tfrac12\\cdot\\tfrac{\\sqrt2}{2}-\\tfrac{\\sqrt3}{2}\\cdot\\tfrac{\\sqrt2}{2}=\\dfrac{\\sqrt2}{4}-\\dfrac{\\sqrt6}{4}$.",
+      "The answer has to be negative, since $\\tfrac{7\\pi}{12}$ is in Quadrant II — and it is, because $\\sqrt2<\\sqrt6$."],
+    note:"A positive answer means a sign went missing in the identity. The quadrant check costs two seconds and catches it.",
+    src:"Barron’s §8.12" },
+
+  { t:4,
+    prompt:"$\\alpha=\\frac{\\pi}{6}$ and $\\beta=\\arccos\\frac35$. Exact value.",
+    math:"\\sec(\\alpha-\\beta)=\\ ?",
+    ans:"\\dfrac{10}{3\\sqrt3+4}",
+    work:[
+      "Decode $\\beta$ first: $\\cos\\beta=\\tfrac35$ with $\\beta$ in Quadrant I, so the $3$-$4$-$5$ triangle gives $\\sin\\beta=\\tfrac45$.",
+      "Difference identity for cosine: $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$ — plus, this time.",
+      "$=\\tfrac{\\sqrt3}{2}\\cdot\\tfrac35+\\tfrac12\\cdot\\tfrac45=\\dfrac{3\\sqrt3}{10}+\\dfrac{4}{10}=\\dfrac{3\\sqrt3+4}{10}$.",
+      "Secant is the reciprocal: $\\dfrac{10}{3\\sqrt3+4}$."],
+    note:"The question asks for secant, so the cosine is the midpoint and not the answer. And $\\cos(\\alpha-\\beta)$ carries a plus, unlike $\\cos(\\alpha+\\beta)$.",
+    src:"Barron’s §8.12" },
+
+  { t:4,
+    prompt:"$x$ and $y$ are acute, with $\\cos x=\\frac{12}{13}$ and $\\sin y=\\frac45$. Exact value.",
+    math:"\\sin(x-y)=\\ ?",
+    ans:"-\\tfrac{33}{65}",
+    work:[
+      "Both angles are acute, so both ratios are positive: $\\sin x=\\tfrac{5}{13}$ and $\\cos y=\\tfrac35$, from the two right triangles.",
+      "Difference identity: $\\sin(x-y)=\\sin x\\cos y-\\cos x\\sin y$.",
+      "$=\\tfrac{5}{13}\\cdot\\tfrac35-\\tfrac{12}{13}\\cdot\\tfrac45=\\tfrac{15}{65}-\\tfrac{48}{65}=-\\tfrac{33}{65}$.",
+      "Negative is correct: $x\\approx 22.6^\\circ$ and $y\\approx 53.1^\\circ$, so $x-y$ really is negative."],
+    note:"The sign feels wrong to most students, who then flip it. Since $x<y$ here, a negative sine is the only possible answer.",
+    src:"Barron’s Ch. 8 Q10" },
+
+  { t:4,
+    prompt:"Write as a single trigonometric function of $2x$, with no exponents left.",
+    math:"\\sin^{4}x-\\cos^{4}x=",
+    ans:"-\\cos(2x)",
+    work:[
+      "Read it as a difference of squares: $\\left(\\sin^2x-\\cos^2x\\right)\\left(\\sin^2x+\\cos^2x\\right)$.",
+      "The second factor is the Pythagorean identity, so it is $1$.",
+      "The first factor is $\\cos(2x)$ with the opposite sign, since $\\cos 2x=\\cos^2x-\\sin^2x$.",
+      "So the expression equals $-\\cos(2x)$."],
+    note:"The factoring is the whole idea, and it settles the sign too: near $x=0$ the expression is negative, so the answer cannot be $+\\cos 2x$.",
+    src:"Barron’s §8.12" },
+
+  { t:4,
+    prompt:"Solve on $0\\le x<2\\pi$. Give the exact solutions exactly, and the others to three decimal places.",
+    math:"\\tan^{2}x=\\tan x+2",
+    ans:"x=\\tfrac{3\\pi}{4},\\ \\tfrac{7\\pi}{4},\\ \\arctan 2,\\ \\pi+\\arctan 2\\ (\\approx 1.107,\\ 4.249)",
+    work:[
+      "Move everything to one side and factor as a quadratic in $\\tan x$: $\\tan^{2}x-\\tan x-2=0\\Rightarrow(\\tan x-2)(\\tan x+1)=0$.",
+      "$\\tan x=-1$: reference angle $\\tfrac{\\pi}{4}$, tangent negative in II and IV, so $x=\\tfrac{3\\pi}{4}$ and $\\tfrac{7\\pi}{4}$.",
+      "$\\tan x=2$: not a special value, so $x=\\arctan 2\\approx 1.107$. Tangent is also positive in Quadrant III, so add $\\pi$: $x\\approx 4.249$.",
+      "Four solutions in total. Both branches of each equation have to be checked against $[0,2\\pi)$ separately."],
+    note:"Two equations, each with two quadrants. Three answers means one branch was dropped, and the $\\pi$-period of tangent is what makes the fourth easy to forget.",
+    src:"Barron’s §8.10" },
+
+  { t:4,
+    prompt:"Solve, giving every real solution.",
+    math:"\\sqrt3\\sin x=\\cos x",
+    ans:"x=\\tfrac{\\pi}{6}+k\\pi,\\ k\\in\\mathbb{Z}",
+    work:[
+      "Divide both sides by $\\cos x$: $\\sqrt3\\tan x=1$, so $\\tan x=\\tfrac{1}{\\sqrt3}$.",
+      "The reference angle is $\\tfrac{\\pi}{6}$, and tangent is positive in Quadrants I and III.",
+      "Those two solutions are $\\pi$ apart, which is tangent\\u2019s period — so they collapse into one family: $x=\\tfrac{\\pi}{6}+k\\pi$.",
+      "Dividing by $\\cos x$ assumes $\\cos x\\ne 0$; if $\\cos x=0$ then $\\sin x=\\pm1$ and the equation fails, so no solutions were lost."],
+    note:"Tangent solutions never need two families — writing $\\tfrac{\\pi}{6}+2k\\pi$ and $\\tfrac{7\\pi}{6}+2k\\pi$ is not wrong, but it hides that the period is $\\pi$.",
+    src:"Barron’s §8.10" },
+
+  { t:4,
+    prompt:"$\\sin\\alpha=\\frac34$. Find $\\cos(2\\alpha)$ exactly.",
+    math:"\\cos(2\\alpha)=\\ ?",
+    ans:"-\\tfrac18",
+    work:[
+      "Three versions of the double-angle identity are available; pick the one that uses only what you were given.",
+      "$\\cos(2\\alpha)=1-2\\sin^{2}\\alpha$ needs nothing but the sine: $=1-2\\left(\\tfrac34\\right)^{2}=1-\\tfrac{18}{16}$.",
+      "$1-\\tfrac98=-\\tfrac18$.",
+      "The quadrant of $\\alpha$ never enters. Using $\\cos^{2}\\alpha-\\sin^{2}\\alpha$ instead would have required $\\cos\\alpha$, which is not determined."],
+    note:"Choosing the wrong form of the double angle is what turns a one-line question into an impossible one: $\\cos\\alpha=\\pm\\tfrac{\\sqrt7}{4}$ and the question does not say which.",
+    src:"Barron’s §8.12" },
+
+  { t:4,
+    prompt:"Solve on $0\\le x\\le 2\\pi$, exactly.",
+    math:"\\cos\\!\\left(2x+\\tfrac{\\pi}{4}\\right)<\\tfrac12",
+    ans:"\\left(\\tfrac{\\pi}{24},\\tfrac{17\\pi}{24}\\right)\\cup\\left(\\tfrac{25\\pi}{24},\\tfrac{41\\pi}{24}\\right)",
+    work:[
+      "Let $u=2x+\\tfrac{\\pi}{4}$. As $x$ runs over $[0,2\\pi]$, $u$ runs over $\\left[\\tfrac{\\pi}{4},\\tfrac{17\\pi}{4}\\right]$.",
+      "$\\cos u<\\tfrac12$ on $\\left(\\tfrac{\\pi}{3}+2k\\pi,\\ \\tfrac{5\\pi}{3}+2k\\pi\\right)$ — everything except the arc near the top of the circle.",
+      "$k=0$ gives $u\\in\\left(\\tfrac{\\pi}{3},\\tfrac{5\\pi}{3}\\right)$, so $x\\in\\left(\\tfrac{\\pi}{24},\\tfrac{17\\pi}{24}\\right)$ after subtracting $\\tfrac{\\pi}{4}$ and halving.",
+      "$k=1$ gives $u\\in\\left(\\tfrac{7\\pi}{3},\\tfrac{11\\pi}{3}\\right)$, which is still inside the $u$-window, so $x\\in\\left(\\tfrac{25\\pi}{24},\\tfrac{41\\pi}{24}\\right)$. The $k=-1$ copy falls outside."],
+    note:"Barron’s own solution stops after the first interval. The window is wider than one period, so a second copy of the inequality is in range — and on an exam that is a mark.",
+    src:"Barron’s §8.10 extended" },
+
+  { t:5,
+    prompt:"For $r=f(\\theta)=-1+\\sin\\theta$ with $0<\\theta<\\tfrac{\\pi}{2}$: are the points above or below the horizontal axis, and are they getting closer to the origin or farther away?",
+    ans:"\\text{below the axis; closer to the origin}",
+    work:[
+      "On that interval $\\sin\\theta$ runs from $0$ to $1$, so $r$ runs from $-1$ to $0$ and stays negative.",
+      "A negative radius plots on the opposite ray. The angle is in Quadrant I, so the point lands in Quadrant III — below the horizontal axis.",
+      "Distance from the origin is $|r|$, which falls from $1$ to $0$. The points are closing on the pole."],
+    note:"Two separate reads: the sign of $r$ decides the side of the pole, $|r|$ decides the distance. Treating $r$ as the distance is what makes this hard.",
+    src:"CED Q19 · §9.3" },
+
+  { t:5,
+    prompt:"For $r=2+4\\cos\\theta$ on $0\\le\\theta<2\\pi$: at which $\\theta$ does the curve pass through the pole, does it have an inner loop, and where does that loop cross the positive $x$-axis?",
+    fig:{ xr:[-4.4,7], yr:[-4.4,4.4], xticks:[-4,-2,2,4,6], yticks:[-4,-2,2,4], curves:[{ polar:true, f:th=>2+4*Math.cos(th), from:0, to:2*Math.PI, color:"#b07fd0" }] },
+    ans:"\\theta=\\tfrac{2\\pi}{3},\\ \\tfrac{4\\pi}{3};\\quad \\text{yes, an inner loop};\\quad (2,0)",
+    work:[
+      "The pole is $r=0$: solve $2+4\\cos\\theta=0\\Rightarrow\\cos\\theta=-\\tfrac12\\Rightarrow\\theta=\\tfrac{2\\pi}{3},\\tfrac{4\\pi}{3}$.",
+      "Between those angles $r$ is negative, so those points are plotted on the opposite ray and trace a second, smaller loop inside the big one. It exists because the constant $2$ is smaller than the $4$ that swings $r$ through zero.",
+      "On the inner loop, the far side is $r$ at its most negative: $r=-2$ when $\\theta=\\pi$. A radius of $-2$ at angle $\\pi$ is the point $(2,0)$.",
+      "The point farthest from the origin is $r=6$ at $\\theta=0$, which is $(6,0)$."],
+    note:"A sketch does not answer the first part; $r=0$ has to be solved. And the inner loop crosses the positive $x$-axis, not the negative one, because a negative radius at $\\pi$ flips to the right.",
+    src:"Barron’s §9.2 · CED 3.14" },
+
+  { t:5,
+    prompt:"For $r=4-2\\sin\\theta$, find the average rate of change of $r$ with respect to $\\theta$ on $\\left[0,\\tfrac{\\pi}{2}\\right]$, then on $\\left[\\tfrac{\\pi}{2},\\pi\\right]$.",
+    ans:"-\\dfrac{4}{\\pi};\\qquad \\dfrac{4}{\\pi}",
+    work:[
+      "Read $r$ at the endpoints: $r(0)=4$, $r\\left(\\tfrac{\\pi}{2}\\right)=2$, $r(\\pi)=4$.",
+      "Average rate of change is $\\dfrac{\\Delta r}{\\Delta\\theta}$, exactly as with $\\dfrac{\\Delta y}{\\Delta x}$: $\\dfrac{2-4}{\\pi/2-0}=\\dfrac{-2}{\\pi/2}=-\\dfrac{4}{\\pi}$.",
+      "Second interval: $\\dfrac{4-2}{\\pi-\\pi/2}=\\dfrac{2}{\\pi/2}=\\dfrac{4}{\\pi}$.",
+      "The signs are the story: the curve pulls in toward the pole for the first quarter-turn, then out again for the second."],
+    note:"Divide by the length of the interval, not by the angle value. And the answer is a rate per radian — the unit belongs in the answer.",
+    src:"Barron’s §9.3" },
+
+  { t:5,
+    prompt:"Convert to rectangular form and describe the graph completely.",
+    math:"r=3\\cos\\theta",
+    ans:"x^{2}+y^{2}=3x;\\quad \\text{circle, centre}\\ \\left(\\tfrac32,0\\right),\\ r=\\tfrac32",
+    work:[
+      "Multiply both sides by $r$: $r^{2}=3r\\cos\\theta$. This is the standard move when one side is $r$ and the other holds a cosine.",
+      "Substitute $r^{2}=x^{2}+y^{2}$ and $r\\cos\\theta=x$: $x^{2}+y^{2}=3x$.",
+      "Complete the square: $x^{2}-3x+\\tfrac94+y^{2}=\\tfrac94$, so $\\left(x-\\tfrac32\\right)^{2}+y^{2}=\\tfrac94$.",
+      "A circle of radius $\\tfrac32$ centred at $\\left(\\tfrac32,0\\right)$, passing through the pole — which is why $\\theta=\\tfrac{\\pi}{2}$ collapses the whole left half of the trace."],
+    note:"Multiplying by $r$ is legal because the curve passes through the pole, where $r=0$; that point is what the rectangular form adds back. The graph is a circle, not a cardioid.",
+    src:"Barron’s §9.1–9.2" },
+
+  { t:5,
+    prompt:"Convert to polar coordinates with $r>0$ and $0\\le\\theta<2\\pi$.",
+    math:"(x,y)=\\left(-3,\\,3\\sqrt3\\right)",
+    ans:"\\left(6,\\ \\tfrac{2\\pi}{3}\\right)",
+    work:[
+      "$r=\\sqrt{(-3)^{2}+\\left(3\\sqrt3\\right)^{2}}=\\sqrt{9+27}=6$. Take the positive root; the angle carries the direction.",
+      "$\\cos\\theta=\\dfrac{x}{r}=-\\tfrac12$ and $\\sin\\theta=\\dfrac{y}{r}=\\tfrac{\\sqrt3}{2}$.",
+      "Negative cosine with positive sine is Quadrant II, and the reference angle is $\\tfrac{\\pi}{3}$, so $\\theta=\\pi-\\tfrac{\\pi}{3}=\\tfrac{2\\pi}{3}$."],
+    note:"$r$ is never negative if you have been asked for $r>0$. The sign lives in the angle, which is the half of the conversion most people stop doing.",
+    src:"Barron’s §9.1" },
+
+  { t:5,
+    prompt:"Convert to a rectangular equation, and describe the graph exactly when $r\\ge 0$.",
+    math:"\\theta=\\tfrac{\\pi}{4}",
+    ans:"y=x,\\quad \\text{the ray }(x,x)\\text{ with }x\\ge 0",
+    work:[
+      "$\\tan\\theta=\\dfrac{y}{x}$, and $\\tan\\tfrac{\\pi}{4}=1$, so $\\dfrac{y}{x}=1$ and $y=x$.",
+      "That equation is a whole line, but the polar description also fixes the angle to a single direction.",
+      "$r\\ge 0$ restricts the graph to the terminal side of $\\tfrac{\\pi}{4}$: the ray leaving the origin into Quadrant I.",
+      "The other half of the line would need $\\theta=\\tfrac{5\\pi}{4}$, or a negative $r$."],
+    note:"$\\theta=\\text{constant}$ is a ray or a line depending on whether $r$ is allowed to be negative. Dropping that condition is the usual miss.",
+    src:"Barron’s §9.2" },
+
+  { t:5,
+    prompt:"For $r=\\cos(2\\theta)$ on $0\\le\\theta<2\\pi$: how many petals does the curve have, and at which values of $\\theta$ is it farthest from the origin?",
+    ans:"4\\ \\text{petals};\\quad \\theta=0,\\ \\tfrac{\\pi}{2},\\ \\pi,\\ \\tfrac{3\\pi}{2},\\ 2\\pi",
+    work:[
+      "Distance from the origin is $|r|$, so the farthest points are where $|r|$ is largest: $|\\cos 2\\theta|=1$.",
+      "$\\cos 2\\theta=\\pm1$ when $2\\theta=k\\pi$, that is $\\theta=\\tfrac{k\\pi}{2}$: $0,\\tfrac{\\pi}{2},\\pi,\\tfrac{3\\pi}{2},2\\pi$.",
+      "$0$ and $2\\pi$ are the same point, so there are four extreme points, each $1$ unit from the origin.",
+      "Four extreme points on a rose of this shape means four petals, not eight — the negative half of $r$ retraces petals already drawn."],
+    note:"$|r|$, not $r$: the extreme distance is a maximum of the absolute value, and the point where $r=-1$ is just as far out as the one where $r=1$.",
+    src:"Barron’s §9.3" },
+
+  { t:5,
+    prompt:"For $r=4-2\\sin\\theta$ on $0\\le\\theta<2\\pi$, on which intervals is the distance between the curve and the origin increasing?",
+    ans:"\\left(\\tfrac{\\pi}{2},\\tfrac{3\\pi}{2}\\right)",
+    work:[
+      "$r$ ranges from $2$ to $6$, so it is always positive — distance from the origin is just $r$ itself, with no absolute value to worry about.",
+      "Distance increasing means $r$ increasing: $\\dfrac{dr}{d\\theta}=-2\\cos\\theta>0$.",
+      "$-2\\cos\\theta>0$ exactly when $\\cos\\theta<0$, which is $\\theta\\in\\left(\\tfrac{\\pi}{2},\\tfrac{3\\pi}{2}\\right)$.",
+      "Reading it off the $r(\\theta)$ curve gives the same interval: $r$ sits at its minimum $2$ at $\\tfrac{\\pi}{2}$ and climbs back to $6$ at $\\tfrac{3\\pi}{2}$."],
+    note:"The condition $r>0$ is what lets you drop $|r|$. When a curve does go negative, distance increasing means $r$ decreasing — the rule inverts, and that is a favourite exam trap.",
+    src:"Barron’s §9.3" },
+
+  { t:5,
+    prompt:"Give two other polar representations of $\\left(4,\\tfrac{\\pi}{3}\\right)$: one using a negative radius, one using a positive radius with a different angle.",
+    ans:"\\left(-4,\\tfrac{4\\pi}{3}\\right)\\ \\text{ and }\\ \\left(4,\\tfrac{7\\pi}{3}\\right)",
+    work:[
+      "Adding a full turn keeps the point: $\\left(4,\\tfrac{\\pi}{3}+2\\pi\\right)=\\left(4,\\tfrac{7\\pi}{3}\\right)$.",
+      "Negating the radius flips to the opposite ray, which is half a turn: $\\left(-4,\\tfrac{\\pi}{3}\\right)$ plots at $\\tfrac{\\pi}{3}+\\pi=\\tfrac{4\\pi}{3}$.",
+      "So $\\left(-4,\\tfrac{4\\pi}{3}\\right)$ is the same point as well — the two moves have to be made together, never one at a time."],
+    note:"Negating $r$ without adding $\\pi$ to $\\theta$ moves the point to the opposite side of the pole. That single slip is what most polar plotting errors reduce to.",
+    src:"Barron’s §9.1" },
+
+  { t:5,
+    prompt:"For $r=3-5\\cos\\theta$: does the curve have an inner loop, and what is the greatest distance from the origin?",
+    ans:"\\text{inner loop;}\\quad 8",
+    work:[
+      "Pass through the pole means $r=0$: $3-5\\cos\\theta=0$, so $\\cos\\theta=\\tfrac35$. That has solutions, so the curve reaches the pole and comes back out on the other side.",
+      "The inner loop appears exactly when $|b|>|a|$ in $r=a+b\\cos\\theta$ — here $5>3$ — because then $r$ changes sign and traces a second loop inside the first.",
+      "$r$ runs from $3-5=-2$ at $\\theta=0$ to $3+5=8$ at $\\theta=\\pi$.",
+      "Greatest distance from the origin is $\\max|r|=8$, at $\\theta=\\pi$: the point $(-8,0)$."],
+    note:"Two different numbers live in this question: the greatest value of $r$ and the greatest distance. They happen to agree here because $8>|-2|$; on a curve like $r=-9+1\\cos\\theta$ they do not.",
+    src:"Barron’s §9.2" }
+];
+
+
+
+/* ---------------- helpers ---------------- */
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: display, throwOnError: false, strict: false });
+  return span;
+}
+/* text with $...$ inline math */
+function rich(str){
+  const frag = document.createDocumentFragment();
+  str.split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+
+/* ---------------- question figures ---------------- */
+function fmt(v){ return Number.isInteger(v) ? String(v) : String(+v.toFixed(2)); }
+
+/* axes, curves and points from a small spec; curves are clipped to the plot rect */
+let figN = 0;
+function graph(spec){
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 520, H = spec.h || 300, pad = {l:40, r:18, t:14, b:28};
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const id = 'figclip' + (++figN);
+  const defs = mk('defs', {});
+  const cp = mk('clipPath', { id });
+  cp.appendChild(mk('rect', { x:pad.l, y:pad.t, width:pw, height:ph }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mk('g', { 'clip-path':`url(#${id})` });
+
+  (spec.xticks || []).forEach(x => g.appendChild(mk('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mk('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0, axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mk('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mk('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+
+  (spec.vline || []).forEach(v => g.appendChild(mk('line', { class:'dash', x1:X(v), x2:X(v), y1:pad.t, y2:pad.t + ph })));
+  (spec.hline || []).forEach(h => g.appendChild(mk('line', { class:'dash', x1:pad.l, x2:pad.l + pw, y1:Y(h), y2:Y(h) })));
+
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    const n = c.polar ? 360 : 160;
+    for (let i = 0; i <= n; i++){
+      const t = c.from + (c.to - c.from) * i / n;
+      const x = c.polar ? c.f(t) * Math.cos(t) : t;
+      const y = c.polar ? c.f(t) * Math.sin(t) : c.f(t);
+      if (!isFinite(x) || !isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    g.appendChild(mk('path', { class:'cv', d, stroke:c.color || '#58c4dd' }));
+  });
+
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mk('circle', { class:'pt' + (p.open ? ' open' : ''), cx:X(p.x), cy:Y(p.y), r:4.5 }));
+    if (p.label){
+      const t = mk('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle' });
+      t.textContent = p.label; svg.appendChild(t);
+    }
+  });
+  svg.appendChild(g);
+
+  (spec.xticks || []).forEach(x => {
+    const t = mk('text', { class:'tk', x:X(x), y:pad.t + ph + 18, 'text-anchor':'middle' });
+    t.textContent = fmt(x); svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mk('text', { class:'tk', x:pad.l - 9, y:Y(y) + 4, 'text-anchor':'end' });
+    t.textContent = fmt(y); svg.appendChild(t);
+  });
+  return svg;
+}
+
+function dataTable(t){
+  const table = el('table', 'dtable' + (t.small ? ' sm' : ''));
+  const hr = el('tr');
+  t.head.forEach(h => { const th = el('th'); th.append(rich(String(h))); hr.appendChild(th); });
+  table.appendChild(hr);
+  t.rows.forEach(row => {
+    const tr = el('tr');
+    row.forEach(c => { const td = el('td'); td.append(rich(String(c))); tr.appendChild(td); });
+    table.appendChild(tr);
+  });
+  return table;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- titleslide graph ---------------- */
+const TCOL = ['#5cd0b3','#58c4dd','#f4d345','#b07fd0','#fc6255'];
+
+function staircase(active, delay){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 300');
+  svg.setAttribute('width', '100%');
+  const x0 = 46, y0 = 252, w = 66, h = 42;
+  const mk = (tag, attrs)=>{
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  const base = delay || 0;
+
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0} ${y0+6} V18` }));
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0-6} ${y0} H408` }));
+  const yl = mk('text', { x:12, y:28 }); yl.textContent = 'harder'; svg.appendChild(yl);
+  const xl = mk('text', { x:350, y:y0+18 }); xl.textContent = 'later'; svg.appendChild(xl);
+
+  for (let i = 0; i < 5; i++){
+    const x = x0 + w * i, y = y0 - h * i;
+    const on = !active || active === i + 1;
+    const tread = mk('path', { class:'tread', d:`M${x} ${y} H${x+w}`, stroke:TCOL[i] });
+    tread.style.setProperty('--d', (base + 0.3 + i * 0.22).toFixed(2));
+    tread.style.opacity = on ? 1 : .22;
+    svg.appendChild(tread);
+
+    if (i < 4){
+      const up = mk('path', { class:'tread', d:`M${x+w} ${y} V${y-h}`, stroke:TCOL[i], 'stroke-width':1.8 });
+      up.style.setProperty('--d', (base + 0.41 + i * 0.22).toFixed(2));
+      up.style.opacity = on ? .5 : .12;
+      svg.appendChild(up);
+    }
+    const lab = mk('text', { class:'t', x:x + 5, y:y - 7 });
+    lab.textContent = i + 1;
+    lab.style.fill = TCOL[i];
+    lab.style.opacity = 0;
+    lab.style.animation = 'in .5s var(--ease) forwards';
+    lab.style.animationDelay = (base + 0.62 + i * 0.22).toFixed(2) + 's';
+    svg.appendChild(lab);
+  }
+  const stop = active ? active - 1 : 4;
+  const dot = mk('circle', { cx:x0 + w * stop + (active ? w / 2 : w - 9), cy:y0 - h * stop - (active ? 6 : 5), r:4.5, fill:TCOL[stop] });
+  dot.style.opacity = 0;
+  dot.style.animation = 'pop .5s var(--ease) forwards';
+  dot.style.animationDelay = (base + 1.5 + (active ? 0 : .3)) + 's';
+  svg.appendChild(dot);
+  return svg;
+}
+
+QS.forEach(q=>{ q.tierColor = TIERS.find(t=>t.n === q.t).color; });
+
+/* ---------------- slide builders ---------------- */
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s); slides.push(s); return s;
+}
+
+/* title */
+(function(){
+  const s = baseSlide('title');
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05); eb.textContent = 'AP Precalculus — Unit 3';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .15);
+  const em = el('em'); em.textContent = 'without';
+  h.append(document.createTextNode('Trigonometry, '), em, document.createTextNode(' the calculator'));
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .3);
+  sub.appendChild(rich('Fifty questions on Unit 3, ten per set, harder than the first-class diagnostic. Every one has worked steps under the answer, and every one is traced back to the page it came from.'));
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> shows the answer and the working';
+  left.append(eb, h, sub, hint);
+  const right = el('div'); right.appendChild(staircase(0, 0));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+})();
+
+/* how it works */
+(function(){
+  const s = baseSlide('hiw');
+  const left = el('div');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'Practice, not a test.';
+  const list = el('div', 'rule-list');
+  const rules = [
+    ['var(--t2)', 'No calculator.', 'Every exact value here is meant to be reasoned out on paper. The two modelling questions are the only places a decimal is acceptable.'],
+    ['var(--t3)', 'Answer, then read the working.', 'Press A for the answer and the steps underneath it. Read the steps even when you were right — that is the half that transfers.'],
+    ['var(--t4)', 'Skip anything.', 'A blank is data. Each question is tagged with the Barron\u2019s section or CED topic it came from, so a miss turns into a page to reread.']
+  ];
+  rules.forEach((r, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .15 + i * .12);
+    const dot = el('i'); dot.style.background = r[0];
+    const p = el('p');
+    const strong = el('b'); strong.textContent = r[1] + ' ';
+    p.append(strong, document.createTextNode(r[2]));
+    row.append(dot, p); list.appendChild(row);
+  });
+  left.append(h2, list);
+
+  const right = el('div', 'count in'); right.style.setProperty('--d', .35);
+  right.innerHTML = '<div class="big">50<span>questions</span></div>' +
+    '<div class="fine">ten per set, grouped by topic rather than by difficulty. Barron\u2019s chapters 8 and 9, plus six items lifted from the CED sample exam.</div>' +
+    '<div class="fine">Nothing here is a one-liner: the difficulty comes from the reasoning each question demands, not from the arithmetic.</div>';
+  s.append(left, right);
+})();
+
+/* tier card + its questions */
+TIERS.forEach(tier=>{
+  const s = baseSlide('tiercard');
+  const wrap = el('div', 'tier-wrap');
+  const left = el('div');
+  const kick = el('div', 'kicker in'); kick.style.setProperty('--d', .05);
+  kick.style.color = tier.color;
+  const dot = el('i'); dot.style.background = tier.color;
+  kick.append(dot, document.createTextNode('Set ' + tier.n));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = tier.name;
+  const line = el('div', 'line rule'); line.style.background = tier.color; line.style.setProperty('--d', .3);
+  const what = el('div', 'what in'); what.style.setProperty('--d', .36);
+  what.append(rich(tier.what));
+  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46);
+  topics.append(rich(tier.topics));
+  left.append(kick, h2, line, what, topics);
+
+  const right = el('div', 'ladder');
+  right.appendChild(staircase(tier.n, .4));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+
+  QS.filter(q=>q.t === tier.n).forEach(q=>{
+    const qs = baseSlide('q' + ((q.fig || q.table) ? ' wide' : ''));
+    const color = tier.color;
+
+    const chrome = el('div', 'chrome');
+    const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+    const cd = el('i'); cd.style.background = color;
+    chip.append(cd, document.createTextNode('Set ' + tier.n + ' — ' + tier.short));
+    chrome.appendChild(chip);
+    qs.appendChild(chrome);
+
+    const body = el('div', 'body');
+    const grid = el('div', 'qgrid' + ((q.fig || q.table) ? '' : ' solo'));
+    const head = el('div', 'qhead');
+    const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .1);
+    prompt.append(rich(q.prompt));
+    head.appendChild(prompt);
+    if (q.math){
+      const m = el('div', 'math wipe'); m.style.setProperty('--d', .24);
+      m.appendChild(tex(q.math, true));
+      head.appendChild(m);
+    }
+    grid.appendChild(head);
+    if (q.fig || q.table){
+      const fig = el('div', 'fig in'); fig.style.setProperty('--d', .3);
+      fig.appendChild(q.fig ? graph(q.fig) : dataTable(q.table));
+      grid.appendChild(fig);
+    }
+    body.appendChild(grid);
+    const ab = el('div', 'answer-block');
+    const ansRule = el('div', 'ans-rule'); ansRule.style.background = color;
+    ab.appendChild(ansRule);
+    const answer = el('div', 'answer ready' + (q.ans.length > 28 ? ' long' : ''));
+    const lead = el('div', 'lead'); lead.textContent = 'answer';
+    const val = el('div', 'val');
+    val.appendChild(tex(q.ans, false));
+    answer.append(lead, val);
+    const note = el('div', 'note ready');
+    note.appendChild(rich(q.note));
+    ab.append(answer, note);
+    if (q.work){
+      const steps = el('div', 'steps');
+      q.work.forEach((w, i)=>{
+        const row = el('div', 'wstep');
+        const n = el('div', 'n'); n.textContent = i + 1;
+        const tx = el('div', 'tx'); tx.append(rich(w));
+        row.append(n, tx); steps.appendChild(row);
+      });
+      ab.appendChild(steps);
+    }
+    body.appendChild(ab);
+    qs.appendChild(body);
+
+    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+    const rail = el('div', 'rail');
+    QS.forEach((x, k)=>{
+      const btn = el('button');                                  /* click a tick to jump there */
+      btn.type = 'button';
+      btn.title = 'Q' + (k + 1) + ' — tier ' + x.t;
+      if (k && x.t !== QS[k - 1].t) btn.style.marginLeft = '7px'; /* one cluster per tier */
+      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+      const tick = el('i');
+      tick.style.background = x.tierColor;
+      btn.appendChild(tick);
+      rail.appendChild(btn);
+    });
+    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> for the working';
+    const src = el('div', 'src'); src.textContent = q.src || '';
+    const right = el('div', 'foot-right');
+    right.append(hint, src, el('div', 'counter'));
+    foot.append(rail, right);
+    qs.appendChild(foot);
+    q._slide = qs;
+  });
+});
+
+/* scorecard */
+(function(){
+  const s = baseSlide('score');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'What to drill this week';
+  const lede = el('div', 'lede in'); lede.style.setProperty('--d', .12);
+  lede.textContent = 'Read the first set that made you work. That is the one to drill — not the last one you cleared.';
+  const rows = el('div', 'rows');
+  const plan = [
+    ['var(--t1)', 'Set 1 stops you', 'Unit-circle fluency first: ten minutes a night on reference angles and quadrant signs, before anything else in Unit 3. Barron\u2019s §8.2–8.3.'],
+    ['var(--t2)', 'Set 2 stops you', 'Drill §8.5–8.7. Amplitude, period, midline — in that order, every time — then the equation. Data models need the same steps in the same order.'],
+    ['var(--t3)', 'Set 3 stops you', 'Drill §8.8–8.11. Tangent asymptotes and periods by solving, then the restricted ranges of arcsin, arccos and arctan.'],
+    ['var(--t4)', 'Set 4 stops you', 'Drill §8.10 and §8.12. Isolate, reference angle, every quadrant the sign allows. Then sum, difference and double-angle.'],
+    ['var(--t5)', 'Set 5 stops you', 'Drill §9.1–9.3. Convert both directions, then read distance-from-origin off the $r(\theta)$ graph rather than the $xy$ picture.']
+  ];
+  plan.forEach((p, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .2 + i * .09);
+    const dot = el('i'); dot.style.background = p[0];
+    const name = el('div', 'name', p[1]);
+    const next = el('div', 'next', p[2]);
+    row.append(dot, name, next); rows.appendChild(row);
+  });
+  const close = el('div', 'close in'); close.style.setProperty('--d', .8);
+  close.append(rich('Every question here is tagged with its source, so the ones you missed are already a reading list.'));
+  s.append(h2, lede, rows, close);
+})();
+
+/* ---------------- chrome: rail + counter ---------------- */
+let railEl, counterEl;
+
+function paintChrome(idx){
+  if (railEl){
+    [...railEl.querySelectorAll('i')].forEach((tick, i)=>{
+      tick.className = i < idx ? 'past' : i === idx ? 'now' : '';
+      tick.style.opacity = i > idx ? .3 : 1;
+    });
+  }
+  if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + QS.length;
+}
+
+/* ---------------- navigation ---------------- */
+let cur = -1;
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0) slides[cur].classList.remove('on');
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;            /* restart the entry animations */
+  s.classList.add('on');
+
+  /* footer rail state */
+  const qPos = QS.findIndex(q=> q._slide === s);
+  railEl = qPos >= 0 ? s.querySelector('.rail') : null;
+  counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
+  if (qPos >= 0) paintChrome(qPos);
+}
+
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  s.classList.add('revealed');
+}
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+});
+/* touch */
+let tx = null;
+stage.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, {passive:true});
+
+const h0 = location.hash.slice(1);
+show(Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1));
+if (/r$/i.test(h0)) reveal();
+</script>
+</body>
+</html>

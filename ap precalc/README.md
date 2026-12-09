@@ -10,7 +10,8 @@ source/pdfs/                  the four original PDFs — source of truth for fig
 source/markdown/              the markdown conversions, with PDF page markers
 source/markdown-text-layer/   second conversion straight from the text layer, for cross-checking
 
-deck/diagnostic.html          the deck source: CSS, slide builders, and the QS question array
+deck/diagnostic.html          the first-class diagnostic: CSS, slide builders, and the QS question array
+deck/trig.html                Unit 3 trig practice, same shell, 50 harder questions with worked steps
 deck/build.py                 inlines deck/vendor + diagnostic.html -> dist/
 deck/vendor/katex/            KaTeX css/js/fonts (the deck's only dependency)
 dist/                         built single-file decks — open these, don't edit them
@@ -18,8 +19,11 @@ docs/polish-log.md            what was changed in the deck and why
 .tools/                       PDF converters for regenerating source/markdown (hidden, self-contained venv)
 ```
 
-To add a slide, edit the `QS` array in `deck/diagnostic.html`, then run
-`python3 deck/build.py`, then open `dist/First Class Diagnostic.html`. The PDFs stay the
+To add a slide, edit the `QS` array in `deck/diagnostic.html` (or `deck/trig.html`), then run
+`python3 deck/build.py` (or `python3 deck/build.py trig`), then open the built file in `dist/`.
+
+Each question in `deck/trig.html` carries `ans`, a `work` array of worked steps revealed with `A`,
+a `note` about the trap, and a `src` citation back to Barron's or the CED. The PDFs stay the
 source of truth for figures and for any formula that looks garbled.
 
 | PDF | Pages | What it is | Markdown |

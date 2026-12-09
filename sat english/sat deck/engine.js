@@ -20,7 +20,8 @@ function textNode(s){ return document.createTextNode(s.replace(/\u0001/g, '$'));
 function rich(str){
   str = str.replace(/\\\$/g, '\u0001');
   const frag = document.createDocumentFragment();
-  const re = /\$([^$]+)\$|\[\[([^\]]+)\]\]|\*\*([^*]+)\*\*|_{4,}/g;
+  /* [[…]] may contain the test's own editorial brackets, so the close is the first "]]" */
+  const re = /\$([^$]+)\$|\[\[(.+?)\]\]|\*\*([^*]+)\*\*|_{4,}/g;
   let last = 0, m;
   while ((m = re.exec(str))){
     if (m.index > last) frag.appendChild(textNode(str.slice(last, m.index)));
@@ -203,7 +204,15 @@ D.sections.forEach((sect, si)=>{
     if (q.stem){
       const stem = el('div', 'stem in'); stem.style.setProperty('--d', .08);
       q.stem.split('\n\n').forEach(par=>{
-        const p = el('p'); p.append(rich(par)); stem.appendChild(p);
+        const p = el('p');
+        /* paired passages label themselves; poem lines arrive as soft breaks */
+        if (/^(?:\*\*)?Text [12](?:\*\*)?$/.test(par)) p.className = 'textlab';
+        else if (par.startsWith('©')) p.className = 'copy';
+        par.split('\n').forEach((line, i)=>{
+          if (i) p.appendChild(el('br'));
+          p.append(rich(line));
+        });
+        stem.appendChild(p);
       });
       box.appendChild(stem);
     }
@@ -270,27 +279,98 @@ D.sections.forEach((sect, si)=>{
     }
     qs.appendChild(body);
 
-    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
-    const rail = el('div', 'rail');
-    D.questions.forEach((x, k)=>{
-      const btn = el('button');
-      btn.type = 'button';
-      btn.title = 'Q' + (k + 1) + ' — ' + (x.skill || '') + ' · ' + (x.d || 'unpublished');
-      if (k && x.t !== D.questions[k - 1].t) btn.style.marginLeft = '7px';
-      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
-      const tick = el('i');
-      tick.style.background = x.diffColor;
-      btn.appendChild(tick);
-      rail.appendChild(btn);
-    });
-    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> to reveal';
-    const right2 = el('div', 'foot-right');
-    right2.append(hint, el('div', 'counter'));
-    foot.append(rail, right2);
-    qs.appendChild(foot);
+    const foot = footOf(qs, q);
+    foot.querySelector('.reveal-hint').innerHTML = q.why
+      ? '<kbd>A</kbd> reveal &nbsp;·&nbsp; <kbd>→</kbd> walk through'
+      : 'press <kbd>A</kbd> to reveal';
     q._slide = qs;
+
+    if (q.why && q.wrong) q._explSlide = walkthrough(sect, q);
   });
 });
+
+/* ---------------- walkthrough ---------------- */
+/* A second slide per question: the board's reasoning, split into the case for the answer and the
+   reason each wrong choice fails. Kept off the question slide so the passage can stay on screen
+   while you think. */
+function walkthrough(sect, q){
+  const s = baseSlide('q expl');
+  const color = q.diffColor;
+
+  const chrome = el('div', 'chrome');
+  const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+  const cd = el('i'); cd.style.background = color;
+  chip.append(cd, document.createTextNode('Walkthrough — ' + sect.short + ' · ' + q.d.toLowerCase()));
+  chrome.appendChild(chip);
+  if (q.src){
+    const src = el('div', 'src in'); src.style.setProperty('--d', .04); src.textContent = q.src;
+    chrome.appendChild(src);
+  }
+  s.appendChild(chrome);
+
+  const body = el('div', 'qbody');
+  const box = el('div', 'fitbox explbox');
+
+  const head = el('div', 'answerhead in'); head.style.setProperty('--d', .06);
+  const letter = el('span', 'letterbig'); letter.textContent = q.ans;
+  const chosen = el('span', 'anschoice'); chosen.append(rich(q.choices['ABCD'.indexOf(q.ans)]));
+  head.append(letter, chosen);
+  box.appendChild(head);
+
+  const ask = (D.asks && D.asks[q.ask]) || null;
+  if (ask){
+    const row = el('div', 'askline in'); row.style.setProperty('--d', .1);
+    const k = el('span', 'k'); k.textContent = 'the ask';
+    const p = el('p'); p.append(rich('**' + ask.name + '** — ' + ask.line));
+    row.append(k, p);
+    box.appendChild(row);
+  }
+
+  const cols = el('div', 'cols in'); cols.style.setProperty('--d', .14);
+  const left = el('div', 'col');
+  left.appendChild(el('div', 'hd', 'why this one holds'));
+  const w = el('div', 'why'); w.append(rich(q.why));
+  left.appendChild(w);
+
+  const right = el('div', 'col nots');
+  right.appendChild(el('div', 'hd', 'why the other three do not'));
+  q.wrong.forEach(x=>{
+    const row = el('div', 'not');
+    const l = el('span', 'l'); l.textContent = x.l;
+    const p = el('p'); p.append(rich(x.t));
+    row.append(l, p); right.appendChild(row);
+  });
+  cols.append(left, right);
+  box.appendChild(cols);
+
+  body.appendChild(box);
+  s.appendChild(body);
+  footOf(s, q);
+  return s;
+}
+
+/* the rail is repeated on both slides of a question so the deck never loses its place */
+function footOf(s, q){
+  const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+  const rail = el('div', 'rail' + (D.questions.length > 50 ? ' dense' : ''));
+  D.questions.forEach((x, k)=>{
+    const btn = el('button');
+    btn.type = 'button';
+    btn.title = 'Q' + (k + 1) + ' — ' + (x.skill || '') + ' · ' + (x.d || 'unpublished');
+    if (k && x.t !== D.questions[k - 1].t) btn.style.marginLeft = '7px';
+    btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+    const tick = el('i');
+    tick.style.background = x.diffColor;
+    btn.appendChild(tick);
+    rail.appendChild(btn);
+  });
+  const hint = el('div', 'reveal-hint');
+  const right2 = el('div', 'foot-right');
+  right2.append(hint, el('div', 'counter'));
+  foot.append(rail, right2);
+  s.appendChild(foot);
+  return foot;
+}
 
 /* closing scorecard */
 (function(){
@@ -330,7 +410,7 @@ function show(i){
   void s.offsetWidth;
   s.classList.add('on');
 
-  const qPos = D.questions.findIndex(q=> q._slide === s);
+  const qPos = D.questions.findIndex(q=> q._slide === s || q._explSlide === s);
   railEl = qPos >= 0 ? s.querySelector('.rail') : null;
   counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
   if (qPos >= 0) paintChrome(qPos);

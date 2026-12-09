@@ -16,6 +16,7 @@ VENDOR = REPO / 'ap precalc' / 'deck' / 'vendor' / 'katex'
 DECKS = {
     'math': ('math.deck.js', 'sat math/dist/First Class Diagnostic.html'),
     'english': ('english.deck.js', 'sat english/dist/First Class Diagnostic.html'),
+    'craft': ('craft.deck.js', 'sat english/dist/Craft and Structure.html'),
 }
 
 SHELL = """<!DOCTYPE html>
@@ -66,7 +67,7 @@ def engine_css() -> str:
 def build_one(key: str) -> None:
     data_name, out_name = DECKS[key]
     data = (ROOT / data_name).read_text()
-    m = re.search(r"title:\s*'([^']+)'", data)
+    m = re.search(r"title:\s*['\"]([^'\"]+)['\"]", data)
     if not m:
         raise SystemExit(f'{data_name}: no title: entry')
 

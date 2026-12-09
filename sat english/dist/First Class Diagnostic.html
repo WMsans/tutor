@@ -107,6 +107,8 @@ h1 em{font-style:italic;color:var(--t3)}
 .math{font-size:2.1em;line-height:1.3}
 .math .katex-display{margin:0;text-align:left}
 .math .katex-display>.katex{text-align:left}
+.stem .textlab{font-size:.8em;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);margin-top:.45em}
+.stem .copy{font-size:.64em;color:#5d656e;margin-top:.5em;letter-spacing:.02em}
 .stem .katex,.choices .katex{font-size:1.02em}
 
 .dtable{border-collapse:collapse;font-size:.95em;font-variant-numeric:tabular-nums;align-self:flex-start}
@@ -135,8 +137,36 @@ h1 em{font-style:italic;color:var(--t3)}
 .note{font-size:15.5px;line-height:1.45;color:var(--dim);max-width:1090px;margin-top:7px}
 .note b{font-weight:400;color:#c3cbd3}
 .reveal-hint{font-size:14px;color:var(--faint);transition:opacity .3s}
-.foot-right{display:flex;align-items:center;gap:24px}
+.foot-right{display:flex;align-items:center;gap:24px;flex:none;white-space:nowrap}
 .slide.revealed .reveal-hint{opacity:0}
+
+/* ---------- walkthrough ---------- */
+/* The passage stays on the previous slide; this one is the reasoning, so it can use the width. */
+.expl .qbody{margin-top:10px}
+.explbox{justify-content:center;gap:0}
+.answerhead{display:flex;gap:16px;align-items:baseline;border-top:1px solid #232a31;padding-top:13px}
+.answerhead .letterbig{font-size:30px;line-height:1;color:var(--ok);flex:none;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.answerhead .anschoice{font-size:20px;line-height:1.42;color:#fff}
+.askline{display:flex;gap:14px;align-items:baseline;margin-top:16px;max-width:1110px}
+.askline .k{flex:none;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.askline p{font-size:14.5px;line-height:1.5;color:var(--dim)}
+.askline p b{font-weight:400;color:#cfd6dd}
+.cols{display:grid;grid-template-columns:1.13fr .87fr;gap:46px;margin-top:18px}
+.cols .hd{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+  padding-bottom:7px;border-bottom:1px solid #22282e;margin-bottom:9px}
+.cols .why{font-size:15.5px;line-height:1.55;color:#cfd6dd}
+.cols .why b{font-weight:400;color:#fff}
+.nots .not{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid #191f24}
+.nots .not:last-child{border-bottom:0}
+.nots .l{font-size:12px;color:#6c757e;letter-spacing:.06em}
+.nots p{font-size:14px;line-height:1.48;color:#a4acb4}
+.nots p b{font-weight:400;color:#d6dde3}
+.rail.dense{gap:2px}
+.rail.dense button:hover i{height:9px}
+.rail.dense i{width:5px;height:3px}
+.rail.dense i.past{height:5px}
+.rail.dense i.now{height:9px}
 
 /* ---------- scorecard ---------- */
 .score{justify-content:center}
@@ -459,7 +489,8 @@ function textNode(s){ return document.createTextNode(s.replace(/\u0001/g, '$'));
 function rich(str){
   str = str.replace(/\\\$/g, '\u0001');
   const frag = document.createDocumentFragment();
-  const re = /\$([^$]+)\$|\[\[([^\]]+)\]\]|\*\*([^*]+)\*\*|_{4,}/g;
+  /* [[…]] may contain the test's own editorial brackets, so the close is the first "]]" */
+  const re = /\$([^$]+)\$|\[\[(.+?)\]\]|\*\*([^*]+)\*\*|_{4,}/g;
   let last = 0, m;
   while ((m = re.exec(str))){
     if (m.index > last) frag.appendChild(textNode(str.slice(last, m.index)));
@@ -642,7 +673,15 @@ D.sections.forEach((sect, si)=>{
     if (q.stem){
       const stem = el('div', 'stem in'); stem.style.setProperty('--d', .08);
       q.stem.split('\n\n').forEach(par=>{
-        const p = el('p'); p.append(rich(par)); stem.appendChild(p);
+        const p = el('p');
+        /* paired passages label themselves; poem lines arrive as soft breaks */
+        if (/^(?:\*\*)?Text [12](?:\*\*)?$/.test(par)) p.className = 'textlab';
+        else if (par.startsWith('©')) p.className = 'copy';
+        par.split('\n').forEach((line, i)=>{
+          if (i) p.appendChild(el('br'));
+          p.append(rich(line));
+        });
+        stem.appendChild(p);
       });
       box.appendChild(stem);
     }
@@ -709,27 +748,98 @@ D.sections.forEach((sect, si)=>{
     }
     qs.appendChild(body);
 
-    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
-    const rail = el('div', 'rail');
-    D.questions.forEach((x, k)=>{
-      const btn = el('button');
-      btn.type = 'button';
-      btn.title = 'Q' + (k + 1) + ' — ' + (x.skill || '') + ' · ' + (x.d || 'unpublished');
-      if (k && x.t !== D.questions[k - 1].t) btn.style.marginLeft = '7px';
-      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
-      const tick = el('i');
-      tick.style.background = x.diffColor;
-      btn.appendChild(tick);
-      rail.appendChild(btn);
-    });
-    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> to reveal';
-    const right2 = el('div', 'foot-right');
-    right2.append(hint, el('div', 'counter'));
-    foot.append(rail, right2);
-    qs.appendChild(foot);
+    const foot = footOf(qs, q);
+    foot.querySelector('.reveal-hint').innerHTML = q.why
+      ? '<kbd>A</kbd> reveal &nbsp;·&nbsp; <kbd>→</kbd> walk through'
+      : 'press <kbd>A</kbd> to reveal';
     q._slide = qs;
+
+    if (q.why && q.wrong) q._explSlide = walkthrough(sect, q);
   });
 });
+
+/* ---------------- walkthrough ---------------- */
+/* A second slide per question: the board's reasoning, split into the case for the answer and the
+   reason each wrong choice fails. Kept off the question slide so the passage can stay on screen
+   while you think. */
+function walkthrough(sect, q){
+  const s = baseSlide('q expl');
+  const color = q.diffColor;
+
+  const chrome = el('div', 'chrome');
+  const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+  const cd = el('i'); cd.style.background = color;
+  chip.append(cd, document.createTextNode('Walkthrough — ' + sect.short + ' · ' + q.d.toLowerCase()));
+  chrome.appendChild(chip);
+  if (q.src){
+    const src = el('div', 'src in'); src.style.setProperty('--d', .04); src.textContent = q.src;
+    chrome.appendChild(src);
+  }
+  s.appendChild(chrome);
+
+  const body = el('div', 'qbody');
+  const box = el('div', 'fitbox explbox');
+
+  const head = el('div', 'answerhead in'); head.style.setProperty('--d', .06);
+  const letter = el('span', 'letterbig'); letter.textContent = q.ans;
+  const chosen = el('span', 'anschoice'); chosen.append(rich(q.choices['ABCD'.indexOf(q.ans)]));
+  head.append(letter, chosen);
+  box.appendChild(head);
+
+  const ask = (D.asks && D.asks[q.ask]) || null;
+  if (ask){
+    const row = el('div', 'askline in'); row.style.setProperty('--d', .1);
+    const k = el('span', 'k'); k.textContent = 'the ask';
+    const p = el('p'); p.append(rich('**' + ask.name + '** — ' + ask.line));
+    row.append(k, p);
+    box.appendChild(row);
+  }
+
+  const cols = el('div', 'cols in'); cols.style.setProperty('--d', .14);
+  const left = el('div', 'col');
+  left.appendChild(el('div', 'hd', 'why this one holds'));
+  const w = el('div', 'why'); w.append(rich(q.why));
+  left.appendChild(w);
+
+  const right = el('div', 'col nots');
+  right.appendChild(el('div', 'hd', 'why the other three do not'));
+  q.wrong.forEach(x=>{
+    const row = el('div', 'not');
+    const l = el('span', 'l'); l.textContent = x.l;
+    const p = el('p'); p.append(rich(x.t));
+    row.append(l, p); right.appendChild(row);
+  });
+  cols.append(left, right);
+  box.appendChild(cols);
+
+  body.appendChild(box);
+  s.appendChild(body);
+  footOf(s, q);
+  return s;
+}
+
+/* the rail is repeated on both slides of a question so the deck never loses its place */
+function footOf(s, q){
+  const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+  const rail = el('div', 'rail' + (D.questions.length > 50 ? ' dense' : ''));
+  D.questions.forEach((x, k)=>{
+    const btn = el('button');
+    btn.type = 'button';
+    btn.title = 'Q' + (k + 1) + ' — ' + (x.skill || '') + ' · ' + (x.d || 'unpublished');
+    if (k && x.t !== D.questions[k - 1].t) btn.style.marginLeft = '7px';
+    btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+    const tick = el('i');
+    tick.style.background = x.diffColor;
+    btn.appendChild(tick);
+    rail.appendChild(btn);
+  });
+  const hint = el('div', 'reveal-hint');
+  const right2 = el('div', 'foot-right');
+  right2.append(hint, el('div', 'counter'));
+  foot.append(rail, right2);
+  s.appendChild(foot);
+  return foot;
+}
 
 /* closing scorecard */
 (function(){
@@ -769,7 +879,7 @@ function show(i){
   void s.offsetWidth;
   s.classList.add('on');
 
-  const qPos = D.questions.findIndex(q=> q._slide === s);
+  const qPos = D.questions.findIndex(q=> q._slide === s || q._explSlide === s);
   railEl = qPos >= 0 ? s.querySelector('.rail') : null;
   counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
   if (qPos >= 0) paintChrome(qPos);

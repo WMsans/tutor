@@ -100,6 +100,8 @@ h1 em{font-style:italic;color:var(--t3)}
 .math{font-size:2.1em;line-height:1.3}
 .math .katex-display{margin:0;text-align:left}
 .math .katex-display>.katex{text-align:left}
+.stem .textlab{font-size:.8em;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);margin-top:.45em}
+.stem .copy{font-size:.64em;color:#5d656e;margin-top:.5em;letter-spacing:.02em}
 .stem .katex,.choices .katex{font-size:1.02em}
 
 .dtable{border-collapse:collapse;font-size:.95em;font-variant-numeric:tabular-nums;align-self:flex-start}
@@ -128,8 +130,36 @@ h1 em{font-style:italic;color:var(--t3)}
 .note{font-size:15.5px;line-height:1.45;color:var(--dim);max-width:1090px;margin-top:7px}
 .note b{font-weight:400;color:#c3cbd3}
 .reveal-hint{font-size:14px;color:var(--faint);transition:opacity .3s}
-.foot-right{display:flex;align-items:center;gap:24px}
+.foot-right{display:flex;align-items:center;gap:24px;flex:none;white-space:nowrap}
 .slide.revealed .reveal-hint{opacity:0}
+
+/* ---------- walkthrough ---------- */
+/* The passage stays on the previous slide; this one is the reasoning, so it can use the width. */
+.expl .qbody{margin-top:10px}
+.explbox{justify-content:center;gap:0}
+.answerhead{display:flex;gap:16px;align-items:baseline;border-top:1px solid #232a31;padding-top:13px}
+.answerhead .letterbig{font-size:30px;line-height:1;color:var(--ok);flex:none;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.answerhead .anschoice{font-size:20px;line-height:1.42;color:#fff}
+.askline{display:flex;gap:14px;align-items:baseline;margin-top:16px;max-width:1110px}
+.askline .k{flex:none;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.askline p{font-size:14.5px;line-height:1.5;color:var(--dim)}
+.askline p b{font-weight:400;color:#cfd6dd}
+.cols{display:grid;grid-template-columns:1.13fr .87fr;gap:46px;margin-top:18px}
+.cols .hd{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+  padding-bottom:7px;border-bottom:1px solid #22282e;margin-bottom:9px}
+.cols .why{font-size:15.5px;line-height:1.55;color:#cfd6dd}
+.cols .why b{font-weight:400;color:#fff}
+.nots .not{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid #191f24}
+.nots .not:last-child{border-bottom:0}
+.nots .l{font-size:12px;color:#6c757e;letter-spacing:.06em}
+.nots p{font-size:14px;line-height:1.48;color:#a4acb4}
+.nots p b{font-weight:400;color:#d6dde3}
+.rail.dense{gap:2px}
+.rail.dense button:hover i{height:9px}
+.rail.dense i{width:5px;height:3px}
+.rail.dense i.past{height:5px}
+.rail.dense i.now{height:9px}
 
 /* ---------- scorecard ---------- */
 .score{justify-content:center}

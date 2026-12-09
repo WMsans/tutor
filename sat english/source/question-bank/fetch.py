@@ -8,10 +8,10 @@ The bank has no bulk text endpoint: the index (id, difficulty, domain, skill) is
 requests, but each item's text is its own request. 2,037 live items, so the fetch is
 paced — a burst of ~230 concurrent requests gets the whole IP 403'd for half an hour.
 
-Outputs, all next to this file:
-    index.md             every item the index knows, with its label
-    math.md              live Math items with text
-    reading-writing.md   live Reading & Writing items with text
+Outputs, in folders next to this file (one file per domain · skill · difficulty):
+    math/<domain>/<skill>/<difficulty>.md              live Math items with text
+    reading-writing/<domain>/<skill>/<difficulty>.md   live Reading & Writing items with text
+    index/<section>/<domain>/<skill>.md                every listed item, label only, no text
 Raw JSON is cached in $QB_CACHE (default .raw/, gitignored) so a rerun is cheap.
 """
 import json, os, pathlib, re, sys, time, urllib.request
@@ -23,10 +23,18 @@ CACHE = pathlib.Path(os.environ.get('QB_CACHE', HERE / '.raw'))
 HDRS = {'Content-Type': 'application/json',
         'Origin': 'https://satsuiteeducatorquestionbank.collegeboard.org',
         'Referer': 'https://satsuiteeducatorquestionbank.collegeboard.org/'}
-SECTIONS = {'math': (2, 'H,P,Q,S', 'math.md', 'Math'),
-            'rw': (1, 'INI,CAS,EOI,SEC', 'reading-writing.md', 'Reading & Writing')}
+SECTIONS = {'math': (2, 'H,P,Q,S', 'math', 'Math'),
+            'rw': (1, 'INI,CAS,EOI,SEC', 'reading-writing', 'Reading & Writing')}
 ASSESSMENTS = {'SAT': 99, 'PSAT/NMSQT & PSAT 10': 100, 'PSAT 8/9': 102}
 DIFF = {'E': 'Easy', 'M': 'Medium', 'H': 'Hard'}
+DIFF_RANK = {'Easy': 0, 'Medium': 1, 'Hard': 2, 'not published': 3}
+# Which folder an item's domain belongs in. The bank lists no other domain.
+DOMAIN_SECTION = {'Algebra': 'math', 'Advanced Math': 'math',
+                  'Problem-Solving and Data Analysis': 'math',
+                  'Geometry and Trigonometry': 'math',
+                  'Information and Ideas': 'reading-writing', 'Craft and Structure': 'reading-writing',
+                  'Expression of Ideas': 'reading-writing',
+                  'Standard English Conventions': 'reading-writing'}
 
 
 def post(path, body):
@@ -90,7 +98,7 @@ def fetch_detail(ext, tries=40):
 
 
 def render(ext, d, meta):
-    head = [f"### {meta['difficulty_text']} · band {meta['band']} · {meta['domain']} · {meta['skill']}",
+    head = [f"### {meta['difficulty']} · band {meta['band']} · {meta['domain']} · {meta['skill']}",
             f'`{ext}`']
     body = []
     for field in ('stimulus', 'prompt', 'stem'):
@@ -108,6 +116,51 @@ def render(ext, d, meta):
     return '\n\n'.join(head) + '\n\n' + '\n\n'.join(body)
 
 
+def slug(s):
+    """Folder name for a bank label: 'Cross-Text Connections ' -> cross-text-connections."""
+    return re.sub(r'[^a-z0-9]+', '-', (s or '').strip().lower()).strip('-') or 'unlisted'
+
+
+def write_tree(rows, key):
+    """One file per domain · skill · difficulty. `rows` arrives in display order."""
+    title = SECTIONS[key][3]
+    groups = {}
+    for r in rows:
+        groups.setdefault((slug(r['domain']), slug(r['skill']), slug(r['difficulty'])),
+                          (r, []))[1].append(r['text'])
+    for (d_slug, s_slug, f_slug), (first, texts) in groups.items():
+        d = HERE / SECTIONS[key][2] / d_slug / s_slug
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f'{f_slug}.md').write_text(
+            f"# {title} · {first['domain']} · {first['skill']} · {first['difficulty']}\n\n"
+            f'{len(texts)} live items, with the difficulty College Board publishes for each.\n'
+            f'Fetched by `fetch.py`; do not edit.\n\n' + '\n\n'.join(texts) + '\n')
+    print(f'wrote {SECTIONS[key][2]}/ ({len(rows)} items, {len(groups)} files)', flush=True)
+
+
+def write_index(index):
+    """Every listed item, bucketed the same way, id and label only."""
+    groups = {}
+    for ext, q in sorted(index.items(), key=lambda kv: (kv[1]['primary_class_cd_desc'],
+                                                        kv[1]['skill_desc'], kv[1]['difficulty'])):
+        groups.setdefault((slug(q['primary_class_cd_desc']), slug(q['skill_desc'])),
+                          (q, []))[1].append(
+            f"| `{ext}` | {DIFF.get(q['difficulty'], '?')} | {q['score_band_range_cd']} | "
+            f"{q['primary_class_cd_desc']} | {q['skill_desc']} |")
+    for (d_slug, s_slug), (first, rows) in groups.items():
+        d = HERE / 'index' / DOMAIN_SECTION.get(first['primary_class_cd_desc'], 'other') / d_slug
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f'{s_slug}.md').write_text(
+            f"# Question Bank index · {first['primary_class_cd_desc']} · {first['skill_desc']}\n\n"
+            f'{len(rows)} items the bank lists in this skill, with the difficulty it publishes.\n'
+            f'No text. Items also on a full-length practice test are *live* and live in\n'
+            f'`../../../[math|reading-writing]/' + d_slug + '/' + s_slug + '/`.\n'
+            'Fetch with `fetch.py`; do not edit.\n\n'
+            '| id | difficulty | band | domain | skill |\n|---|---|---|---|---|\n'
+            + '\n'.join(rows) + '\n')
+    print(f'wrote index/ ({len(index)} items, {len(groups)} files)', flush=True)
+
+
 def main():
     CACHE.mkdir(parents=True, exist_ok=True)
     print('index…', flush=True)
@@ -115,10 +168,8 @@ def main():
     math_live, rw_live = fetch_live()
     print(f'live items: {len(math_live)} math, {len(rw_live)} reading', flush=True)
 
-    order = {k: (i, meta) for i, (k, meta) in enumerate(SECTIONS.items())}
     live = {'math': math_live, 'rw': rw_live}
     detail_ok, detail_bad = 0, []
-    rendered = {'math': [], 'rw': []}
     for key, exts in live.items():
         for ext in exts:
             if fetch_detail(ext):
@@ -128,42 +179,22 @@ def main():
     print(f'detail: {detail_ok} ok, {len(detail_bad)} failed', flush=True)
 
     for key, exts in live.items():
-        title = SECTIONS[key][3]
+        rows = []
         for ext in exts:
             f = CACHE / f'{ext}.json'
             if not f.exists():
                 continue
             q = index.get(ext) or {}
-            meta = {'difficulty_text': DIFF.get(q.get('difficulty'), 'not published'),
+            meta = {'difficulty': DIFF.get(q.get('difficulty'), 'not published'),
                     'band': q.get('score_band_range_cd') or '—',
                     'domain': q.get('primary_class_cd_desc') or 'not listed',
-                    'skill': q.get('skill_desc') or 'not listed',
-                    'section': key}
-            rendered[key].append((DIFF.get(q.get('difficulty'), '4'), meta['band'] if meta['band'] != '—' else 9,
-                                  meta['domain'], meta['skill'], ext,
-                                  render(ext, json.loads(f.read_text()), meta)))
-        rendered[key].sort()
-        (HERE / SECTIONS[key][2]).write_text(
-            f"# Question Bank — {title}\n\n"
-            f"Every {title} item that is live (already on a full-length practice test), with the\n"
-            f"difficulty label College Board publishes for it. Fetched by `fetch.py`; do not edit.\n\n"
-            f"{len(rendered[key])} items, ordered by difficulty, then the bank's own 1–7 band, then\n"
-            f"domain and skill.\n\n"
-            + '\n\n'.join(r[5] for r in rendered[key]) + '\n')
-        print(f'wrote {SECTIONS[key][2]} ({len(rendered[key])} items)', flush=True)
+                    'skill': q.get('skill_desc') or 'not listed'}
+            rows.append(dict(meta, ext=ext, text=render(ext, json.loads(f.read_text()), meta)))
+        rows.sort(key=lambda r: (DIFF_RANK[r['difficulty']], str(r['band']),
+                                 r['domain'], r['skill'], r['ext']))
+        write_tree(rows, key)
 
-    lines = ['# Question Bank index', '',
-             'Every item the bank lists, with the difficulty it publishes. Fetch with `fetch.py`;',
-             'do not edit.', '',
-             f'{len(index)} items across SAT, PSAT/NMSQT & PSAT 10, PSAT 8/9. An item that is also on a',
-             'full-length practice test is *live* and appears in `math.md` or `reading-writing.md` with its text.', '',
-             '| id | difficulty | band | domain | skill |', '|---|---|---|---|---|']
-    for ext, q in sorted(index.items(), key=lambda kv: (kv[1]['primary_class_cd_desc'],
-                                                        kv[1]['skill_desc'], kv[1]['difficulty'])):
-        lines.append(f"| `{ext}` | {DIFF.get(q['difficulty'], '?')} | {q['score_band_range_cd']} | "
-                     f"{q['primary_class_cd_desc']} | {q['skill_desc']} |")
-    (HERE / 'index.md').write_text('\n'.join(lines) + '\n')
-    print(f'wrote index.md ({len(index)} items)', flush=True)
+    write_index(index)
     if detail_bad:
         print('FAILED:', detail_bad, file=sys.stderr)
         sys.exit(1)

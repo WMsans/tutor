@@ -64,13 +64,14 @@ def score(a, b):
 
 
 def labels():
-    """id -> (difficulty, band, domain, skill), read back out of index.md."""
+    """id -> (difficulty, band, domain, skill), read back out of index/."""
     out = {}
-    for line in (HERE / 'index.md').read_text().splitlines():
-        m = re.match(r'\| `([0-9a-f-]{36})` \| (\w+) \| (\d+) \| ([^|]+?) \| ([^|]+?) \|$', line)
-        if m:
-            out[m.group(1)] = {'difficulty': m.group(2), 'score_band_range_cd': m.group(3),
-                               'primary_class_cd_desc': m.group(4), 'skill_desc': m.group(5)}
+    for path in sorted((HERE / 'index').rglob('*.md')):
+        for line in path.read_text().splitlines():
+            m = re.match(r'\| `([0-9a-f-]{36})` \| (\w+) \| (\d+) \| ([^|]+?) \| ([^|]+?) \|$', line)
+            if m:
+                out[m.group(1)] = {'difficulty': m.group(2), 'score_band_range_cd': m.group(3),
+                                   'primary_class_cd_desc': m.group(4), 'skill_desc': m.group(5)}
     return out
 
 

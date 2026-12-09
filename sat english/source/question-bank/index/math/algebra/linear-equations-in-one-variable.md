@@ -1,0 +1,104 @@
+# Question Bank index · Algebra · Linear equations in one variable
+
+95 items the bank lists in this skill, with the difficulty it publishes.
+No text. Items also on a full-length practice test are *live* and live in
+`../../../[math|reading-writing]/algebra/linear-equations-in-one-variable/`.
+Fetch with `fetch.py`; do not edit.
+
+| id | difficulty | band | domain | skill |
+|---|---|---|---|---|
+| `ad73f33e-e2f7-442f-9463-281f925a0111` | Easy | 2 | Algebra | Linear equations in one variable |
+| `98adf94e-afcc-45e4-af97-562c30f84e9f` | Easy | 1 | Algebra | Linear equations in one variable |
+| `85789084-6a50-4310-ae89-d2067332bac0` | Easy | 2 | Algebra | Linear equations in one variable |
+| `f2ee68d6-91e0-4510-a278-ad0aa7e1153c` | Easy | 3 | Algebra | Linear equations in one variable |
+| `c57e37c9-32b5-4879-b56c-ae8aec1a46fc` | Easy | 2 | Algebra | Linear equations in one variable |
+| `8076db82-ac6c-4ac2-a6b7-46a9a4b4059b` | Easy | 3 | Algebra | Linear equations in one variable |
+| `c33a8ce0-debc-4709-b0d7-3f1800613186` | Easy | 2 | Algebra | Linear equations in one variable |
+| `7ea2442b-48e4-447b-a75d-c1614b613123` | Easy | 3 | Algebra | Linear equations in one variable |
+| `a6be554e-c4a4-4fe0-b78c-056d6f78e1f9` | Easy | 2 | Algebra | Linear equations in one variable |
+| `55b379da-d6e2-4c9e-857d-8da822c1d1fa` | Easy | 2 | Algebra | Linear equations in one variable |
+| `208ae094-8f06-4329-9993-51169b92549f` | Easy | 1 | Algebra | Linear equations in one variable |
+| `bcd38cac-e6c1-411f-ae0b-50e4ae48adc1` | Easy | 1 | Algebra | Linear equations in one variable |
+| `0aa2936b-88d9-4e8d-a776-486d5d1f93ba` | Easy | 2 | Algebra | Linear equations in one variable |
+| `2870e625-1e5c-4b4d-be09-4cc08fc8d83b` | Easy | 2 | Algebra | Linear equations in one variable |
+| `4d9de101-04d3-4a9b-96ae-eef85f72bd23` | Easy | 1 | Algebra | Linear equations in one variable |
+| `214d64ec-0e1a-4a3f-8fcb-73b3eecf4a6b` | Easy | 3 | Algebra | Linear equations in one variable |
+| `67336474-3a8f-4702-9694-98a3abdcc31a` | Easy | 3 | Algebra | Linear equations in one variable |
+| `2ed3a51e-14c9-41a5-8246-b0df7d098ee8` | Easy | 2 | Algebra | Linear equations in one variable |
+| `d08114ae-ef2f-4e5b-a0ef-67d3bb996aa9` | Easy | 1 | Algebra | Linear equations in one variable |
+| `5b069676-b4f1-4f88-aa86-55183f3f0055` | Easy | 1 | Algebra | Linear equations in one variable |
+| `0f1aa9d1-12d4-4e22-b2aa-c753912a2a2e` | Easy | 1 | Algebra | Linear equations in one variable |
+| `9a50eff1-81ed-4245-a9c5-a6bd79e30066` | Easy | 2 | Algebra | Linear equations in one variable |
+| `d4e10666-e119-46af-8dba-a8d527aeca75` | Easy | 2 | Algebra | Linear equations in one variable |
+| `8cb965d3-c0cb-4549-8b51-5decc372d910` | Easy | 1 | Algebra | Linear equations in one variable |
+| `7084509a-2eca-4996-a36e-1e7ed19fdd12` | Easy | 2 | Algebra | Linear equations in one variable |
+| `b80105ad-11a3-443a-9dc8-51472ba42bbf` | Easy | 3 | Algebra | Linear equations in one variable |
+| `f815b832-89ea-4f49-bc05-5f5c25cdb59f` | Easy | 1 | Algebra | Linear equations in one variable |
+| `c754edce-0af7-420c-8fc5-0e5f0cd80b73` | Easy | 2 | Algebra | Linear equations in one variable |
+| `9df9861f-e14c-45b9-be5c-1d9bb6fbafba` | Easy | 2 | Algebra | Linear equations in one variable |
+| `a7ee5a49-de3b-4c5b-a46e-d593e051326d` | Easy | 1 | Algebra | Linear equations in one variable |
+| `87d05c33-deec-41ec-8d9c-f0a0094beae6` | Easy | 2 | Algebra | Linear equations in one variable |
+| `1da5e7f6-df74-4a25-9976-1f105af7942e` | Easy | 1 | Algebra | Linear equations in one variable |
+| `f3aafaa2-b75f-4b93-a443-b88b79f2a8b1` | Easy | 2 | Algebra | Linear equations in one variable |
+| `96677815-bb45-424b-a4e5-ec40dbe43bb8` | Easy | 1 | Algebra | Linear equations in one variable |
+| `a3e37333-8679-4d42-b7c8-1b15541bd74d` | Easy | 1 | Algebra | Linear equations in one variable |
+| `62a3416c-5c61-4965-82b5-d0803a5d0182` | Easy | 3 | Algebra | Linear equations in one variable |
+| `9d2c51d3-1801-4e1e-b2f2-9e58978c2f8e` | Easy | 3 | Algebra | Linear equations in one variable |
+| `cb01072a-91f8-4bc2-b74f-51d996629f69` | Easy | 3 | Algebra | Linear equations in one variable |
+| `cab807ab-67ed-464f-a4b2-ece6edb417b6` | Easy | 3 | Algebra | Linear equations in one variable |
+| `9055c207-d1fc-4110-be3c-1ea08fcd52ab` | Easy | 3 | Algebra | Linear equations in one variable |
+| `8a9230ef-2284-4f11-9f4e-abff1fd55a4e` | Easy | 2 | Algebra | Linear equations in one variable |
+| `2b90de46-29c9-4973-9774-50a3153062af` | Easy | 2 | Algebra | Linear equations in one variable |
+| `fe2efe64-2759-4c9c-b6ac-4e4f9f1c9372` | Easy | 2 | Algebra | Linear equations in one variable |
+| `974b35b6-beab-44b9-8d36-7f18c4daa0d1` | Easy | 2 | Algebra | Linear equations in one variable |
+| `26011899-7805-4655-b434-d6a03ef7d8de` | Easy | 2 | Algebra | Linear equations in one variable |
+| `5b55a923-dce4-4bf9-a037-3f16263d1743` | Easy | 2 | Algebra | Linear equations in one variable |
+| `5839b7ae-3235-44a9-9666-5735f17e34d8` | Easy | 2 | Algebra | Linear equations in one variable |
+| `5bbff16a-8cdc-4d4c-b45c-545cf12538e2` | Easy | 1 | Algebra | Linear equations in one variable |
+| `ee16e929-f3b9-4883-9cb5-c95afc6fb0df` | Easy | 3 | Algebra | Linear equations in one variable |
+| `f5e8143b-a22c-4cae-ad67-d31c91f1566e` | Easy | 1 | Algebra | Linear equations in one variable |
+| `79f6861f-e1b2-4b3a-a56b-065a572689b2` | Easy | 3 | Algebra | Linear equations in one variable |
+| `151077e0-2b11-4c07-bc61-40cb9fc124a8` | Easy | 1 | Algebra | Linear equations in one variable |
+| `7e8a4250-4838-4f9d-9e6c-24235e682f46` | Easy | 3 | Algebra | Linear equations in one variable |
+| `70f8f5ea-a016-4c7d-ad77-2b55a0b1c990` | Easy | 2 | Algebra | Linear equations in one variable |
+| `84445f9f-c91d-47ad-a7fb-f1adeb091390` | Easy | 2 | Algebra | Linear equations in one variable |
+| `ab4c9e76-1929-4d3f-ad64-4a63c8386545` | Easy | 1 | Algebra | Linear equations in one variable |
+| `9931da93-9c67-4834-ac2f-f3587e875e3e` | Easy | 1 | Algebra | Linear equations in one variable |
+| `ec83ff5f-85fc-4fe0-84ff-b4d6c191ac51` | Easy | 3 | Algebra | Linear equations in one variable |
+| `ad6cdfd4-4643-45b2-b72d-0602fb30ce1c` | Hard | 7 | Algebra | Linear equations in one variable |
+| `a3af16bc-07e9-4513-8738-990ca775f984` | Hard | 6 | Algebra | Linear equations in one variable |
+| `0d482312-5261-43da-8a42-d4ab593d0949` | Hard | 6 | Algebra | Linear equations in one variable |
+| `2a3b6ab6-2f25-4e2a-817b-9112e317c958` | Hard | 6 | Algebra | Linear equations in one variable |
+| `033d8e6a-f7e5-456a-b3ab-38b7ad87a27d` | Hard | 7 | Algebra | Linear equations in one variable |
+| `98dc96db-8257-4f49-95af-515712d5e4e3` | Hard | 6 | Algebra | Linear equations in one variable |
+| `e9630635-49ff-4317-9dc7-81fb2b4d2e19` | Hard | 7 | Algebra | Linear equations in one variable |
+| `c17521a8-2834-4b36-9f1a-dca9bf6e906d` | Hard | 7 | Algebra | Linear equations in one variable |
+| `d406296c-cba6-440d-94d6-5bf2accfba2a` | Hard | 6 | Algebra | Linear equations in one variable |
+| `6d24c78b-537d-4e65-8a41-211301b6c972` | Hard | 6 | Algebra | Linear equations in one variable |
+| `e2acc363-d0b7-4b19-ac43-34982f030a3d` | Hard | 7 | Algebra | Linear equations in one variable |
+| `9d5bc04d-81bd-4fda-8c78-8c26fa0de2f0` | Hard | 6 | Algebra | Linear equations in one variable |
+| `830cf5a2-7b06-43e1-bf6c-fb7814a69db0` | Hard | 7 | Algebra | Linear equations in one variable |
+| `33a45929-8967-4031-a065-b8b4864ec88a` | Hard | 6 | Algebra | Linear equations in one variable |
+| `c5442207-cd62-4203-8c5a-95d42e060e41` | Hard | 7 | Algebra | Linear equations in one variable |
+| `0797e1a5-ab62-4b2e-b8db-ec842244529a` | Hard | 6 | Algebra | Linear equations in one variable |
+| `7c776d67-dc96-4c86-97df-52e3204cdfe9` | Hard | 6 | Algebra | Linear equations in one variable |
+| `eec9f1c3-9c60-420a-98bf-68fc90a14f95` | Hard | 7 | Algebra | Linear equations in one variable |
+| `8e8223b7-2824-48a9-a122-1abf78976190` | Medium | 4 | Algebra | Linear equations in one variable |
+| `a24605a1-dcc2-4d33-8f1f-a5e3f3904603` | Medium | 4 | Algebra | Linear equations in one variable |
+| `f0727bf9-4765-47a5-ad90-ee9cc0ed3794` | Medium | 4 | Algebra | Linear equations in one variable |
+| `6da250b9-a95c-48c8-b785-d54366f667e3` | Medium | 4 | Algebra | Linear equations in one variable |
+| `0964937e-bca9-49a1-ae3a-255505993ab8` | Medium | 4 | Algebra | Linear equations in one variable |
+| `4f88a160-8333-4005-8a92-1ba7b2c74b99` | Medium | 5 | Algebra | Linear equations in one variable |
+| `ff27b3f5-a00f-4258-b4c6-8f41c7c06bf0` | Medium | 5 | Algebra | Linear equations in one variable |
+| `4b647461-1e29-465f-a480-e7b4dcecc200` | Medium | 4 | Algebra | Linear equations in one variable |
+| `ba23c485-785e-419e-b55c-cb7482fba61e` | Medium | 5 | Algebra | Linear equations in one variable |
+| `81094fb4-28a4-4d27-b028-07b229772468` | Medium | 4 | Algebra | Linear equations in one variable |
+| `657150dc-4949-4ed3-afe8-a00d56bf8642` | Medium | 5 | Algebra | Linear equations in one variable |
+| `568627eb-0784-4a63-a56a-ddffad314bb8` | Medium | 5 | Algebra | Linear equations in one variable |
+| `85822077-c33d-45ef-bd16-1f8decf34dde` | Medium | 4 | Algebra | Linear equations in one variable |
+| `565e2580-0194-4be0-b5a7-5e2273ce4a14` | Medium | 4 | Algebra | Linear equations in one variable |
+| `162bcb97-414c-46ed-a490-4d88402f07fa` | Medium | 5 | Algebra | Linear equations in one variable |
+| `9669aeed-1e7e-4d3a-9a36-82a21254ac8d` | Medium | 4 | Algebra | Linear equations in one variable |
+| `63a0e21a-3df7-463a-b0b7-6bf2eeefbcb4` | Medium | 4 | Algebra | Linear equations in one variable |
+| `d92e58bf-e6da-484f-8d84-5452a09619b1` | Medium | 4 | Algebra | Linear equations in one variable |
+| `ed19c902-acac-433c-b8f5-c8cd07c4e16d` | Medium | 4 | Algebra | Linear equations in one variable |

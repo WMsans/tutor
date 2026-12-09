@@ -7,13 +7,27 @@ that refines those three labels exactly: 1–3 are Easy, 4–5 Medium, 6–7 Har
 This is the only source in the repo that says how hard an item is. The practice tests order questions
 within a module; the bank names the level.
 
-| File | What it holds |
+| Path | What it holds |
 |---|---|
-| `index.md` | every item the bank lists — id, difficulty, band, domain, skill — across SAT, PSAT/NMSQT & PSAT 10, PSAT 8/9 (3,663 items). No text. |
-| `math.md` | the 927 Math items that are *live* (already on a full-length practice test), with stem, choices, answer and the bank's explanation. |
-| `reading-writing.md` | the same for the 1,110 Reading & Writing live items. |
-| `fetch.py` | the downloader. Writes the three files above. |
+| `math/<domain>/<skill>/<difficulty>.md` | the 927 Math items that are *live* (already on a full-length practice test), with stem, choices, answer and the bank's explanation. One file per skill and difficulty. |
+| `reading-writing/<domain>/<skill>/<difficulty>.md` | the same for the 1,110 Reading & Writing live items. |
+| `index/<section>/<domain>/<skill>.md` | every item the bank lists — id, difficulty, band, domain, skill — across SAT, PSAT/NMSQT & PSAT 10, PSAT 8/9 (3,663 items). No text. |
+| `fetch.py` | the downloader. Writes the tree above. |
 | `.raw/` | raw JSON per item, cached by `fetch.py`. Gitignored; delete freely. |
+
+```
+math/algebra/linear-functions/easy.md        # 55 live items
+math/algebra/linear-functions/medium.md
+reading-writing/information-and-ideas/command-of-evidence/hard.md
+index/reading-writing/information-and-ideas/command-of-evidence.md
+```
+
+Folder names are the bank's own labels, lowercased with hyphens (`Problem-Solving and Data
+Analysis` → `problem-solving-and-data-analysis`). The leaf is the difficulty: `easy`, `medium`,
+`hard`, or `not-published` for the live items the bank does not list. Each item repeats its full
+label as a `### Easy · band 2 · Algebra · Linear functions` heading, so a file also reads correctly
+when grepped on its own. All items live in whichever folder they belong to; `index/` is the only
+place a non-live item appears.
 
 ## Refetching
 
@@ -54,7 +68,7 @@ four endpoints, all `POST`/`GET` under
 - **`stimulus` vs `prompt` vs `stem`.** R&W puts the passage in `stimulus` and the question in `stem`.
   Math puts everything in `stem`. Some items use `prompt` instead; `fetch.py` prints whichever exist.
 - **18 live items are absent from every index the bank serves.** They are on current forms, so they have
-  no published difficulty. They are still fetched (they are live), so `math.md` / `reading-writing.md`
-  show them as `not published`.
+  no published difficulty. They are still fetched (they are live), so they sit in
+  `<section>/<domain>/<skill>/not-published.md`.
 - **Item ids.** `external_id` is the UUID every endpoint takes. `questionId` is the 8-hex id the results
   table shows. `uId` appears in the listing but is not used by any endpoint.

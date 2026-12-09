@@ -52,7 +52,7 @@ Both the section and the difficulty come from the College Board
 [SAT Suite Educator Question Bank](../source/question-bank/), which publishes an Easy / Medium /
 Hard label for every item plus a finer 1–7 band. `fetch.py` in that folder downloads it; each slide
 shows the label on its chip and carries the bank's item id (`qb:`), so any label can be traced back
-to `math.md` or `reading-writing.md` in one step.
+to the item's file under `math/` or `reading-writing/` (or `index/`, if it is not live) in one step.
 
 How a deck question was tied to a bank item: the bank does not publish which practice-test question an
 item is, so the two were matched by text — the whole item (passage, stem, choices) plus, separately,

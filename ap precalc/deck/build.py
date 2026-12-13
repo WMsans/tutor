@@ -12,6 +12,7 @@ DECKS = {
     'trig': ('trig.html', 'Trigonometry Practice - Unit 3.html'),
     'lecture-01': ('lecture-01.html', 'Lecture 1 - Four Curve Behaviours.html'),
     'lecture-02': ('lecture-02.html', 'Lecture 2 - Polynomials - Extrema, Rates and End Behaviour.html'),
+    'lecture-03': ('lecture-03.html', 'Lecture 3 - Zeros, Multiplicity and Sign.html'),
 }
 
 root = pathlib.Path(__file__).resolve().parent

@@ -236,3 +236,62 @@ and its Ch. 8 multiple-choice Q4 has a sine value that contradicts its own answe
 - Barron's Chapter 8 answer explanations are truncated in the source PDF (only Q1 survives), so every
   Barron's answer here was recomputed and checked numerically in Python before it went in.
 - `docs/source-map.md` still maps the diagnostic only.
+
+---
+
+# Polish log — Lecture 3 (`Lecture 3 - Zeros, Multiplicity and Sign.html`)
+
+Same approved shell as Lectures 1–2 (Manim near-black, Computer Modern via `KaTeX_Main`, 1280×720,
+`A` to reveal, `Space` for scenes). New deck, 24 slides, Class 4 / CED 1.5: Part I zeros and
+multiplicity (1.5.A.1–A.5), Part II successive differences and even/odd (1.5.A.6, 1.5.B), Part III
+polynomial inequalities (1.5.A.3). Three time-driven scenes (multiplicity climbing 1→2→3, the complex
+plane holding four zeros, a sign chart walking the intervals), two click-through boards, three
+question slides that carry a signed number line instead of a curve.
+
+Two helpers were added to the shell rather than copy-pasted per slide: `mountScene` (play / pause /
+reset / scrubber wiring, one slide at a time) and `numberLine` (zeros, interval signs, solution span).
+`buildQuestionSlide` gained a `figSvg` branch so a number line can sit where `makeGraph` sits.
+
+## Round 1 — first render, three worst things
+
+1. **Two answer lines ran past the right edge and were cut mid-word.** `P1` and `P2` answered in one
+   long inline TeX line ("…so the graph crosses at all three"), which `.answer .val` cannot wrap.
+   Both rewritten as `\begin{array}{l}` blocks. Same first-time mistake the trigonometry deck logged:
+   the row separator needs four backslashes in the JS source, and two produce a LaTeX space instead,
+   which silently renders every row on one line.
+2. **Two explain boards overflowed into the footer.** Slide 6's margin panel (four telemetry rows,
+   three steps, a three-line box) and slide 20's (telemetry, four steps, solution set) both pushed
+   the last card past y = 658 and under the rail. Descriptions cut to one line each and slide 20's
+   four Barron's steps merged into three; both now clear the rail.
+3. **Every mini-graph in the even/odd matrix spilled outside its card.** `.mcard svg` is
+   `overflow:visible`, so `x³ + x²` drew to y = 15.5 in a window topped at 6 and printed over the
+   card border. Each of the four windows re-fitted to contain its own curve.
+
+Also: the `2i` and "conjugates" labels collided in the complex plane (moved the caption below the
+mirror line); the "crosses" label at x = 3 was clipped by the SVG edge (moved below-left); the
+divider graphs carried labels that sat on top of their own curves (dropped on Part III, re-anchored
+on Part I); and the three inequality slides had a dead lower half, so each got a signed number line —
+`[-1,2] ∪ {4}` reads as a span plus an isolated dot, which is the point of the exercise.
+
+## Round 2 — after fixes
+
+1. **The number-line zeros were drawn open on a non-strict inequality.** `≤` includes its endpoints,
+   so all nine dots were filled and the `open` flag left in the helper for a future strict item.
+2. **Explain 4's heading pushed its lede onto a second baseline row.** Split it: h2 "Take differences
+   until a row goes constant", lede "that row number is the degree".
+3. **Part II's divider labelled one curve `x²` with the raw string, so `$x^2$` printed literally** —
+   `makeGraph` point labels are `textContent`, not `rich()`. Label dropped; the two curves read as a
+   pair without it.
+
+Verified all 24 slides at 1280×720 in headless Chromium (`#N`, `#Nr` to reveal, `#Nt=0.95` to park a
+scene), probing the sign-chart band colours at the pixel level to confirm all four intervals fill.
+Reviewed with `design_lint.py check` and `polish.py shot` both unavailable (no Python playwright in
+this environment); the screenshot sweep above is the substitute.
+
+## Known limits
+
+- Chromium only, 1280×720 only; projector and Safari/Firefox untested.
+- Scenes animate from `t = 0` on entry; review them with `#6t=0.8`, `#7t=0.8`, `#20t=0.95`.
+- Barron's Chapter 2 answer explanations stop at item 7 in the source PDF, so MC #8's key was
+  derived (parity of the three intercepts) rather than copied.
+- Practice 4 and 8 have no figure by design; Example 2 and Practices 7–8 use the number line instead.

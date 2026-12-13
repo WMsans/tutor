@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ST 3.3 / 3.4 — Meiosis &amp; Inheritance Review</title>
+<style>
+:root{
+  --bg:#060a16; --bg2:#0c1330;
+  --ink:#e9effc; --dim:#93a4c8; --faint:#5f7099;
+  --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --pink:#f472b6; --green:#34d399;
+  --card:#0f1830; --line:rgba(255,255,255,.10);
+  --accent:var(--cyan);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  display:flex;flex-direction:column;
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(800px 600px at 95% 105%, rgba(167,139,250,.16), transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,transparent 85%);
+}
+
+/* ---------- chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);flex:0 0 auto;
+}
+.topbar b{color:var(--dim);font-weight:600}
+.counter{font-variant-numeric:tabular-nums;color:var(--dim)}
+.counter #cur{color:var(--accent);font-weight:700}
+
+.hud{flex:0 0 auto;padding:0 24px 18px;display:flex;align-items:center;gap:16px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;align-items:center;gap:10px}
+button.nb{
+  width:38px;height:38px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--ink);
+  border:1px solid var(--line);font-size:17px;line-height:1;
+  transition:.2s;display:grid;place-items:center;
+}
+button.nb:hover{background:rgba(255,255,255,.12);border-color:var(--accent);color:var(--accent)}
+button.nb:active{transform:scale(.94)}
+.dots{display:flex;gap:6px}
+.dots button{
+  width:8px;height:8px;padding:0;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,.18);border:0;transition:.25s;
+}
+.dots button.on{background:var(--accent);width:22px}
+
+/* ---------- slides ---------- */
+#deck{position:relative;flex:1;min-height:0}
+.slide{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity .25s ease;
+}
+.slide.active{opacity:1;pointer-events:auto}
+.wrap{height:100%;overflow:auto;padding:8px 40px 24px;max-width:1180px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:safe center;gap:18px}
+.wrap.center{align-items:center;text-align:center}
+
+.s-cyan{--accent:var(--cyan)}
+.s-violet{--accent:var(--violet)}
+.s-amber{--accent:var(--amber)}
+.s-pink{--accent:var(--pink)}
+.s-green{--accent:var(--green)}
+
+.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{margin:6px 0 0;font-size:clamp(34px,5.4vw,62px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{margin:0;font-size:clamp(24px,3.1vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:750}
+.grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;color:var(--dim);font-size:17px;max-width:62ch}
+p{margin:0}
+small{color:var(--faint)}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hints span{font-size:13px;color:var(--dim);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+.hints b{color:var(--accent)}
+
+/* ---------- flip cards ---------- */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(238px,1fr))}
+.flip{position:relative;height:306px;overflow:hidden;cursor:pointer;outline:none;border-radius:18px;
+  display:flex;flex-direction:column;padding:14px 16px 12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  perspective:1400px;perspective-origin:50% 72%;
+  transition:transform .2s,background .45s,border-color .45s}
+.flip:hover{transform:translateY(-3px)}
+.flip:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.flip::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:3px;
+  border-radius:99px;background:var(--accent);opacity:.85}
+.flip.on{background:linear-gradient(160deg,rgba(34,211,238,.15),rgba(167,139,250,.09));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.flip.tall{height:392px}
+.flip-inner{position:relative;z-index:1;flex:1;min-height:0;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.2,.85,.25,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px;
+  justify-content:flex-start}
+.front .q{font-size:15.5px;font-weight:600;line-height:1.4}
+.tap{margin-top:auto;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.back{transform:rotateY(180deg);justify-content:flex-start}
+.back b{font-size:15px;color:var(--accent);letter-spacing:.01em}
+.back p{font-size:14px;color:var(--ink);line-height:1.45}
+.back p+p{margin-top:5px}
+.back b.tag{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+
+/* ---------- bits ---------- */
+.note{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);font-size:14.5px;color:#fde9bd}
+.note.good{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.28);color:#c5f4e1}
+.note i{font-style:normal;font-size:16px;line-height:1.4}
+
+.timeline{display:flex;gap:8px;flex-wrap:wrap}
+.timeline div{flex:1 1 130px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.06),transparent)}
+.timeline b{display:block;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.timeline span{font-size:13.5px;color:var(--dim)}
+
+/* short screens (laptop / projector): shrink cards so a 6-card slide still fits */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:700}
+td b{color:var(--accent)}
+.eq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;
+  font-size:clamp(17px,2.2vw,27px);font-weight:800;letter-spacing:-.01em;
+  padding:16px 20px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border:1px solid var(--line)}
+.eq .op{color:var(--faint);font-weight:600;font-size:.85em}
+.eq .arrow{color:var(--pink);font-weight:600}
+.eq .out{color:var(--green)}
+
+@media (max-height:900px){
+  h2{font-size:clamp(20px,2.4vw,28px)}
+  .wrap{gap:12px}
+  .flip{height:252px}
+  .flip.tall{height:320px}
+  .cards{gap:10px}
+}
+
+@media (max-width:760px){
+  .wrap{padding:8px 18px 20px}
+  .hints{display:none}
+  .flip{height:auto;min-height:320px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>Meiosis &amp; Inheritance <b>· ST 3.3 / ST 3.4</b></div>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">1</span></div>
+</header>
+
+<main id="deck">
+
+<!-- 1 · title ------------------------------------------------------------ -->
+<section class="slide s-cyan">
+  <div class="wrap center">
+    <div class="kicker">Unit 3 · ST 3.3 &amp; ST 3.4 · Review Session</div>
+    <h1>Meiosis &amp;<br><span class="grad">Punnett Squares</span></h1>
+    <p class="lede">The whole packet as flashcards. Say the answer out loud first, then tap. Nothing here you have not already done once.</p>
+    <div class="hints">
+      <span><b>Tap</b> a card to reveal</span>
+      <span><b>← →</b> move slides</span>
+      <span><b>Quiz</b> not a lecture</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · the method ------------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">ST 3.4 · how every square in the packet is graded</div>
+    <h2>Four moves, in this order</h2>
+    <div class="timeline">
+      <div><b>1 · Genotypes</b><span>Write both parents&#39; letters. Bb × Bb.</span></div>
+      <div><b>2 · Gametes</b><span>Each parent gives one allele per gene — those go outside the box.</span></div>
+      <div><b>3 · Fill</b><span>Row letter + column letter in each box.</span></div>
+      <div><b>4 · Count</b><span>Count out of 4 (or 16) → percentage or ratio.</span></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:14%;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--dim)">Bb × Bb</th><th style="width:43%">B</th><th>b</th></tr></thead>
+      <tbody>
+        <tr><td><b>B</b></td><td>BB — black</td><td>Bb — black</td></tr>
+        <tr><td><b>b</b></td><td>Bb — black</td><td><b>bb — brown</b></td></tr>
+      </tbody>
+    </table>
+    <div class="eq">
+      <span class="out">1 BB</span><span class="op">:</span><span class="out">2 Bb</span><span class="op">:</span><span class="out">1 bb</span>
+      <span class="op">→</span><span class="arrow">3 black : 1 brown</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · genotype to phenotype -------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">The first page of the packet</div>
+    <h2>Letters in, word out</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Purple is dominant to white. PP, Pp, pp?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Purple, purple, white</b>
+            <p>One <b>P</b> is enough. White only with two lowercase letters.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Hairy knuckles dominant. HH, Hh, hh?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Hairy, hairy, not hairy</b>
+            <p>Same pattern: the dominant letter only has to appear once.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Normal tail dominant, bobtail recessive. TT, Tt, tt?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Normal, normal, bobtail</b>
+            <p>Recessive is the odd one out — it needs both copies.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Sort: AA &nbsp; gg &nbsp; Pp &nbsp; Ii &nbsp; tt &nbsp; TT</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Hom dom · hom rec · het · het · hom rec · hom dom</b>
+            <p>Two of the same letter = homozygous. Two different letters = heterozygous.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why can two genotypes share one phenotype?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The dominant allele hides the recessive one</b>
+            <p>PP and Pp both look purple; only pp looks white. So "purple" never tells you the letters.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which one is the carrier?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>The heterozygote</b>
+            <p>Bb, Hh, X<sup>B</sup>X<sup>b</sup> — normal phenotype, still passes the hidden allele on.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · the dog page ----------------------------------------------------- -->
+<section class="slide s-cyan">
+  <div class="wrap">
+    <div class="kicker">The dog page · grey (F) dominant, black (f)</div>
+    <h2>Three crosses, three different answers</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Heterozygous female × homozygous recessive male</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Ff × ff → 50% grey, 50% black</b>
+            <p>1 Ff : 1 ff. The male can only pass <b>f</b>, so half the puppies lose the grey allele.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Both parents have black fur</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ff × ff → 100% ff, all black</b>
+            <p>Black is recessive, so a black dog has no grey allele to give away.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Both parents heterozygous</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Ff × Ff → 75% grey, 25% black</b>
+            <p>1 FF : 2 Ff : 1 ff. Genotype ratio 1:2:1, phenotype ratio 3:1.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Can two grey dogs have a black puppy?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Yes — if both are Ff</b>
+            <p>25% of their puppies. That is the only way to see a recessive trait from two dominant-looking parents.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Can two black dogs have a grey puppy?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>No</b>
+            <p>ff × ff has only <b>f</b> to give. No F, no grey.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Fruit flies: white-eyed female × homozygous red male (E red, e white)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ee × EE → 100% Ee, all red</b>
+            <p>Every offspring carries one white allele but none shows it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · label slips ------------------------------------------------------ -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">The slips on your own pages</div>
+    <h2>Right percentages, wrong letters on the parent line</h2>
+    <div class="cards">
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">The fainter goat is ff. What letters go on its parent line?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>ff — not Tt</b>
+            <p>Fainting is the recessive trait, so that goat has two lowercase letters. Your square used Tt × tt and gave the right 50%, but the label said Tt.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Horse page: brown is BB, white is bb. White horse × brown horse?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>bb × BB → 100% Bb palomino</b>
+            <p>Brown Genotype is <b>BB</b> and white is <b>bb</b> — on this page the heterozygote is a third colour.</p></div>
+        </div>
+      </div>
+      <div class="flip tall" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">You wrote "BB = black, Bb = black, bb = brown" beside the horse problem. Problem?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>That key belongs to the mice problem</b>
+            <p>Every problem defines its own letters in its own first line. Read the key at the top of <b>that</b> question, not the one above it.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><i>✓</i><span>The square can only be as right as the letters you put in. Read the parent line back before you count.</span></div>
+  </div>
+</section>
+
+<!-- 6 · incomplete dominance --------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">Incomplete dominance · the heterozygote is a blend</div>
+    <h2>Snapdragons &amp; hair</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Red (RR) × white (WW) snapdragons</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>100% RW — all pink</b>
+            <p>Neither allele wins. The heterozygote has its own phenotype, halfway between.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Pink × pink (RW × RW)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>25% red : 50% pink : 25% white</b>
+            <p>So two pink flowers <b>can</b> give a red one. That never happens in plain dominance.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Straight hair (SS) × curly hair (CC)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>100% SC — all wavy</b>
+            <p>Wavy is the heterozygote, so wavy × wavy gives straight, wavy and curly.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Straight (SS) × wavy (SC)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>50% straight : 50% wavy</b>
+            <p>No curly at all — curly needs a C from both parents.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Two wavy-haired parents (SC × SC)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>25% SS : 50% SC : 25% CC</b>
+            <p>Straight 25%, wavy 50%, curly 25% — the same 1:2:1 as pink × pink.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which one is capitalised wrongly here: red <b>R</b> and white <b>W</b>?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Neither — there is no recessive allele</b>
+            <p>In incomplete dominance and codominance both alleles are written capital, because both are visible in the heterozygote.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · codominance ------------------------------------------------------ -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Codominance · the heterozygote shows both</div>
+    <h2>Roan cattle, erminette chickens</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Red bull (RR) × white cow (WW)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>100% RW — all roan</b>
+            <p>Roan fur carries red hairs and white hairs, side by side.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Roan × roan (RW × RW)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>25% red : 50% roan : 25% white</b>
+            <p>Same numbers as incomplete dominance. What differs is what the middle one <b>looks</b> like.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Black chicken (BB) × white chicken (WW)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>100% BW — erminette</b>
+            <p>Black and white feathers together. Erminette is what this packet calls the heterozygote.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">All-white bull (WW) × spotted cow (BW)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>50% BW spotted : 50% WW white</b>
+            <p>No solid brown and no BB at all — the bull has no B to give.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Incomplete or codominant: a roan cow?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Codominant</b>
+            <p>Both parent colours are visible at once. Pink from red + white would be incomplete.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">What is the giveaway word in these problems?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>"and" versus "in between"</b>
+            <p>Roan, spotted, erminette, both show → codominance. Pink, wavy, medium → incomplete dominance.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · sex-linked ------------------------------------------------------- -->
+<section class="slide s-pink">
+  <div class="wrap">
+    <div class="kicker">Sex-linked · the X carries the allele, the Y does not</div>
+    <h2>Colour blindness &amp; white-eyed flies</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Write the genotype of a colour-blind female and a normal-vision male.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>X<sup>b</sup>X<sup>b</sup> × X<sup>B</sup>Y</b>
+            <p>Colour blind needs the recessive allele on <b>both</b> X&#39;s. The Y has no colour-vision gene, so the man is written with a plain Y.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Their children, by sex?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>All daughters carriers, all sons colour blind</b>
+            <p>Daughters: X<sup>B</sup>X<sup>b</sup> — normal vision, 0% colour blind. Sons: X<sup>b</sup>Y — 100% colour blind.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Heterozygous red-eyed female × white-eyed male (X<sup>R</sup>X<sup>r</sup> × X<sup>r</sup>Y)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>25% each: red female, white female, red male, white male</b>
+            <p>So 50% of the sons and 50% of the daughters have red eyes.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why split the percentages by sex at all?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Because sons and daughters get different X&#39;s</b>
+            <p>A daughter takes an X from each parent; a son takes his only X from his mother. The odds are not the same for the two sexes.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Can a son inherit an X-linked allele from his father?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>No</b>
+            <p>Dad passes Y to sons and X to daughters. That is why an affected father never gives an X-linked trait to his sons.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why are males hit more often by X-linked recessive traits?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>One X, so one copy shows</b>
+            <p>A female needs the allele twice. A male needs it once — hemizygous, no second X to cover it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · dihybrid method -------------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">Dihybrid · two genes, one square</div>
+    <h2>Gametes first, always</h2>
+    <div class="timeline">
+      <div><b>1 · Two letters per parent</b><span>BbNn — one pair per gene.</span></div>
+      <div><b>2 · Four gametes each</b><span>FOIL: BN, Bn, bN, bn.</span></div>
+      <div><b>3 · 4×4 = 16 boxes</b><span>One letter of each gene from each parent.</span></div>
+      <div><b>4 · Count out of 16</b><span>Never out of 4.</span></div>
+    </div>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Gametes of BbNn?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>BN, Bn, bN, bn</b>
+            <p>Each gamete has one B/b and one N/n. Never both letters of the same gene.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Gametes of bbNN?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>bN only</b>
+            <p>Homozygous for both genes, so there is only one thing to give. The square gets much shorter.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Gametes of Ttff?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Tf, tf</b>
+            <p>Two kinds, not four — the second gene is homozygous.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Heterozygous for n genes → how many gamete types?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>2<sup>n</sup></b>
+            <p>1 gene → 2, 2 genes → 4, 3 genes → 8. Each pair is dealt independently.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · dihybrid problems ----------------------------------------------- -->
+<section class="slide s-amber">
+  <div class="wrap">
+    <div class="kicker">The 4×4 pages, worked</div>
+    <h2>Count out of sixteen</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Peas: Ttff × ttFF (tall T, yellow F)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>50% tall yellow, 50% short yellow</b>
+            <p>Gametes Tf, tf × tF only → TtFf and ttFf. 0% white flowers: plant #2 has no f to give.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Cyclops: BbNn × BbNn (barbed B, non-resistant N)</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>12/16 barbed, 4/16 smooth</b>
+            <p>And 12/16 non-resistant, 4/16 resistant — each trait keeps its own 3:1.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Same cross: barbed + non-resistant? smooth + non-resistant? smooth + resistant?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>9/16 · 3/16 · 1/16</b>
+            <p>Smooth is 1/4 of the square and splits 3:1 inside itself → 3/16 and 1/16. Not 1/8 and 1/8.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Mice: runner (R) dominant, black (B) dominant. RrBb × RRbb</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>50% running black : 50% running brown</b>
+            <p>RrBb gives RB, Rb, rB, rb; RRbb gives only Rb. Nothing walking — one parent is RR.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Rabbit: black B, brown b; long L, short l, medium Ll. Bb ll × Bb Ll</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>3/8 black medium · 3/8 black short · 1/8 brown medium · 1/8 brown short</b>
+            <p>Fur 3:1 black to brown; ears 1:1 medium to short. Multiply the two, out of 8.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">One trait gives you 3:1 and the other 1:1. Do you need the 16 boxes?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Not always — you can multiply</b>
+            <p>3/4 × 1/2 = 3/8. The square checks the work; the product is faster once you trust it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · 3.3 ------------------------------------------------------------- -->
+<section class="slide s-violet">
+  <div class="wrap">
+    <div class="kicker">ST 3.3 · where those gametes come from</div>
+    <h2>Meiosis, in six questions</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">One cell in — what comes out?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Four haploid gametes</b>
+            <p>Haploid = one of each chromosome. A human gamete has 23, not 46.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Which division separates homologues, and which separates sister chromatids?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Meiosis I, then meiosis II</b>
+            <p>Homologous pairs part in anaphase I; sister chromatids part in anaphase II. Two divisions, one copy of each chromosome at the end.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">When does crossing over happen, and what does it make?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Prophase I — recombinant chromatids</b>
+            <p>Homologous chromatids swap matching pieces, so one chromosome ends up with alleles from both grandparents.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Why does BbHh give four kinds of gamete?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Independent assortment</b>
+            <p>The B-pair and the H-pair line up on the metaphase I plate independently, so B can leave with H or with h.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">That is the reason the dihybrid square works. Say it in one line.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>One allele per gene per gamete, and which one is random</b>
+            <p>Which is exactly what the outside of the Punnett square is showing.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Meiosis or mitosis: which one makes a clone?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Mitosis</b>
+            <p>Two identical diploid cells. Meiosis makes four cells that are all different — the point of it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · last look ------------------------------------------------------- -->
+<section class="slide s-green">
+  <div class="wrap">
+    <div class="kicker">Last look before the quiz</div>
+    <h2>The slips that cost points</h2>
+    <div class="cards">
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Genotype ratio or phenotype ratio?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Bb × Bb → 1:2:1 genotypes, 3:1 phenotypes</b>
+            <p>Both are right; the question asks for one. Underline which one it wants.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">"They have four children" — does that change the odds?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>No — probability is per child</b>
+            <p>A 25% trait can show up in all four, or in none. The square gives odds, not a schedule.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Sex-linked: where does the % go?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Split by sex, then answer</b>
+            <p>"100% of sons" and "0% of daughters" — not "50% of children".</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">A 4×4 answer is out of…</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>16</b>
+            <p>Count the boxes you actually filled. Shortcuts with homozygous parents fill fewer than 16.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">Name the heterozygotes this unit invented.</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>Pink · roan · erminette · palomino · wavy · medium</b>
+            <p>Each one is a single phenotype that only the heterozygote has.</p></div>
+        </div>
+      </div>
+      <div class="flip" role="button" tabindex="0" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="face front"><span class="q">A parent <b>looks</b> dominant. Does that mean BB?</span><span class="tap">tap to reveal</span></div>
+          <div class="face back"><b>No — could be Bb</b>
+            <p>Only offspring settle it: any recessive child proves both parents carry the lowercase allele.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><i>✓</i><span>Your percentages were right almost everywhere in this packet. The points went on the <b>letters</b> — read the parent line back before you count.</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="hud">
+  <div class="progress"><i id="bar"></i></div>
+  <div class="nav">
+    <button class="nb" id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nb" id="next" aria-label="Next slide">→</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  const dots = document.getElementById('dots');
+  let i = 0;
+
+  document.getElementById('tot').textContent = slides.length;
+  slides.forEach((s, k) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.title = `Slide ${k + 1}`;
+    d.addEventListener('click', () => show(k));
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = (slides.length > 1 ? i / (slides.length - 1) : 0) * 100 + '%';
+    const w = slides[i].querySelector('.wrap');
+    if (w) w.scrollTop = 0;
+  }
+
+  function flip(el) {
+    el.classList.toggle('on');
+    el.setAttribute('aria-pressed', el.classList.contains('on'));
+  }
+  document.getElementById('deck').addEventListener('click', e => {
+    const c = e.target.closest('.flip');
+    if (c) flip(c);
+  });
+
+  document.addEventListener('keydown', e => {
+    const card = e.target instanceof Element && e.target.closest('.flip');
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); show(i + 1); break;
+      case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); show(i - 1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End':  e.preventDefault(); show(slides.length - 1); break;
+      case ' ': if (card) { e.preventDefault(); flip(card); } else { e.preventDefault(); show(i + 1); } break;
+      case 'Enter': if (card) { e.preventDefault(); flip(card); } break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+
+  show(0);
+})();
+</script>
+</body>
+</html>

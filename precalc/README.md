@@ -12,6 +12,7 @@ source/markdown-text-layer/   second conversion straight from the text layer, fo
 
 deck/diagnostic.html          the first-class diagnostic: CSS, slide builders, and the QS question array
 deck/trig.html                Unit 3 trig practice, same shell, 50 harder questions with worked steps
+deck/final-review.html        Final exam review: 17 topics, animated explainer + example + 3 practice each
 deck/build.py                 inlines deck/vendor + diagnostic.html -> dist/
 deck/vendor/katex/            KaTeX css/js/fonts (the deck's only dependency)
 dist/                         built single-file decks — open these, don't edit them
@@ -32,6 +33,8 @@ source of truth for figures and for any formula that looks garbled.
 | `source/pdfs/AP Precalculus Premium, 2026 (Barrons Educational Series).pdf` | 645 | Barron's test-prep book: review chapters, practice questions, answer explanations. | `source/markdown/barrons-ap-precalculus-premium-2026.md` |
 | `source/pdfs/ap-precalculus-CED-Fall2026.pdf` | 178 | College Board course and exam description: units, topics, learning objectives, essential knowledge, sample exam. The syllabus authority. | `source/markdown/ap-precalculus-ced-fall2026.md` |
 | `source/pdfs/ap-precalculus-CED-clarifications-2026-27.pdf` | 5 | College Board corrections to the CED, effective Fall 2026. Read alongside it. | `source/markdown/ap-precalculus-ced-clarifications-2026-27.md` |
+| `source/pdfs/Correll AP Precalc Book.pdf` | 1186 | Cohen/Lee/Sklar, *Precalculus* 7e (the teacher's "Correll" textbook). Readable with `pdftotext`; printed page numbers match the final review sheet. | no markdown conversion yet |
+| `source/pdfs/AP PreCalc ~ Final Exam Review 2025.pdf` | 2 | The teacher's 2025 final review sheet: textbook page/exercise list for Ch. 3, 4A, 4B, 5. | no markdown conversion yet |
 
 `source/markdown-text-layer/` holds a second conversion of each PDF made straight from
 the PDF text layer (poppler `pdftotext`). Prose there is verbatim and reliably

@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — Unit 2 Exponential and Logarithmic Practice</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; --t2:#58c4dd; --t3:#f4d345; --t4:#b07fd0; --t5:#fc6255;
+  --ok:#83c167;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+
+.slide{position:absolute;inset:0;padding:64px 76px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* ---------- motion vocabulary ---------- */
+.in{opacity:0;animation:in .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- chrome ---------- */
+.chrome{position:absolute;inset:56px 76px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.qnum{font-size:16px;letter-spacing:.1em;color:var(--faint);font-variant-numeric:tabular-nums}
+.qnum b{color:var(--ink);font-weight:400}
+
+.foot{position:absolute;left:76px;right:76px;bottom:36px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:3px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:10px}
+.rail i{display:block;background:#2f353b;width:8px;height:3px;border-radius:2px;transition:height .35s var(--ease),box-shadow .35s}
+.rail i.past{height:6px}
+.rail i.now{height:10px;box-shadow:0 0 12px -1px currentColor}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- title ---------- */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:26px}
+h1{font-weight:400;font-size:66px;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--t3)}
+.sub{margin-top:28px;font-size:24px;line-height:1.5;color:var(--dim);max-width:520px}
+.hint{margin-top:38px;font-size:17px;color:var(--faint)}
+.hint kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+
+svg .axis{stroke:#59616a;stroke-width:1.4;fill:none}
+svg .tread{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:140;stroke-dashoffset:140;animation:draw .55s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+svg text{font-family:'CM',Georgia,serif;font-size:11px;fill:#8b939c;letter-spacing:.06em}
+svg text.t{font-size:12px;letter-spacing:0}
+
+/* ---------- how it works ---------- */
+.slide.on.hiw{display:grid;grid-template-columns:1fr 340px;gap:64px;align-items:center;height:100%}
+.hiw h2{font-weight:400;font-size:40px;margin-bottom:34px}
+.rule-list>div{display:flex;gap:18px;align-items:baseline;padding:15px 0;border-top:1px solid #22282e}
+.rule-list>div:last-child{border-bottom:1px solid #22282e}
+.rule-list p{font-size:23px;line-height:1.45;color:#cfd6dd}
+.rule-list b{font-weight:400;color:#fff}
+.rule-list i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-4px)}
+.count{text-align:left}
+.count .big{font-size:74px;line-height:1;color:var(--t3)}
+.count .big span{font-size:26px;color:var(--dim);display:block;margin-top:14px;letter-spacing:.02em}
+.count .fine{font-size:18px;line-height:1.5;color:var(--dim);margin-top:26px;max-width:300px}
+
+/* ---------- tier card ---------- */
+.tier-wrap{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;height:100%}
+.tiercard .kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:12px}
+.tiercard .kicker i{width:10px;height:10px;border-radius:50%}
+.tiercard h2{font-weight:400;font-size:56px;margin:20px 0 0;letter-spacing:-.01em}
+.tiercard .line{height:2px;width:180px;margin:30px 0 26px}
+.tiercard .what{font-size:23px;line-height:1.5;color:var(--dim);max-width:640px}
+.tiercard .topics{font-size:18px;color:var(--faint);margin-top:26px;line-height:1.6}
+.tier-wrap .ladder{opacity:.95}
+
+/* ---------- question ---------- */
+.q{padding:88px 76px 34px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.prompt{font-size:27px;line-height:1.42;color:#cfd6dd;max-width:1000px}
+.math{margin-top:20px;font-size:46px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+.math .katex-display{margin:0}
+.answer-block{margin-top:26px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:16px;opacity:0}
+.answer .lead{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none;transform:translateY(-2px)}
+.answer .val{font-size:38px;color:#fff}
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:4px;opacity:0}
+.slide.revealed .steps{animation:in .6s var(--ease) forwards;animation-delay:.46s}
+.wstep{display:flex;gap:14px;align-items:baseline;font-size:18px;line-height:1.4;color:#c3cbd3;max-width:1090px}
+.wstep .n{flex:none;width:16px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transform:translateY(-1px)}
+.wstep .tx .katex{font-size:1.04em}
+.src{font-size:13px;color:var(--faint);letter-spacing:.02em;white-space:nowrap;line-height:1.3}
+.answer .val .katex{font-size:1em}
+.note{font-size:19px;line-height:1.45;color:var(--dim);max-width:940px;opacity:0;padding-left:1px}
+.note b{font-weight:400;color:#c3cbd3}
+
+/* ---------- figures, tables, rubric ---------- */
+.q .qgrid{display:grid;grid-template-columns:1.16fr .84fr;gap:44px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.q .fig{border-left:1px solid #22282e;padding-left:30px}
+.q .qgrid.solo .fig{border-left:0;padding-left:0;max-width:720px;margin:8px auto 0}
+.q .fig svg{display:block;width:100%;height:auto}
+.fig .ax{stroke:#4a5158;stroke-width:1.2;fill:none}
+.fig .grid{stroke:#ffffff0f;stroke-width:1}
+.fig .cv{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.fig .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.fig .pt.open{fill:#0a0b0d;stroke:#f4d345;stroke-width:2}
+.fig text{font-family:'CM',Georgia,serif;font-size:14px;fill:#8b939c}
+.fig text.tk{font-size:13px}
+.fig text.lb{font-size:15px;fill:#cfd6dd}
+.dtable{border-collapse:collapse;margin:0 auto;font-size:23px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:7px 14px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:16px;letter-spacing:.08em}
+.dtable.sm{font-size:15px}
+.dtable.sm th,.dtable.sm td{padding:5px 6px}
+.dtable.sm td:first-child,.dtable.sm th:first-child{padding-right:10px}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:20px}
+.q.wide .answer-block{margin-top:18px}
+.q.wide .wstep{font-size:17px}
+.q.wide .note{font-size:18px}
+.q .answer.long .val{font-size:30px}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.foot-right{display:flex;align-items:center;gap:20px;flex:none}
+.slide.revealed .reveal-hint{opacity:0}
+.slide.revealed .answer.ready{animation:ansIn .5s var(--ease) forwards;animation-delay:.05s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .6s var(--ease) forwards;animation-delay:.34s}
+.slide.revealed .val .katex{opacity:1}
+
+/* ---------- scorecard ---------- */
+.score{justify-content:center}
+.score h2{font-weight:400;font-size:44px;margin-bottom:8px}
+.score .lede{font-size:20px;color:var(--dim);margin-bottom:30px}
+.rows>div{display:grid;grid-template-columns:26px 210px 1fr;gap:20px;align-items:baseline;padding:12px 0;border-top:1px solid #22282e}
+.rows>div:last-child{border-bottom:1px solid #22282e}
+.rows i{width:9px;height:9px;border-radius:50%;transform:translateY(-3px)}
+.rows .name{font-size:20px;color:#e6ebef}
+.rows .next{font-size:19px;color:var(--dim);line-height:1.4}
+.close{font-size:20px;color:#cfd6dd;margin-top:26px}
+
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  svg .tread{stroke-dashoffset:0;animation:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+/* ---------------- content ---------------- */
+const TIERS = [
+  {"n":1, "color":"var(--t1)", "short":"Exponential laws", "name":"The exponential family", "what":"Base, factor, shift and end behaviour. Every later model in the unit is this function with three numbers changed, so the laws of exponents have to be automatic.", "topics":"5.1–5.2 · exponential graphs, end behaviour, laws of exponents, transformations and equivalent forms"},
+  {"n":2, "color":"var(--t2)", "short":"Models & data", "name":"Building the model", "what":"Read exponential growth or decay off a description or a table, fit $a$ and $b$ from two points, then solve for a time. This is where the unit starts asking for a decimal.", "topics":"5.3–5.4 · growth and decay, half-life, doubling, regression, residuals"},
+  {"n":3, "color":"var(--t3)", "short":"Logs & graphs", "name":"Logarithms, inverted", "what":"A logarithm is an exponent and the inverse of an exponential. Convert, condense, expand — and read domain, range, asymptote and limit off the graph.", "topics":"7.1–7.4 · evaluating, log laws, natural log, inverse graphs, limits, transformations"},
+  {"n":4, "color":"var(--t4)", "short":"Equations", "name":"Solving and inequalities", "what":"Isolate, rewrite, solve, check. Log equations produce extraneous roots, and inequalities have to be intersected with the domain before they count.", "topics":"7.5 · log and exponential equations, extraneous solutions, exponential and logarithmic inequalities"},
+  {"n":5, "color":"var(--t5)", "short":"Log models", "name":"Models, logs and semi-log", "what":"Fit logarithmic models, linearise exponential data on a semi-log plot, and judge a regression by its residuals instead of its $r^2$ alone.", "topics":"5.4, 7.6–7.7 · logarithmic regression, semi-log plots, linearising, model validation"}
+];
+
+const QS = [
+  { "t":1,
+    "prompt":"A radioactive substance has an initial mass of $250$ grams, and its mass halves every $5$ years. Write an equation for the mass $M(t)$ remaining after $t$ years.",
+    "math":"M(t)=\\ ?",
+    "ans":"M(t)=250\\left(\\tfrac12\\right)^{t/5}",
+    "work":["Halving fixes the base: the decay factor is $\\tfrac12$ for every $5$ years, so the exponent counts how many $5$-year half-lives have passed.","That count is $\\tfrac{t}{5}$, which gives $M(t)=250\\left(\\tfrac12\\right)^{t/5}$.","Check: $t=5$ gives $250\\cdot\\tfrac12=125$ g, and $t=10$ gives $62.5$ g."],
+    "note":"The exponent is $t/5$, not $5t$: $250\\left(\\tfrac12\\right)^{5t}$ would decay five times too fast. Equivalently, $M(t)=250\\cdot 2^{-t/5}$.",
+    "src":"Barron’s Ch. 5 Q2" },
+
+  { "t":1,
+    "prompt":"A culture of $3{,}000$ bacteria triples every $40$ minutes. Write $P(t)$, the population after $t$ minutes.",
+    "math":"P(t)=\\ ?",
+    "ans":"P(t)=3{,}000\\cdot 3^{t/40}",
+    "work":["Tripling every $40$ minutes makes $3$ the growth factor and $t/40$ the number of $40$-minute intervals.","So $P(t)=3{,}000\\cdot 3^{t/40}$. At $t=40$, $P=9{,}000$; at $t=80$, $P=27{,}000$.","Only the exponent carries the time scaling: $3^{t/40}$ is $3$ at $t=40$ and $9$ at $t=80$."],
+    "note":"The rate is per $40$ minutes, not per minute. A factor of $3^{40t}$ compounds three hundred times per minute and is not the model.",
+    "src":"Barron’s Ch. 5 Q3" },
+
+  { "t":1,
+    "prompt":"The value of transactions processed by a payment platform is $54$ million dollars at $t=0$ and increases by $6.1\\%$ each quarter of a year. Write $M(t)$, the value after $t$ years.",
+    "math":"M(t)=\\ ?",
+    "ans":"M(t)=54(1.061)^{4t}",
+    "work":["A $6.1\\%$ increase gives the quarterly factor $1+0.061=1.061$.","There are $4$ quarters in a year, so after $t$ years the factor $1.061$ has been applied $4t$ times.","Starting from $54$ million, $M(t)=54(1.061)^{4t}$."],
+    "note":"The percent is per quarter, so the exponent is $4t$. Writing $54(1.061)^{t/4}$ applies the growth once every four years instead of four times a year.",
+    "src":"CED Q12" },
+
+  { "t":1,
+    "prompt":"Iodine-131 has a half-life of $8$ days. If $A_0$ grams are present at $t=0$ hours, write $k(t)$, the amount remaining after $t$ hours.",
+    "math":"k(t)=\\ ?",
+    "ans":"k(t)=A_0(0.5)^{t/192}",
+    "work":["In days the model is $A_0(0.5)^{d/8}$, since one half-life is $8$ days.","Convert the input: $t$ hours is $d=\\tfrac{t}{24}$ days.","Substitute: $k(t)=A_0(0.5)^{t/(24\\cdot 8)}=A_0(0.5)^{t/192}$."],
+    "note":"The half-life has to be converted too, not just the variable. $8$ days is $8\\cdot 24=192$ hours, so the exponent is $t/192$.",
+    "src":"CED Q13" },
+
+  { "t":1,
+    "prompt":"Which of the three functions are equivalent? Decide using the laws of exponents.",
+    "math":"\\begin{aligned}&\\text{I. }f(x)=2^{3-x}\\qquad \\text{II. }g(x)=8\\cdot 2^{-x}\\\\&\\text{III. }h(x)=\\frac{8}{2^{x}}\\end{aligned}",
+    "ans":"\\text{I, II and III are all equivalent}",
+    "work":["$2^{3-x}=2^3\\cdot 2^{-x}=8\\cdot 2^{-x}$, so I and II are the same function.","$\\dfrac{8}{2^x}=8\\cdot 2^{-x}$ by the negative exponent law, so III is the same as well.","All three simplify to $8\\cdot 2^{-x}$."],
+    "note":"The negative exponent in $2^{-x}$ belongs to $2$, not to the $x$. Reading $2^{3-x}$ as $(2^3)^{-x}$ changes the function.",
+    "src":"Barron’s Ch. 5 Q5" },
+
+  { "t":1,
+    "prompt":"Which of the three functions are equivalent?",
+    "math":"\\begin{aligned}&\\text{I. }f(x)=9^{x/2}\\qquad \\text{II. }g(x)=3^{x}\\\\&\\text{III. }h(x)=4.5^{x}\\end{aligned}",
+    "ans":"\\text{I and II only}",
+    "work":["Write $9$ as a power of $3$: $9^{x/2}=(3^2)^{x/2}=3^{x}$.","So I and II are the same function; the exponent $2$ and the divisor $2$ cancel.","$4.5$ is not a power of $3$, so $4.5^x$ grows at a different rate and is not equivalent."],
+    "note":"$9^{x/2}$ is the square root of $9^x$, that is $3^x$. The base $4.5$ is a distractor with no relation to $3$.",
+    "src":"Barron’s Ch. 5 Q6" },
+
+  { "t":1,
+    "prompt":"For $g(x)=5^{x-1}$ with parent $f(x)=5^x$, rewrite $g$ in the form $a\\cdot 5^x$ and describe the transformation.",
+    "math":"g(x)=\\ ?",
+    "ans":"g(x)=\\tfrac15\\cdot 5^x;\\ \\text{shift right }1 \\equiv \\text{vertical shrink by }\\tfrac15",
+    "work":["Split the exponent: $5^{x-1}=5^x\\cdot 5^{-1}=\\tfrac15\\cdot 5^x$.","As written, $g(x)=f(x-1)$: a horizontal shift right $1$ unit.","As rewritten, the multiplier $\\tfrac15$ makes it a vertical shrink by a factor of $\\tfrac15$."],
+    "note":"Two descriptions, one graph. A horizontal shift of an exponential is always the same as a vertical dilation, because $b^{x+k}=b^k\\cdot b^x$.",
+    "src":"Barron’s §5.2" },
+
+  { "t":1,
+    "prompt":"The parent function is $f(x)=3^x$. State the horizontal dilation factor that turns $f$ into $g(x)=81^x$.",
+    "math":"g(x)=81^x=\\ ?",
+    "ans":"3^{4x};\\quad \\text{horizontal shrink by a factor of }\\tfrac14",
+    "work":["Write $81$ as a power of $3$: $81=3^4$.","Then $g(x)=(3^4)^x=3^{4x}=f(4x)$.","Replacing $x$ by $4x$ is a horizontal shrink by a factor of $\\tfrac14$."],
+    "note":"A horizontal dilation by a factor $c$ multiplies the inside of the function. Here the inside multiplier is $4$, so the graph is compressed to one fourth of its width.",
+    "src":"Barron’s §5.2" },
+
+  { "t":1,
+    "prompt":"Rewrite $h(x)=\\sqrt[5]{\\left(\\tfrac13\\right)^x}$ in the form $a\\cdot b^x$.",
+    "math":"h(x)=\\ ?",
+    "ans":"h(x)=1\\cdot 3^{-x/5}",
+    "work":["Convert the fifth root to a fractional exponent: $h(x)=\\left(3^{-x}\\right)^{1/5}$.","Multiply exponents: $3^{-x/5}$.","So $a=1$ and $b=3$, with exponent $-\\tfrac{x}{5}$."],
+    "note":"The root applies to the whole power, so the exponent $-1$ is multiplied by $\\tfrac15$. Leaving it as $3^{-x}$ loses the fifth root.",
+    "src":"Barron’s §5.2" },
+
+  { "t":1,
+    "prompt":"If $a>0$, $b>1$ and $c<0$, evaluate the limit.",
+    "math":"\\lim_{x\\to\\infty}a\\,b^{cx}=\\ ?",
+    "ans":"0",
+    "work":["Write $b^{cx}=(b^c)^x$. Since $b>1$ and $c<0$, the base $b^c$ lies between $0$ and $1$.","A base between $0$ and $1$ gives exponential decay as $x\\to\\infty$, so $(b^c)^x\\to 0$.","Multiplying by the positive constant $a$ leaves the limit at $0$."],
+    "note":"The sign of $c$ turns growth into decay. If $c>0$ the limit would be $\\infty$; if $a<0$ it would be $-\\infty$.",
+    "src":"Barron’s Ch. 5 Q9" },
+
+  { "t":2,
+    "prompt":"The table gives values of an exponential function $h$. Find its initial value, growth factor and equation.",
+    "table":{"small":true, "head":["$x$","-1","0","1"], "rows":[
+    ["$h(x)$","32","16","8"]
+  ]},
+    "ans":"a=16,\\quad b=\\tfrac12,\\quad h(x)=16\\left(\\tfrac12\\right)^x",
+    "work":["Check ratios, not differences: $\\tfrac{16}{32}=\\tfrac12$ and $\\tfrac{8}{16}=\\tfrac12$, so $b=\\tfrac12$.","The initial value is the value at $x=0$: $a=16$.","So $h(x)=16\\left(\\tfrac12\\right)^x$. Check $x=-1$: $16\\cdot 2=32$."],
+    "note":"The common ratio is $\\tfrac12$, not the difference $-16$: the differences from $32$ to $16$ and $16$ to $8$ are not constant.",
+    "src":"Barron’s Table 5.3" },
+
+  { "t":2,
+    "prompt":"The graph shows an exponential function $f$. Determine its equation.",
+    "math":"f(x)=\\ ?",
+    "fig":{ xr:[0,10], yr:[0,20], xticks:[0,2,4,6,8,10], yticks:[4,8,12,16,20], curves:[{ f:x=>4*Math.pow(1.15,x), from:0, to:10, color:"#58c4dd" }], pts:[{x:0,y:4,label:"(0, 4)",dx:34,dy:-6},{x:5,y:8.05,label:"(5, 8.05)",dx:0,dy:-16}] },
+    "ans":"f(x)=4(1.15)^x",
+    "work":["At $x=0$, $f(0)=ab^0=a=4$ from the point $(0,4)$.","Substitute $(5,8.05)$: $4b^5=8.05$, so $b^5=2.0125$ and $b=2.0125^{1/5}\\approx 1.15$.","Therefore $f(x)\\approx 4(1.15)^x$. Check: $4(1.15)^5\\approx 8.05$."],
+    "note":"Two points determine $a$ and $b$. The $y$-intercept gives $a$ immediately, which leaves one equation for $b$.",
+    "src":"Barron’s Fig. 5.6" },
+
+  { "t":2,
+    "prompt":"Write the exponential function with initial value $15$ that increases by $12\\%$ each year.",
+    "math":"f(t)=\\ ?",
+    "ans":"f(t)=15(1.12)^t",
+    "work":["Initial value is the coefficient at $t=0$: $a=15$.","An increase of $12\\%$ means multiplying by $1+0.12=1.12$ each year.","So $f(t)=15(1.12)^t$, where $t$ is in years."],
+    "note":"A $12\\%$ increase is a factor $1.12$, not $0.12$. Using $15(0.12)^t$ would make the quantity shrink toward $0$.",
+    "src":"Barron’s §5.3" },
+
+  { "t":2,
+    "prompt":"A culture starts with $100$ bacteria and doubles every hour. Write the model $P(t)$, then find when the population reaches $5{,}000$. Round to three decimal places.",
+    "math":"P(t)=100\\cdot 2^t",
+    "ans":"P(t)=100\\cdot 2^t;\\quad t=\\log_2 50\\approx 5.644\\ \\text{hours}",
+    "work":["Doubling each hour makes the base $2$ and the exponent $t$: $P(t)=100\\cdot 2^t$.","Set $100\\cdot 2^t=5{,}000$, so $2^t=50$.","Take logs: $t=\\log_2 50=\\dfrac{\\ln 50}{\\ln 2}\\approx 5.644$ hours."],
+    "note":"Dividing $5{,}000$ by $100$ first is what isolates the exponential. Solving $100\\cdot 2^t=5{,}000$ as $2^t=5{,}000/100$ is the whole method.",
+    "src":"Barron’s §5.3" },
+
+  { "t":2,
+    "prompt":"A radioactive substance has a half-life of $20$ days and $5$ grams present initially. Write the model, then find when $1$ gram remains. Round to three decimal places.",
+    "ans":"f(t)=5\\left(\\tfrac12\\right)^{t/20};\\quad t\\approx 46.439\\ \\text{days}",
+    "work":["One half-life is $20$ days, so the exponent is $t/20$: $f(t)=5\\left(\\tfrac12\\right)^{t/20}$.","Set $f(t)=1$: $\\left(\\tfrac12\\right)^{t/20}=0.2$.","Take logs: $\\dfrac{t}{20}=\\dfrac{\\ln 0.2}{\\ln(1/2)}$, so $t=20\\cdot\\dfrac{\\ln 5}{\\ln 2}\\approx 46.439$ days."],
+    "note":"The exponent is $t/20$ because $t$ is in days and $20$ is the length of one half-life. Inverting the ratio gives the same answer in a different form.",
+    "src":"Barron’s §5.3" },
+
+  { "t":2,
+    "prompt":"A car is bought for $32{,}750$ dollars and depreciates by $11.75\\%$ per year. Write the model and find its value after $4$ years, to the nearest cent.",
+    "ans":"f(t)=32{,}750(0.8825)^t;\\quad f(4)\\approx 19{,}864.16\\ \\text{dollars}",
+    "work":["Depreciation of $11.75\\%$ leaves $1-0.1175=0.8825$ of the value each year.","Model: $f(t)=32{,}750(0.8825)^t$.","At $t=4$: $32{,}750(0.8825)^4=32{,}750(0.606539\\ldots)\\approx 19{,}864.16$."],
+    "note":"The decay factor is $0.8825$, not $0.1175$. Multiplying by $0.1175$ would give the amount lost, not the amount left.",
+    "src":"Barron’s §5.3" },
+
+  { "t":2,
+    "prompt":"$12{,}000$ dollars is invested for $7$ years at $5\\%$ annual interest compounded continuously. Find the balance to the nearest cent.",
+    "math":"A(t)=a e^{kt}",
+    "ans":"A(7)=12{,}000e^{0.35}\\approx 17{,}028.81\\ \\text{dollars}",
+    "work":["Continuous compounding uses $A(t)=a e^{kt}$ with $a=12{,}000$ and $k=0.05$.","At $t=7$: $A(7)=12{,}000e^{0.05\\cdot 7}=12{,}000e^{0.35}$.","$e^{0.35}\\approx 1.4190675$, so $A(7)\\approx 17{,}028.81$."],
+    "note":"Continuous growth has $e$ as the base and $rt$ in the exponent. Using $1.05^7$ instead gives annual compounding, about $16{,}885$.",
+    "src":"Barron’s §5.3" },
+
+  { "t":2,
+    "prompt":"When exposed to sunlight, bacteria decrease by $10\\%$ per hour. How many hours for the population to fall to half its initial value? Round to the nearest tenth.",
+    "ans":"0.9^t=0.5\\ \\Rightarrow\\ t\\approx 6.6\\ \\text{hours}",
+    "work":["The hourly factor is $1-0.10=0.90$, so the fraction remaining after $t$ hours is $0.9^t$.","Half remaining means $0.9^t=0.5$.","$t=\\dfrac{\\ln 0.5}{\\ln 0.9}\\approx 6.579$, which rounds to $6.6$ hours."],
+    "note":"The rate is $10\\%$ per hour, so the exponent is $t$ and the base is $0.9$. Writing $1-0.10t$ models linear decrease and never reaches zero correctly.",
+    "src":"Barron’s Ch. 5 Q4" },
+
+  { "t":2,
+    "prompt":"The table gives four data points. Verify that an exponential model fits, then write its equation.",
+    "table":{"small":true, "head":["$x$","-2","-1","0","1"], "rows":[
+    ["$y$","0.08","0.4","2","10"]
+  ]},
+    "ans":"\\text{This table: }y=2\\cdot 5^x",
+    "work":["Check consecutive ratios. $\\dfrac{0.4}{0.08}=5$, $\\dfrac{2}{0.4}=5$, $\\dfrac{10}{2}=5$ — constant.","The common ratio is $b=5$, and the value at $x=0$ is $a=2$.","So the exponential model is $y=2\\cdot 5^x$. Check $x=-2$: $2\\cdot 5^{-2}=0.08$."],
+    "note":"A constant difference means linear; a constant ratio means exponential. Exponential data grow by multiplying, never by adding a fixed amount.",
+    "src":"Barron’s Ch. 5 Q8" },
+
+  { "t":2,
+    "prompt":"The breaking strength $y$ (tons) of a cable with diameter $x$ (inches) is given. Using the exponential regression $y=3.848(6.933)^x$, estimate the strength of a $1.75$-inch cable to the nearest tenth of a ton.",
+    "table":{"small":true, "head":["$x$","0.5","0.75","1","1.25","1.5"], "rows":[
+    ["$y$","9.85","14.8","31.3","48.2","61.4"]
+  ]},
+    "ans":"y(1.75)\\approx 114.0\\ \\text{tons}",
+    "work":["Substitute $x=1.75$ into the regression model: $y=3.848(6.933)^{1.75}$.","Evaluate the power first: $6.933^{1.75}\\approx 29.629$.","Multiply: $3.848(29.629)\\approx 114.0$ tons."],
+    "note":"A regression model is used like any other function: substitute and evaluate. The data stop at $1.5$, so $1.75$ is an extrapolation and should be treated with care.",
+    "src":"Barron’s §5.3 Table 5.5" },
+
+  { "t":3,
+    "prompt":"Evaluate each logarithm without a calculator.",
+    "math":"\\log_2 32,\\quad \\log_5\\sqrt5,\\quad \\log_3\\frac{1}{27},\\quad \\log 1",
+    "ans":"5,\\quad \\tfrac12,\\quad -3,\\quad 0",
+    "work":["$\\log_2 32=5$ because $2^5=32$.","$\\log_5\\sqrt5=\\tfrac12$ because $5^{1/2}=\\sqrt5$.","$\\log_3\\tfrac{1}{27}=-3$ because $3^{-3}=\\tfrac{1}{27}$, and $\\log 1=0$ because $10^0=1$."],
+    "note":"A logarithm is the exponent you put on the base. Every one of these is answered by writing the input as a power of the base.",
+    "src":"Barron’s §7.1" },
+
+  { "t":3,
+    "prompt":"Express $\\log_5\\sqrt[3]{\\dfrac{x}{y}}$ in terms of $\\log_5 x$ and $\\log_5 y$.",
+    "math":"\\log_5\\sqrt[3]{\\frac{x}{y}}=\\ ?",
+    "ans":"\\tfrac13\\left(\\log_5 x-\\log_5 y\\right)",
+    "work":["Write the cube root as a power: $\\log_5\\left(\\tfrac{x}{y}\\right)^{1/3}$.","Power law: $\\tfrac13\\log_5\\left(\\tfrac{x}{y}\\right)$.","Quotient law: $\\tfrac13\\left(\\log_5 x-\\log_5 y\\right)$."],
+    "note":"The factor $\\tfrac13$ multiplies the whole logarithm, so it multiplies both terms after the quotient law is applied.",
+    "src":"Barron’s §7.4" },
+
+  { "t":3,
+    "prompt":"If $\\log 2=x$ and $\\log 3=y$, express $\\log\\sqrt6$, $\\log 24$ and $\\log 1.5$ in terms of $x$ and $y$.",
+    "math":"\\log\\sqrt6,\\quad \\log 24,\\quad \\log 1.5",
+    "ans":"\\tfrac12(x+y),\\quad 3x+y,\\quad y-x",
+    "work":["$\\log\\sqrt6=\\log(2\\cdot 3)^{1/2}=\\tfrac12(\\log2+\\log3)=\\tfrac12(x+y)$.","$\\log24=\\log(2^3\\cdot 3)=3\\log2+\\log3=3x+y$.","$\\log1.5=\\log\\tfrac32=\\log3-\\log2=y-x$."],
+    "note":"Every number is built from $2$s and $3$s. Expand products into sums and quotients into differences before substituting.",
+    "src":"Barron’s §7.4" },
+
+  { "t":3,
+    "prompt":"If $\\log a=2$ and $\\log b=4$, find the numerical value of $\\log\\!\\left(\\dfrac{a^3}{\\sqrt b}\\right)$.",
+    "math":"\\log\\!\\left(\\frac{a^3}{\\sqrt b}\\right)=\\ ?",
+    "ans":"4",
+    "work":["Expand: $\\log\\!\\left(\\dfrac{a^3}{\\sqrt b}\\right)=\\log a^3-\\log b^{1/2}$.","Power law: $=3\\log a-\\tfrac12\\log b$.","Substitute: $3(2)-\\tfrac12(4)=6-2=4$."],
+    "note":"The square root carries a $\\tfrac12$, and subtracting it gives $6-2$, not $6+2$. Sign errors here are the whole question.",
+    "src":"Barron’s Ch. 7 Q1" },
+
+  { "t":3,
+    "prompt":"Condense $3\\log x-\\tfrac13\\log y$ into a single logarithm.",
+    "math":"3\\log x-\\tfrac13\\log y=\\ ?",
+    "ans":"\\log\\frac{x^3}{\\sqrt[3]{y}}",
+    "work":["Power law: $3\\log x=\\log x^3$ and $\\tfrac13\\log y=\\log y^{1/3}$.","Quotient law: $\\log x^3-\\log y^{1/3}=\\log\\dfrac{x^3}{y^{1/3}}$.","Write the fractional power as a root: $\\log\\dfrac{x^3}{\\sqrt[3]{y}}$."],
+    "note":"The coefficient in front becomes an exponent inside, not a multiplier outside. $\\tfrac13\\log y=\\log\\sqrt[3]{y}$.",
+    "src":"Barron’s Ch. 7 Q2" },
+
+  { "t":3,
+    "prompt":"If $\\log N=\\tfrac12(\\log a-2\\log b)+\\log c$, find $N$.",
+    "math":"N=\\ ?",
+    "ans":"N=\\frac{c\\sqrt a}{b}",
+    "work":["Distribute $\\tfrac12$: $\\tfrac12\\log a-\\log b+\\log c$.","Power law: $\\log\\sqrt a-\\log b+\\log c$.","Combine: $\\log\\dfrac{c\\sqrt a}{b}$, so $N=\\dfrac{c\\sqrt a}{b}$."],
+    "note":"The $\\tfrac12$ multiplies both terms in the bracket, so $2\\log b$ becomes $\\log b$ after distribution. Missing that leaves $b^2$ on the bottom.",
+    "src":"Barron’s Ch. 7 Q3" },
+
+  { "t":3,
+    "prompt":"If $f(x)=\\log(x^2)$ and $g(x)=\\dfrac{x}{10}$, find $f(g(x))$.",
+    "math":"f(g(x))=\\ ?",
+    "ans":"2(\\log x-1)",
+    "work":["Substitute: $f(g(x))=\\log\\!\\left(\\left(\\tfrac{x}{10}\\right)^2\\right)$.","Power law: $\\log\\left(\\tfrac{x}{10}\\right)^2=2\\log\\left(\\tfrac{x}{10}\\right)$.","Quotient law: $2(\\log x-\\log 10)=2(\\log x-1)$."],
+    "note":"The square applies to both $x$ and $10$. Expanding too early and writing $2\\log x-\\log 10$ loses the factor $2$ on the $10$.",
+    "src":"Barron’s Ch. 7 Q4" },
+
+  { "t":3,
+    "prompt":"Rewrite each function as a transformation of its parent $y=\\log_b x$, and state the transformation.",
+    "math":"\\begin{aligned}&f(x)=\\log_2(2x),\\qquad g(x)=\\log_3(x^2)\\\\&h(x)=\\log_{25}x\\end{aligned}",
+    "ans":"f=1+\\log_2x;\\quad g=2\\log_3x;\\quad h=\\tfrac12\\log_5x",
+    "work":["$f(x)=\\log_2 2+\\log_2 x=1+\\log_2 x$: vertical translation $1$ unit up.","$g(x)=2\\log_3 x$ (for $x>0$): vertical dilation by a factor of $2$.","$h(x)=\\dfrac{\\log_5 x}{\\log_5 25}=\\tfrac12\\log_5 x$: vertical dilation by a factor of $\\tfrac12$."],
+    "note":"Multiplying the input of a log by a constant becomes an addition outside; raising the input to a power becomes a multiplier outside. Both are vertical changes.",
+    "src":"Barron’s §7.4" },
+
+  { "t":3,
+    "prompt":"The graphs of $f(x)=\\log_4 x$ and $g(x)=\\log_{1/5} x$ are shown. Evaluate $\\lim_{x\\to\\infty}f(x)$, $\\lim_{x\\to0^+}f(x)$, $\\lim_{x\\to\\infty}g(x)$ and $\\lim_{x\\to0^+}g(x)$.",
+    "fig":{ xr:[0,9], yr:[-3,3], xticks:[1,2,4,6,8], yticks:[-3,-2,-1,1,2,3], curves:[{ f:x=>Math.log(x)/Math.log(4), from:0.05, to:9, color:"#58c4dd" },{ f:x=>Math.log(x)/Math.log(0.2), from:0.05, to:9, color:"#b07fd0" }] },
+    "ans":"\\infty,\\quad-\\infty,\\quad-\\infty,\\quad\\infty",
+    "work":["For $f$, the base $4>1$ so the graph rises: as $x\\to\\infty$, $f(x)\\to\\infty$; as $x\\to0^+$, it drops to $-\\infty$.","For $g$, the base $\\tfrac15<1$ so the graph falls: as $x\\to\\infty$, $g(x)\\to-\\infty$; as $x\\to0^+$, it rises to $\\infty$.","Both graphs pass through $(1,0)$, and both are vertically asymptotic to $x=0$."],
+    "note":"A base between $0$ and $1$ reverses both ends. The vertical asymptote at $x=0$ is one-sided: limits at $0^-$ do not exist because the domain is $x>0$.",
+    "src":"Barron’s §7.3" },
+
+  { "t":3,
+    "prompt":"For $f(x)=\\log(x-5)$, state the domain and find the equation of the inverse function.",
+    "ans":"\\text{domain }(5,\\infty);\\qquad f^{-1}(x)=10^x+5",
+    "work":["The input of a logarithm must be positive: $x-5>0$, so the domain is $(5,\\infty)$.","Write $y=\\log(x-5)$ and swap: $x=\\log(y-5)$.","Rewrite in exponential form: $y-5=10^x$, so $y=10^x+5$."],
+    "note":"The inverse of $\\log(x-5)$ shifts the exponential up $5$, not down $5$. The $5$ is subtracted inside the log, so it is added outside after inversion.",
+    "src":"Barron’s Ch. 7 Q8 · Q5" },
+
+  { "t":4,
+    "prompt":"Solve for $x$.",
+    "math":"\\log_3 80+\\log_3 x=2+\\log_3(x^2-1)",
+    "ans":"x=9",
+    "work":["Move the logs to one side: $\\log_3\\!\\left(\\dfrac{80x}{x^2-1}\\right)=2$.","Exponentiate: $\\dfrac{80x}{x^2-1}=9$, so $9x^2-80x-9=0$.","$(9x+1)(x-9)=0$ gives $x=-\\tfrac19$ or $x=9$. The domain needs $x>0$ and $x^2-1>0$, so $x=-\\tfrac19$ is rejected.","Check $x=9$: $\\log_3 80+2=2+\\log_3 80$."],
+    "note":"The quadratic produces a negative root that looks valid until the domain of $\\log_3 x$ is checked. Always test both roots in the original equation.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Solve for $x$, giving the exact value and a decimal to three places.",
+    "math":"2^{3x}=6",
+    "ans":"x=\\frac{\\ln 6}{3\\ln 2}\\approx 0.862",
+    "work":["Take $\\ln$ of both sides: $3x\\ln 2=\\ln 6$.","Divide: $x=\\dfrac{\\ln 6}{3\\ln 2}$.","Numerically, $x\\approx\\dfrac{1.791759}{2.079442}\\approx 0.861654$."],
+    "note":"Any base of log works, but the exponent $3x$ comes down as a factor $3$. Dividing by $3$ only once — not inside the log — is the step that decides the answer.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Solve for $x$.",
+    "math":"\\ln x-\\tfrac13\\ln 8=\\ln 10",
+    "ans":"x=20",
+    "work":["Power law: $\\tfrac13\\ln 8=\\ln 8^{1/3}=\\ln 2$.","Rewrite: $\\ln x=\\ln 2+\\ln 10=\\ln 20$.","The logarithm is one-to-one, so $x=20$."],
+    "note":"Every term is a natural log, so the equation can be collapsed to a single $\\ln$ on each side. Exponentiating at the end gives $x=20$.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"A $20$-mg dose of a drug falls continuously at an exponential rate. After $2$ hours, $17$ mg remain. How long until at least half the dose has left the bloodstream? Round to the nearest tenth of an hour.",
+    "ans":"\\approx 8.5\\ \\text{hours}",
+    "work":["Model: $f(t)=20e^{kt}$. At $t=2$: $17=20e^{2k}$, so $e^{2k}=0.85$ and $k=\\tfrac{\\ln 0.85}{2}\\approx -0.08126$.","Half the dose is $10$ mg: $20e^{kt}=10$, so $e^{kt}=0.5$.","Then $t=\\dfrac{\\ln 0.5}{k}=\\dfrac{2\\ln 0.5}{\\ln 0.85}\\approx 8.53$, about $8.5$ hours."],
+    "note":"Find $k$ from the $2$-hour fact first; the half-life question is a second solve, not a reuse of the $2$ hours. Continuous decay means $e^{kt}$, not $(1+r)^t$.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Find all values of $x$ such that the inequality holds.",
+    "math":"2^x>35",
+    "ans":"x>\\frac{\\log 35}{\\log 2}\\approx 5.129",
+    "work":["Solve the boundary equation: $2^x=35$.","Take logs: $x\\log 2=\\log 35$, so $x=\\dfrac{\\log 35}{\\log 2}\\approx 5.129$.","Because $2^x$ is increasing, the inequality holds for $x>\\dfrac{\\log 35}{\\log 2}$."],
+    "note":"The direction of the inequality is never reversed here: the base $2>1$ makes the exponential increasing. Only a base below $1$ or a negative multiplier flips it.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Find all values of $x$ satisfying the inequality.",
+    "math":"\\log_2(2x+3)>\\log_2(3x)",
+    "ans":"0<x<3",
+    "work":["The same base makes $\\log_2$ increasing, so drop the logs: $2x+3>3x$, giving $x<3$.","Both arguments must be positive: $2x+3>0$ gives $x>-\\tfrac32$, and $3x>0$ gives $x>0$.","Intersect: $x>0$ and $x<3$, so $0<x<3$."],
+    "note":"Solving $2x+3>3x$ alone gives $x<3$, which includes negatives that the log cannot accept. The domain is not optional.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Find all values of $x$ satisfying the inequality.",
+    "math":"\\log_2(x+1)>\\log_4(x^2)",
+    "ans":"x>-\\tfrac12,\\quad x\\ne 0",
+    "work":["Domain: $x+1>0$ and $x^2>0$, so $x>-1$ and $x\\ne 0$.","Change base: $\\log_2(x+1)=2\\log_4(x+1)=\\log_4((x+1)^2)$.","Drop the increasing base-$4$ log: $(x+1)^2>x^2$, so $2x+1>0$ and $x>-\\tfrac12$.","Intersect with the domain: $x>-\\tfrac12$ and $x\\ne0$."],
+    "note":"The bases differ, but $4=2^2$ turns the left side into base $4$ with a factor $2$ on the outside. Dropping that factor gives the wrong interval.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Find all values of $x$ satisfying the inequality.",
+    "math":"\\log_7(x+5)>\\log_5(x+5)",
+    "ans":"-5<x<-4",
+    "work":["Domain: $x+5>0$, so $x>-5$.","Change base: $\\dfrac{\\log(x+5)}{\\log 7}>\\dfrac{\\log(x+5)}{\\log 5}$. Since $\\log 7>\\log 5>0$, the inequality requires $\\log(x+5)<0$.","$\\log(x+5)<0$ means $0<x+5<1$, so $-5<x<-4$."],
+    "note":"Because the larger denominator (log 7) makes its fraction smaller, the only way to be greater is for both logarithms to be negative. Testing $x=-4.5$ confirms it.",
+    "src":"Barron’s §7.5" },
+
+  { "t":4,
+    "prompt":"Solve for $x$.",
+    "math":"\\log_3(x^2+5)=2",
+    "ans":"x=\\pm 2",
+    "work":["Rewrite in exponential form: $x^2+5=3^2=9$.","Then $x^2=4$, so $x=2$ or $x=-2$.","Check: $\\log_3(4+5)=\\log_3 9=2$ for both signs."],
+    "note":"The argument $x^2+5$ is positive for every real $x$, so neither root is extraneous. Both signs survive this time.",
+    "src":"Barron’s Ch. 7 Q7" },
+
+  { "t":4,
+    "prompt":"What are all values of $x$ for which the equation is true?",
+    "math":"\\ln x^3-\\ln x=4",
+    "ans":"x=e^2\\ \\text{only}",
+    "work":["Domain: $x>0$, because both $\\ln x$ and $\\ln x^3$ require it.","Quotient law: $\\ln\\!\\left(\\dfrac{x^3}{x}\\right)=\\ln x^2=4$.","Exponentiate: $x^2=e^4$, so $x=\\pm e^2$; the domain keeps only $x=e^2$."],
+    "note":"The algebra produces $\\pm e^2$, but $\\ln x$ is undefined for negative $x$. The negative root is the trap in this CED question.",
+    "src":"CED Q14" },
+
+  { "t":5,
+    "prompt":"The table relates earthquake magnitude $x$ to ground motion $y$. Model the data with an exponential function, then with a logarithmic function.",
+    "table":{"small":true, "head":["$x$","3","4","5","6"], "rows":[
+    ["$y$","1,000","10,000","100,000","1,000,000"]
+  ]},
+    "ans":"y=10^x;\\qquad x=\\log y\\ \\ (\\text{same relation, inverted})",
+    "work":["Each step in magnitude multiplies ground motion by $10$, so the growth factor is $10$.","At $x=3$, $10^3=1{,}000$, so $y=10^x$ (the initial value is $1$ at $x=0$).","Writing the exponential equation in log form gives $x=\\log y$."],
+    "note":"The exponential and logarithmic models are the same relation read in opposite directions: one predicts motion from magnitude, the other predicts magnitude from motion.",
+    "src":"Barron’s Table 7.10" },
+
+  { "t":5,
+    "prompt":"The scatterplot shows four points. Identify the best model type and write an equation of the form $y=a\\ln x+k$.",
+    "fig":{ xr:[0,5], yr:[0,7], xticks:[1,2,3,4,5], yticks:[1,2,3,4,5,6], pts:[{x:1,y:3},{x:2,y:4.4},{x:3,y:5.2},{x:4,y:5.8}] },
+    "ans":"y=2\\ln x+3",
+    "work":["The growth is quick at first and then slows, matching a logarithmic curve rather than a line or an exponential.","$\\ln 1=0$, so the point $(1,3)$ puts the vertical shift at $k=3$: $y=a\\ln x+3$.","Use $(2,4.4)$: $4.4=a\\ln2+3$, so $a=\\dfrac{1.4}{\\ln2}\\approx 2$.","Hence $y=2\\ln x+3$. Check $x=4$: $2\\ln4+3\\approx 5.77$, close to $5.8$."],
+    "note":"The point where $\\ln x=0$ is $x=1$, so $(1,3)$ gives the shift directly. Substituting any other point then fixes the vertical stretch.",
+    "src":"Barron’s Table 7.11" },
+
+  { "t":5,
+    "prompt":"A logarithmic regression for $0.5\\le x\\le 3.8$ gives $y=3.075+3.904\\ln x$. Evaluate $y(3)$ and $y(5)$, and classify each as interpolation or extrapolation.",
+    "ans":"y(3)\\approx 7.364\\ (\\text{interpolation});\\quad y(5)\\approx 9.358\\ (\\text{extrapolation})",
+    "work":["$y(3)=3.075+3.904\\ln 3\\approx 3.075+4.289=7.364$.","$y(5)=3.075+3.904\\ln 5\\approx 3.075+6.283=9.358$.","$x=3$ lies inside the data range $[0.5,3.8]$, so it is interpolation and reasonable; $x=5$ lies outside, so it is extrapolation and uncertain."],
+    "note":"Interpolation borrows information from neighbouring data; extrapolation assumes the trend continues outside the window, which the model does not guarantee.",
+    "src":"Barron’s §7.6 Table 7.12" },
+
+  { "t":5,
+    "prompt":"The table gives microbial population $P$ at temperature $T$ (°C). Determine the growth factor and write $P(T)$, then explain why a semi-log plot is useful for these data.",
+    "table":{"small":true, "head":["$T$","-2","-1","0","1","2","3","4"], "rows":[
+    ["$P$","0.020","0.143","1","7","49","343","2401"]
+  ]},
+    "ans":"P(T)=7^T;\\quad \\text{semi-log makes it a straight line}",
+    "work":["Check ratios: $\\dfrac{0.143}{0.020}\\approx 7$, $\\dfrac{1}{0.143}=7$, $\\dfrac{7}{1}=7$. Each $1$°C increase multiplies $P$ by $7$.","At $T=0$, $P=1$, so $P(T)=1\\cdot 7^T=7^T$.","On a semi-log plot the values $0.020$ and $2401$ fit the same graph, and the exponential curve becomes a straight line."],
+    "note":"On ordinary axes, the values below $1$ are crushed against the axis while the large values dominate. A log-scaled $y$-axis spreads them out and reveals the constant ratio.",
+    "src":"Barron’s Table 7.14" },
+
+  { "t":5,
+    "prompt":"The population model is $y=a e^{kx}$. Take natural logs and show that $\\ln y$ is linear in $x$; state the slope and the vertical intercept of the line.",
+    "math":"\\ln y=\\ ?",
+    "ans":"\\ln y=kx+\\ln a;\\quad \\text{slope }k,\\ \\text{intercept }\\ln a",
+    "work":["Take $\\ln$ of both sides: $\\ln y=\\ln(a e^{kx})$.","Product and power laws: $\\ln y=\\ln a+\\ln e^{kx}=\\ln a+kx$.","Rearrange: $\\ln y=kx+\\ln a$, which is $Y=mx+b$ with $Y=\\ln y$, $m=k$ and $b=\\ln a$."],
+    "note":"The slope is $k$, the continuous growth rate itself; the intercept is $\\ln a$, not $a$. A semi-log plot draws $\\ln y$ against $x$ and turns the exponential into a line.",
+    "src":"Barron’s §7.7" },
+
+  { "t":5,
+    "prompt":"Radioactive decay is modelled by $a=a_0\\left(\\tfrac12\\right)^{t/n}$. Linearise with $\\log_2 a$, state the slope and intercept, then estimate $n$ from $a_0=100$ and the point $(100,56.657)$.",
+    "ans":"\\log_2 a=-\\tfrac1n t+\\log_2 a_0;\\quad n\\approx 122\\ \\text{seconds}",
+    "work":["Take $\\log_2$: $\\log_2 a=\\log_2 a_0+\\dfrac{t}{n}\\log_2\\!\\left(\\tfrac12\\right)$.","Since $\\log_2\\tfrac12=-1$: $\\log_2 a=-\\dfrac1n t+\\log_2 a_0$. Slope is $-\\dfrac1n$, intercept is $\\log_2 a_0$.","$a_0=100$ gives the intercept $\\log_2 100$. Substitute $t=100$, $a=56.657$: $\\log_2(0.56657)=-\\dfrac{100}{n}$, so $n=\\dfrac{-100}{\\log_2 0.56657}\\approx 122$ s."],
+    "note":"On a semi-log plot the half-life data lie on a straight line. The slope is negative because the amount decays; the magnitude of the slope is the reciprocal of the half-life.",
+    "src":"Barron’s Table 7.15" },
+
+  { "t":5,
+    "prompt":"US population in millions is modelled by $f(x)=80.55136(1.01289)^x$, where $x$ is years after $1900$. Predict the 2011 population and compare it with the actual $311.6$ million.",
+    "ans":"f(111)\\approx 333.8\\ \\text{million};\\quad \\text{overestimates by } \\approx 22.2\\ \\text{million}",
+    "work":["2011 is $x=2011-1900=111$.","Substitute: $f(111)=80.55136(1.01289)^{111}$.","$(1.01289)^{111}\\approx 4.1446$, so $f(111)\\approx 333.8$ million.","Compare: $333.8-311.6=22.2$ million too high — the model overestimates the 2011 population."],
+    "note":"Scale the years before evaluating: using $x=2011$ instead of $111$ raises $1.01289$ to the wrong power and produces a meaningless population.",
+    "src":"Barron’s Table 5.9" },
+
+  { "t":5,
+    "prompt":"A linear regression is fitted to data, and the residual plot shows a clear U-shaped pattern: residuals are positive at both ends and negative in the middle. Is the linear model appropriate? Explain.",
+    "ans":"\\text{No; a clear pattern in the residuals means linear is not appropriate.}",
+    "work":["A residual is observed minus predicted: $e=y-\\hat y$.","If the linear model captured the trend, the residuals would be randomly scattered around $0$ with no pattern.","A U-shaped pattern means the data curve away from the line — above it at the ends and below it in the middle — so a nonlinear model is more appropriate."],
+    "note":"A high $r^2$ is not enough on its own. The residual plot is what checks whether the form of the model is right, not just how close it fits.",
+    "src":"CED Q11 · Barron’s §5.4" },
+
+  { "t":5,
+    "prompt":"Fuel efficiency $y$ (mpg) is recorded at speeds $x$ (mph). Which model type is most appropriate — linear, quadratic or exponential? Justify from the data pattern.",
+    "table":{"small":true, "head":["$x$","20","24","30","36","40","45","50","56","60","70"], "rows":[
+    ["$y$","14.5","17.5","21.2","23.7","25.2","25.8","25.8","25.1","24","19.5"]
+  ]},
+    "ans":"\\text{quadratic}",
+    "work":["The outputs rise from $14.5$ to about $25.8$, then fall back to $19.5$.","Linear and exponential functions are monotonic — they cannot rise and then fall — so neither can fit.","A parabola opens downward and has one maximum, which matches the turning point near $x\\approx 45$–$50$."],
+    "note":"Always inspect the shape before choosing a regression. A single turn in the data rules out both linear and exponential models immediately.",
+    "src":"Barron’s Table 5.6" },
+
+  { "t":5,
+    "prompt":"A scatterplot increases rapidly at first and then continues to increase more and more slowly, without turning back down. Which regression type best models this data?",
+    "ans":"\\text{logarithmic}",
+    "work":["Linear data change by a constant amount; here the increments get smaller as $x$ grows.","Exponential data increase faster and faster; here the growth is slowing, not accelerating.","A logarithmic curve $y=a\\ln x+k$ grows quickly near $x=0$ and flattens afterward while still increasing — exactly this shape."],
+    "note":"Slowing growth without a maximum is the signature of a log. Data that rise and then fall need a quadratic, not a log.",
+    "src":"Barron’s Ch. 7 Q10" }
+];
+
+
+/* ---------------- helpers ---------------- */
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: display, throwOnError: false, strict: false });
+  return span;
+}
+/* text with $...$ inline math */
+function rich(str){
+  const frag = document.createDocumentFragment();
+  str.split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+
+/* ---------------- question figures ---------------- */
+function fmt(v){ return Number.isInteger(v) ? String(v) : String(+v.toFixed(2)); }
+
+/* axes, curves and points from a small spec; curves are clipped to the plot rect */
+let figN = 0;
+function graph(spec){
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 520, H = spec.h || 300, pad = {l:40, r:18, t:14, b:28};
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const id = 'figclip' + (++figN);
+  const defs = mk('defs', {});
+  const cp = mk('clipPath', { id });
+  cp.appendChild(mk('rect', { x:pad.l, y:pad.t, width:pw, height:ph }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mk('g', { 'clip-path':`url(#${id})` });
+
+  (spec.xticks || []).forEach(x => g.appendChild(mk('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mk('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0, axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mk('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mk('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+
+  (spec.vline || []).forEach(v => g.appendChild(mk('line', { class:'dash', x1:X(v), x2:X(v), y1:pad.t, y2:pad.t + ph })));
+  (spec.hline || []).forEach(h => g.appendChild(mk('line', { class:'dash', x1:pad.l, x2:pad.l + pw, y1:Y(h), y2:Y(h) })));
+
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    const n = c.polar ? 360 : 160;
+    for (let i = 0; i <= n; i++){
+      const t = c.from + (c.to - c.from) * i / n;
+      const x = c.polar ? c.f(t) * Math.cos(t) : t;
+      const y = c.polar ? c.f(t) * Math.sin(t) : c.f(t);
+      if (!isFinite(x) || !isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    g.appendChild(mk('path', { class:'cv', d, stroke:c.color || '#58c4dd' }));
+  });
+
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mk('circle', { class:'pt' + (p.open ? ' open' : ''), cx:X(p.x), cy:Y(p.y), r:4.5 }));
+    if (p.label){
+      const t = mk('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle' });
+      t.textContent = p.label; svg.appendChild(t);
+    }
+  });
+  svg.appendChild(g);
+
+  (spec.xticks || []).forEach(x => {
+    const t = mk('text', { class:'tk', x:X(x), y:pad.t + ph + 18, 'text-anchor':'middle' });
+    t.textContent = fmt(x); svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mk('text', { class:'tk', x:pad.l - 9, y:Y(y) + 4, 'text-anchor':'end' });
+    t.textContent = fmt(y); svg.appendChild(t);
+  });
+  return svg;
+}
+
+function dataTable(t){
+  const table = el('table', 'dtable' + (t.small ? ' sm' : ''));
+  const hr = el('tr');
+  t.head.forEach(h => { const th = el('th'); th.append(rich(String(h))); hr.appendChild(th); });
+  table.appendChild(hr);
+  t.rows.forEach(row => {
+    const tr = el('tr');
+    row.forEach(c => { const td = el('td'); td.append(rich(String(c))); tr.appendChild(td); });
+    table.appendChild(tr);
+  });
+  return table;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- titleslide graph ---------------- */
+const TCOL = ['#5cd0b3','#58c4dd','#f4d345','#b07fd0','#fc6255'];
+
+function staircase(active, delay){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 300');
+  svg.setAttribute('width', '100%');
+  const x0 = 46, y0 = 252, w = 66, h = 42;
+  const mk = (tag, attrs)=>{
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  const base = delay || 0;
+
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0} ${y0+6} V18` }));
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0-6} ${y0} H408` }));
+  const yl = mk('text', { x:12, y:28 }); yl.textContent = 'harder'; svg.appendChild(yl);
+  const xl = mk('text', { x:350, y:y0+18 }); xl.textContent = 'later'; svg.appendChild(xl);
+
+  for (let i = 0; i < 5; i++){
+    const x = x0 + w * i, y = y0 - h * i;
+    const on = !active || active === i + 1;
+    const tread = mk('path', { class:'tread', d:`M${x} ${y} H${x+w}`, stroke:TCOL[i] });
+    tread.style.setProperty('--d', (base + 0.3 + i * 0.22).toFixed(2));
+    tread.style.opacity = on ? 1 : .22;
+    svg.appendChild(tread);
+
+    if (i < 4){
+      const up = mk('path', { class:'tread', d:`M${x+w} ${y} V${y-h}`, stroke:TCOL[i], 'stroke-width':1.8 });
+      up.style.setProperty('--d', (base + 0.41 + i * 0.22).toFixed(2));
+      up.style.opacity = on ? .5 : .12;
+      svg.appendChild(up);
+    }
+    const lab = mk('text', { class:'t', x:x + 5, y:y - 7 });
+    lab.textContent = i + 1;
+    lab.style.fill = TCOL[i];
+    lab.style.opacity = 0;
+    lab.style.animation = 'in .5s var(--ease) forwards';
+    lab.style.animationDelay = (base + 0.62 + i * 0.22).toFixed(2) + 's';
+    svg.appendChild(lab);
+  }
+  const stop = active ? active - 1 : 4;
+  const dot = mk('circle', { cx:x0 + w * stop + (active ? w / 2 : w - 9), cy:y0 - h * stop - (active ? 6 : 5), r:4.5, fill:TCOL[stop] });
+  dot.style.opacity = 0;
+  dot.style.animation = 'pop .5s var(--ease) forwards';
+  dot.style.animationDelay = (base + 1.5 + (active ? 0 : .3)) + 's';
+  svg.appendChild(dot);
+  return svg;
+}
+
+QS.forEach(q=>{ q.tierColor = TIERS.find(t=>t.n === q.t).color; });
+
+/* ---------------- slide builders ---------------- */
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s); slides.push(s); return s;
+}
+
+/* title */
+(function(){
+  const s = baseSlide('title');
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05); eb.textContent = 'AP Precalculus — Unit 2';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .15);
+  const em = el('em'); em.textContent = 'without';
+  h.append(document.createTextNode('Exponentials and logs, '), em, document.createTextNode(' the calculator'));
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .3);
+  sub.appendChild(rich('Fifty questions on Unit 2, ten per set, harder than the first-class diagnostic. Every one has worked steps under the answer, and every one is traced back to the page it came from.'));
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> shows the answer and the working';
+  left.append(eb, h, sub, hint);
+  const right = el('div'); right.appendChild(staircase(0, 0));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+})();
+
+/* how it works */
+(function(){
+  const s = baseSlide('hiw');
+  const left = el('div');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'Practice, not a test.';
+  const list = el('div', 'rule-list');
+  const rules = [
+    ['var(--t2)', 'Mostly no calculator.', 'Exact forms are the default; a handful of modelling and regression questions explicitly ask for a decimal or supply a fitted equation.'],
+    ['var(--t3)', 'Answer, then read the working.', 'Press A for the answer and the steps underneath it. Read the steps even when you were right — that is the half that transfers.'],
+    ['var(--t4)', 'Skip anything.', 'A blank is data. Each question is tagged with the Barron\u2019s section or CED topic it came from, so a miss turns into a page to reread.']
+  ];
+  rules.forEach((r, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .15 + i * .12);
+    const dot = el('i'); dot.style.background = r[0];
+    const p = el('p');
+    const strong = el('b'); strong.textContent = r[1] + ' ';
+    p.append(strong, document.createTextNode(r[2]));
+    row.append(dot, p); list.appendChild(row);
+  });
+  left.append(h2, list);
+
+  const right = el('div', 'count in'); right.style.setProperty('--d', .35);
+  right.innerHTML = '<div class="big">50<span>questions</span></div>' +
+    '<div class="fine">ten per set, grouped by topic rather than by difficulty. Barron\u2019s chapters 5 and 7, plus items lifted from the CED sample exam.</div>' +
+    '<div class="fine">Nothing here is a one-liner: the difficulty comes from the reasoning each question demands, not from the arithmetic.</div>';
+  s.append(left, right);
+})();
+
+/* tier card + its questions */
+TIERS.forEach(tier=>{
+  const s = baseSlide('tiercard');
+  const wrap = el('div', 'tier-wrap');
+  const left = el('div');
+  const kick = el('div', 'kicker in'); kick.style.setProperty('--d', .05);
+  kick.style.color = tier.color;
+  const dot = el('i'); dot.style.background = tier.color;
+  kick.append(dot, document.createTextNode('Set ' + tier.n));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = tier.name;
+  const line = el('div', 'line rule'); line.style.background = tier.color; line.style.setProperty('--d', .3);
+  const what = el('div', 'what in'); what.style.setProperty('--d', .36);
+  what.append(rich(tier.what));
+  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46);
+  topics.append(rich(tier.topics));
+  left.append(kick, h2, line, what, topics);
+
+  const right = el('div', 'ladder');
+  right.appendChild(staircase(tier.n, .4));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+
+  QS.filter(q=>q.t === tier.n).forEach(q=>{
+    const qs = baseSlide('q' + ((q.fig || q.table) ? ' wide' : ''));
+    const color = tier.color;
+
+    const chrome = el('div', 'chrome');
+    const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+    const cd = el('i'); cd.style.background = color;
+    chip.append(cd, document.createTextNode('Set ' + tier.n + ' — ' + tier.short));
+    chrome.appendChild(chip);
+    qs.appendChild(chrome);
+
+    const body = el('div', 'body');
+    const grid = el('div', 'qgrid' + ((q.fig || q.table) ? '' : ' solo'));
+    const head = el('div', 'qhead');
+    const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .1);
+    prompt.append(rich(q.prompt));
+    head.appendChild(prompt);
+    if (q.math){
+      const m = el('div', 'math wipe'); m.style.setProperty('--d', .24);
+      m.appendChild(tex(q.math, true));
+      head.appendChild(m);
+    }
+    grid.appendChild(head);
+    if (q.fig || q.table){
+      const fig = el('div', 'fig in'); fig.style.setProperty('--d', .3);
+      fig.appendChild(q.fig ? graph(q.fig) : dataTable(q.table));
+      grid.appendChild(fig);
+    }
+    body.appendChild(grid);
+    const ab = el('div', 'answer-block');
+    const ansRule = el('div', 'ans-rule'); ansRule.style.background = color;
+    ab.appendChild(ansRule);
+    const answer = el('div', 'answer ready' + (q.ans.length > 28 ? ' long' : ''));
+    const lead = el('div', 'lead'); lead.textContent = 'answer';
+    const val = el('div', 'val');
+    val.appendChild(tex(q.ans, false));
+    answer.append(lead, val);
+    const note = el('div', 'note ready');
+    note.appendChild(rich(q.note));
+    ab.append(answer, note);
+    if (q.work){
+      const steps = el('div', 'steps');
+      q.work.forEach((w, i)=>{
+        const row = el('div', 'wstep');
+        const n = el('div', 'n'); n.textContent = i + 1;
+        const tx = el('div', 'tx'); tx.append(rich(w));
+        row.append(n, tx); steps.appendChild(row);
+      });
+      ab.appendChild(steps);
+    }
+    body.appendChild(ab);
+    qs.appendChild(body);
+
+    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+    const rail = el('div', 'rail');
+    QS.forEach((x, k)=>{
+      const btn = el('button');                                  /* click a tick to jump there */
+      btn.type = 'button';
+      btn.title = 'Q' + (k + 1) + ' — tier ' + x.t;
+      if (k && x.t !== QS[k - 1].t) btn.style.marginLeft = '7px'; /* one cluster per tier */
+      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+      const tick = el('i');
+      tick.style.background = x.tierColor;
+      btn.appendChild(tick);
+      rail.appendChild(btn);
+    });
+    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> for the working';
+    const src = el('div', 'src'); src.textContent = q.src || '';
+    const right = el('div', 'foot-right');
+    right.append(hint, src, el('div', 'counter'));
+    foot.append(rail, right);
+    qs.appendChild(foot);
+    q._slide = qs;
+  });
+});
+
+/* scorecard */
+(function(){
+  const s = baseSlide('score');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'What to drill this week';
+  const lede = el('div', 'lede in'); lede.style.setProperty('--d', .12);
+  lede.textContent = 'Read the first set that made you work. That is the one to drill — not the last one you cleared.';
+  const rows = el('div', 'rows');
+  const plan = [
+    ['var(--t1)', 'Set 1 stops you', 'Laws of exponents and transformations first: rewrite every base as a power, then match horizontal shifts to vertical dilations. Barron\u2019s §5.1–5.2.'],
+    ['var(--t2)', 'Set 2 stops you', 'Drill §5.3. Two points give a and b; a description gives a growth factor and an exponent. Then solve the model with logs.'],
+    ['var(--t3)', 'Set 3 stops you', 'Drill §7.1–7.4. Convert between log and exponential form, then condense and expand. Domain and limits come straight from the graph.'],
+    ['var(--t4)', 'Set 4 stops you', 'Drill §7.5. Isolate, rewrite in exponential form, check the domain. On inequalities, intersect with the domain before writing the answer.'],
+    ['var(--t5)', 'Set 5 stops you', 'Drill §7.6–7.7 and §5.4. Fit a log model from two points, read slope and intercept on a semi-log plot, and use residuals to choose the model.']
+  ];
+  plan.forEach((p, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .2 + i * .09);
+    const dot = el('i'); dot.style.background = p[0];
+    const name = el('div', 'name', p[1]);
+    const next = el('div', 'next', p[2]);
+    row.append(dot, name, next); rows.appendChild(row);
+  });
+  const close = el('div', 'close in'); close.style.setProperty('--d', .8);
+  close.append(rich('Every question here is tagged with its source, so the ones you missed are already a reading list.'));
+  s.append(h2, lede, rows, close);
+})();
+
+/* ---------------- chrome: rail + counter ---------------- */
+let railEl, counterEl;
+
+function paintChrome(idx){
+  if (railEl){
+    [...railEl.querySelectorAll('i')].forEach((tick, i)=>{
+      tick.className = i < idx ? 'past' : i === idx ? 'now' : '';
+      tick.style.opacity = i > idx ? .3 : 1;
+    });
+  }
+  if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + QS.length;
+}
+
+/* ---------------- navigation ---------------- */
+let cur = -1;
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0) slides[cur].classList.remove('on');
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;            /* restart the entry animations */
+  s.classList.add('on');
+
+  /* footer rail state */
+  const qPos = QS.findIndex(q=> q._slide === s);
+  railEl = qPos >= 0 ? s.querySelector('.rail') : null;
+  counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
+  if (qPos >= 0) paintChrome(qPos);
+}
+
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  s.classList.add('revealed');
+}
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+});
+/* touch */
+let tx = null;
+stage.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, {passive:true});
+
+const h0 = location.hash.slice(1);
+show(Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1));
+if (/r$/i.test(h0)) reveal();
+</script>
+</body>
+</html>

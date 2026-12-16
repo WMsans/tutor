@@ -10,9 +10,13 @@ import base64, pathlib, re, sys
 DECKS = {
     'diagnostic': ('diagnostic.html', 'First Class Diagnostic.html'),
     'trig': ('trig.html', 'Trigonometry Practice - Unit 3.html'),
+    'trig-correll': ('trig-correll.html', 'Trigonometry Practice - Correll.html'),
+    'exp-log-correll': ('exp-log-correll.html', 'Exponential and Logarithmic Practice - Correll.html'),
     'lecture-01': ('lecture-01.html', 'Lecture 1 - Four Curve Behaviours.html'),
     'lecture-02': ('lecture-02.html', 'Lecture 2 - Polynomials - Extrema, Rates and End Behaviour.html'),
     'lecture-03': ('lecture-03.html', 'Lecture 3 - Zeros, Multiplicity and Sign.html'),
+    'lecture-15': ('lecture-15.html', 'Lecture 15 - Inverse Functions.html'),
+    'lecture-16-19': ('lecture-16-19.html', 'Lecture 16-19 - Logarithms.html'),
     'exp-log': ('exp-log.html', 'Exponential and Logarithmic Practice - Unit 2.html'),
     'final-review': ('final-review.html', 'AP Precalculus - Final Exam Review Practice.html'),
 }

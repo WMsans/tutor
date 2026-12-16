@@ -12,7 +12,11 @@ source/markdown-text-layer/   second conversion straight from the text layer, fo
 
 deck/diagnostic.html          the first-class diagnostic: CSS, slide builders, and the QS question array
 deck/trig.html                Unit 3 trig practice, same shell, 50 harder questions with worked steps
+deck/trig-correll.html        Correll-based trig practice (Ch. 6–10, no exact-value drills or polar), 50 questions
+deck/exp-log-correll.html     Correll-based log/exp practice (Ch. 5), 50 questions
 deck/final-review.html        Final exam review: 17 topics, animated explainer + example + 3 practice each
+deck/lecture-15.html          Lecture 15 (CED 2.8): inverse functions, animated explainer + example + 3 practice
+deck/lecture-16-19.html       Lectures 16–19 mega-deck (CED 2.9–2.14): logs, graphs/laws, equations, models
 deck/build.py                 inlines deck/vendor + diagnostic.html -> dist/
 deck/vendor/katex/            KaTeX css/js/fonts (the deck's only dependency)
 dist/                         built single-file decks — open these, don't edit them
@@ -20,8 +24,8 @@ docs/polish-log.md            what was changed in the deck and why
 .tools/                       PDF converters for regenerating source/markdown (hidden, self-contained venv)
 ```
 
-To add a slide, edit the `QS` array in `deck/diagnostic.html` (or `deck/trig.html`), then run
-`python3 deck/build.py` (or `python3 deck/build.py trig`), then open the built file in `dist/`.
+To add a slide, edit the `QS` array in `deck/diagnostic.html` (or `deck/trig.html`, `deck/trig-correll.html`, or `deck/exp-log-correll.html`), then run
+`python3 deck/build.py` (or `python3 deck/build.py trig` / `trig-correll` / `exp-log-correll` / `lecture-15` / `lecture-16-19`), then open the built file in `dist/`.
 
 Each question in `deck/trig.html` carries `ans`, a `work` array of worked steps revealed with `A`,
 a `note` about the trap, and a `src` citation back to Barron's or the CED. The PDFs stay the

@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — Exponential and Logarithmic Practice (Correll)</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; --t2:#58c4dd; --t3:#f4d345; --t4:#b07fd0; --t5:#fc6255;
+  --ok:#83c167;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+
+.slide{position:absolute;inset:0;padding:64px 76px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* ---------- motion vocabulary ---------- */
+.in{opacity:0;animation:in .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- chrome ---------- */
+.chrome{position:absolute;inset:56px 76px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.qnum{font-size:16px;letter-spacing:.1em;color:var(--faint);font-variant-numeric:tabular-nums}
+.qnum b{color:var(--ink);font-weight:400}
+
+.foot{position:absolute;left:76px;right:76px;bottom:36px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:3px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:10px}
+.rail i{display:block;background:#2f353b;width:8px;height:3px;border-radius:2px;transition:height .35s var(--ease),box-shadow .35s}
+.rail i.past{height:6px}
+.rail i.now{height:10px;box-shadow:0 0 12px -1px currentColor}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- title ---------- */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:26px}
+h1{font-weight:400;font-size:66px;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--t3)}
+.sub{margin-top:28px;font-size:24px;line-height:1.5;color:var(--dim);max-width:520px}
+.hint{margin-top:38px;font-size:17px;color:var(--faint)}
+.hint kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+
+svg .axis{stroke:#59616a;stroke-width:1.4;fill:none}
+svg .tread{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:140;stroke-dashoffset:140;animation:draw .55s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+svg text{font-family:'CM',Georgia,serif;font-size:11px;fill:#8b939c;letter-spacing:.06em}
+svg text.t{font-size:12px;letter-spacing:0}
+
+/* ---------- how it works ---------- */
+.slide.on.hiw{display:grid;grid-template-columns:1fr 340px;gap:64px;align-items:center;height:100%}
+.hiw h2{font-weight:400;font-size:40px;margin-bottom:34px}
+.rule-list>div{display:flex;gap:18px;align-items:baseline;padding:15px 0;border-top:1px solid #22282e}
+.rule-list>div:last-child{border-bottom:1px solid #22282e}
+.rule-list p{font-size:23px;line-height:1.45;color:#cfd6dd}
+.rule-list b{font-weight:400;color:#fff}
+.rule-list i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-4px)}
+.count{text-align:left}
+.count .big{font-size:74px;line-height:1;color:var(--t3)}
+.count .big span{font-size:26px;color:var(--dim);display:block;margin-top:14px;letter-spacing:.02em}
+.count .fine{font-size:18px;line-height:1.5;color:var(--dim);margin-top:26px;max-width:300px}
+
+/* ---------- tier card ---------- */
+.tier-wrap{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;height:100%}
+.tiercard .kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:12px}
+.tiercard .kicker i{width:10px;height:10px;border-radius:50%}
+.tiercard h2{font-weight:400;font-size:56px;margin:20px 0 0;letter-spacing:-.01em}
+.tiercard .line{height:2px;width:180px;margin:30px 0 26px}
+.tiercard .what{font-size:23px;line-height:1.5;color:var(--dim);max-width:640px}
+.tiercard .topics{font-size:18px;color:var(--faint);margin-top:26px;line-height:1.6}
+.tier-wrap .ladder{opacity:.95}
+
+/* ---------- question ---------- */
+.q{padding:88px 76px 34px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.prompt{font-size:27px;line-height:1.42;color:#cfd6dd;max-width:1000px}
+.math{margin-top:20px;font-size:46px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+.math .katex-display{margin:0}
+.answer-block{margin-top:26px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:16px;opacity:0}
+.answer .lead{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none;transform:translateY(-2px)}
+.answer .val{font-size:38px;color:#fff}
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:4px;opacity:0}
+.slide.revealed .steps{animation:in .6s var(--ease) forwards;animation-delay:.46s}
+.wstep{display:flex;gap:14px;align-items:baseline;font-size:18px;line-height:1.4;color:#c3cbd3;max-width:1090px}
+.wstep .n{flex:none;width:16px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transform:translateY(-1px)}
+.wstep .tx .katex{font-size:1.04em}
+.src{font-size:13px;color:var(--faint);letter-spacing:.02em;white-space:nowrap;line-height:1.3}
+.answer .val .katex{font-size:1em}
+.note{font-size:19px;line-height:1.45;color:var(--dim);max-width:940px;opacity:0;padding-left:1px}
+.note b{font-weight:400;color:#c3cbd3}
+
+/* ---------- figures, tables, rubric ---------- */
+.q .qgrid{display:grid;grid-template-columns:1.16fr .84fr;gap:44px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.q .fig{border-left:1px solid #22282e;padding-left:30px}
+.q .qgrid.solo .fig{border-left:0;padding-left:0;max-width:720px;margin:8px auto 0}
+.q .fig svg{display:block;width:100%;height:auto}
+.fig .ax{stroke:#4a5158;stroke-width:1.2;fill:none}
+.fig .grid{stroke:#ffffff0f;stroke-width:1}
+.fig .cv{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.fig .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.fig .pt.open{fill:#0a0b0d;stroke:#f4d345;stroke-width:2}
+.fig text{font-family:'CM',Georgia,serif;font-size:14px;fill:#8b939c}
+.fig text.tk{font-size:13px}
+.fig text.lb{font-size:15px;fill:#cfd6dd}
+.dtable{border-collapse:collapse;margin:0 auto;font-size:23px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:7px 14px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:16px;letter-spacing:.08em}
+.dtable.sm{font-size:15px}
+.dtable.sm th,.dtable.sm td{padding:5px 6px}
+.dtable.sm td:first-child,.dtable.sm th:first-child{padding-right:10px}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:20px}
+.q.wide .answer-block{margin-top:18px}
+.q.wide .wstep{font-size:17px}
+.q.wide .note{font-size:18px}
+.q .answer.long .val{font-size:30px}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.foot-right{display:flex;align-items:center;gap:20px;flex:none}
+.slide.revealed .reveal-hint{opacity:0}
+.slide.revealed .answer.ready{animation:ansIn .5s var(--ease) forwards;animation-delay:.05s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .6s var(--ease) forwards;animation-delay:.34s}
+.slide.revealed .val .katex{opacity:1}
+
+/* ---------- scorecard ---------- */
+.score{justify-content:center}
+.score h2{font-weight:400;font-size:44px;margin-bottom:8px}
+.score .lede{font-size:20px;color:var(--dim);margin-bottom:30px}
+.rows>div{display:grid;grid-template-columns:26px 210px 1fr;gap:20px;align-items:baseline;padding:12px 0;border-top:1px solid #22282e}
+.rows>div:last-child{border-bottom:1px solid #22282e}
+.rows i{width:9px;height:9px;border-radius:50%;transform:translateY(-3px)}
+.rows .name{font-size:20px;color:#e6ebef}
+.rows .next{font-size:19px;color:var(--dim);line-height:1.4}
+.close{font-size:20px;color:#cfd6dd;margin-top:26px}
+
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  svg .tread{stroke-dashoffset:0;animation:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+/* ---------------- content ---------------- */
+const TIERS = [
+  {
+    n:1,
+    color:"var(--t1)",
+    short:"Exponentials",
+    name:"Exponential functions and e",
+    what:"Exponent laws are the algebra of the whole chapter. Rewrite every base as a power, then read domain, range, intercepts and asymptote off the transformed graph.",
+    topics:"Correll 5.1–5.2 · exponent laws, solving by matching bases, exponential graphs, the number e, translations and reflections"
+  },
+  {
+    n:2,
+    color:"var(--t2)",
+    short:"Logarithms",
+    name:"Logarithms and their laws",
+    what:"A logarithm is an exponent, and every log rule is an exponent rule backwards. Convert between forms, simplify with the laws, and check the domain before anything else.",
+    topics:"Correll 5.3–5.4 · log and exponential forms, evaluating, domain, log graphs, product/quotient/power laws, change of base"
+  },
+  {
+    n:3,
+    color:"var(--t3)",
+    short:"Equations",
+    name:"Equations and inequalities",
+    what:"Rewrite with one base, take logarithms, or substitute to get a quadratic. Log equations need their roots checked against the domain; inequalities are solved inside the domain.",
+    topics:"Correll 5.5 · exponential equations, quadratic-in-form equations, nested logs, log sums, extraneous roots, inequalities"
+  },
+  {
+    n:4,
+    color:"var(--t4)",
+    short:"Interest",
+    name:"Compound interest",
+    what:"The formula is the easy part. The questions ask you to solve for time, rate or principal, and to compare annual, periodic and continuous compounding.",
+    topics:"Correll 5.6 · A=P(1+r/n)^{nt}, A=Pe^{rt}, solving for t and r, effective rates, comparing accounts"
+  },
+  {
+    n:5,
+    color:"var(--t5)",
+    short:"Growth & decay",
+    name:"Exponential growth and decay",
+    what:"Build N(t)=N_0e^{kt} from two data points, then answer every question by solving one exponential equation. Half-life and doubling time are the same equation with a target ratio.",
+    topics:"Correll 5.7 · growth and decay constants, population models, doubling time, half-life, carbon dating-style decay problems"
+  }
+];
+
+const QS = [
+  {
+    t:1,
+    prompt:"Use the laws of exponents to simplify:",
+    math:"\\frac{10^{\\pi+2}}{10^{\\pi-2}}",
+    ans:"10^4=10{,}000",
+    work:["Subtract the exponents: $\\pi+2-(\\pi-2)=4$.","So the expression is $10^4$.","$10^4=10{,}000$."],
+    note:"Subtracting $\\pi-2$ means subtracting both terms: $\\pi+2-(\\pi-2)=\\pi+2-\\pi+2=4$. Leaving the $2$ with the wrong sign gives $10^0=1$.",
+    src:"Correll §5.1 Ex. 8"
+  },
+  {
+    t:1,
+    prompt:"Solve for $z$:",
+    math:"3^z=9\\sqrt3",
+    ans:"z=\\tfrac52",
+    work:["Write both sides as powers of $3$: $9\\sqrt3=3^2\\cdot3^{1/2}=3^{5/2}$.","With equal bases, the exponents are equal: $z=\\frac52$.","Check: $3^{5/2}=3^2\\sqrt3=9\\sqrt3$."],
+    note:"$\\sqrt3$ is $3^{1/2}$, not $3^{1/3}$. The exponent is $2+\\frac12=\\frac52$.",
+    src:"Correll §5.1 Ex. 11(d)"
+  },
+  {
+    t:1,
+    prompt:"Solve for $z$:",
+    math:"8^{z+1}=32\\sqrt2",
+    ans:"z=\\tfrac56",
+    work:["Write both sides in base $2$: $8^{z+1}=(2^3)^{z+1}=2^{3z+3}$.","$32\\sqrt2=2^5\\cdot2^{1/2}=2^{11/2}$.","Set exponents equal: $3z+3=\\frac{11}{2}$.","$3z=\\frac{11}{2}-3=\\frac52$, so $z=\\frac56$."],
+    note:"The exponent on the left is $3(z+1)$, not $3z+1$. Distribute the $3$ before solving.",
+    src:"Correll §5.1 Ex. 12(d)"
+  },
+  {
+    t:1,
+    prompt:"Find the domain of",
+    math:"y=\\frac{1}{2^x-1}",
+    ans:"x\\ne 0\\quad(-\\infty,0)\\cup(0,\\infty)",
+    work:["The only restriction is the denominator: $2^x-1\\ne0$.","$2^x=1$ implies $x=0$.","Every other real $x$ is allowed, so the domain is all real numbers except $0$."],
+    note:"$2^x$ is always positive, so $2^x-1$ can equal $0$ only at $x=0$. The numerator is $1$, so no other restriction appears.",
+    src:"Correll §5.1 Ex. 16"
+  },
+  {
+    t:1,
+    fig:{
+      xr:[-3,3],
+      yr:[-1,11],
+      xticks:[-2,-1,1,2,3],
+      yticks:[1,4,7,10],
+      hline:[1],
+      curves:[
+        {
+          f:x=>Math.pow(3,-x)+1,
+          from:-2.2,
+          to:3,
+          color:"#5cd0b3"
+        }
+      ]
+    },
+    prompt:"Graph $y=3^{-x}+1$. State the domain, range, $y$-intercept, and horizontal asymptote.",
+    math:"y=3^{-x}+1",
+    ans:"(-\\infty,\\infty);\\ (1,\\infty);\\ (0,2);\\ y=1",
+    work:["The exponent $-x$ is defined for every real $x$, so the domain is $(-\\infty,\\infty)$.","$3^{-x}$ is always positive, so $3^{-x}+1>1$; the range is $(1,\\infty)$.","At $x=0$, $y=3^0+1=2$; the $y$-intercept is $(0,2)$.","As $x\\to\\infty$, $3^{-x}\\to0$, so $y\\to1$; the horizontal asymptote is $y=1$."],
+    note:"The range starts at $1$ and never reaches it. The graph lies above the asymptote $y=1$ and has no $x$-intercept.",
+    src:"Correll §5.1 Ex. 27"
+  },
+  {
+    t:1,
+    prompt:"Solve for the real roots:",
+    math:"4x^2(2^x)-9(2^x)=0",
+    ans:"x=\\pm\\tfrac32",
+    work:["Factor out the common $2^x$: $2^x(4x^2-9)=0$.","$2^x$ is never zero, so the only roots come from $4x^2-9=0$.","$4x^2=9$ gives $x^2=\\frac94$, so $x=\\pm\\frac32$."],
+    note:"Dividing both sides by $2^x$ is legal because $2^x>0$ for every real $x$. That never creates or destroys a root here.",
+    src:"Correll §5.1 Ex. 40"
+  },
+  {
+    t:1,
+    prompt:"Graph $y=e^{x-1}-1$. State the domain, range, intercepts, and horizontal asymptote.",
+    math:"y=e^{x-1}-1",
+    ans:"(-\\infty,\\infty);\\ (-1,\\infty);\\ y\\text{-int }e^{-1}-1\\approx-0.63,\\ x\\text{-int }1;\\ y=-1",
+    work:["$e^{x-1}$ is defined for all real $x$, and it is always positive, so $e^{x-1}-1>-1$.","Range: $(-1,\\infty)$; domain: $(-\\infty,\\infty)$.","$y$-intercept: at $x=0$, $y=e^{-1}-1\\approx-0.632$.","$x$-intercept: $e^{x-1}-1=0\\Rightarrow e^{x-1}=1\\Rightarrow x=1$. As $x\\to-\\infty$, $y\\to-1$, so $y=-1$ is the asymptote."],
+    note:"The asymptote is $y=-1$, not $y=0$: the whole graph has been shifted down $1$. The $x$-intercept is where $e^{x-1}=1$, not where $e^{x-1}=0$.",
+    src:"Correll §5.2 Ex. 18"
+  },
+  {
+    t:1,
+    prompt:"Starting from the graph of $y=e^x$, describe the transformations that produce $y=e^{-x+2}$.",
+    math:"y=e^{-x+2}=e^{-(x-2)}",
+    ans:"\\text{reflect across the }y\\text{-axis, then shift }2\\text{ units right}",
+    work:["Reflecting $y=e^x$ across the $y$-axis replaces $x$ by $-x$: $y=e^{-x}$.","Then replace $x$ by $x-2$ to shift right $2$ units: $y=e^{-(x-2)}=e^{-x+2}$.","Check: the point $(0,1)$ on $y=e^x$ reflects to $(0,1)$ and shifts to $(2,1)$. On $y=e^{-x+2}$, $x=2$ gives $y=e^0=1$."],
+    note:"Order matters: reflect first, then shift right $2$. Shifting first and reflecting would give $e^{-x-2}$, not $e^{-x+2}$.",
+    src:"Correll §5.2 Ex. 21(b)"
+  },
+  {
+    t:1,
+    prompt:"For positive $x$, order $2^x$, $e^x$, and $3^x$ from smallest to largest. Then do the same for negative $x$.",
+    math:"2^x,\\quad e^x,\\quad 3^x",
+    ans:"x>0:\\ 2^x<e^x<3^x;\\qquad x<0:\\ 3^x<e^x<2^x",
+    work:["Since $2<e<3$, for $x>0$ raising to a larger base gives a larger value: $2^x<e^x<3^x$.","For $x<0$, the inequality reverses because a larger base raised to a negative power is smaller.","Example at $x=-1$: $2^{-1}=0.5$, $e^{-1}\\approx0.368$, $3^{-1}\\approx0.333$, so $3^{-1}<e^{-1}<2^{-1}$."],
+    note:"The base ordering does not change, but the direction of the inequality flips when the exponent is negative. Test $x=-1$ to be sure.",
+    src:"Correll §5.2 Ex. 25"
+  },
+  {
+    t:1,
+    prompt:"Graph $y=e-e^x$. State the domain, range, intercepts, and horizontal asymptote.",
+    math:"y=e-e^x",
+    ans:"(-\\infty,\\infty);\\ (-\\infty,e);\\ y\\text{-int }e-1\\approx1.72,\\ x\\text{-int }1;\\ y=e",
+    work:["$e^x$ is defined for all real $x$, so the domain is $(-\\infty,\\infty)$.","Since $e^x>0$, $e-e^x<e$; the range is $(-\\infty,e)$.","$y$-intercept: $x=0\\Rightarrow y=e-1\\approx1.718$. $x$-intercept: $e-e^x=0\\Rightarrow e^x=e\\Rightarrow x=1$.","As $x\\to-\\infty$, $e^x\\to0$, so $y\\to e$ from below; the horizontal asymptote is $y=e$."],
+    note:"$e$ here is the constant $2.718\\ldots$, not a variable. The graph is the reflection of $e^x$ across the $x$-axis, shifted up by $e$, so its asymptote is $y=e$.",
+    src:"Correll §5.2 Ex. 19"
+  },
+  {
+    t:2,
+    prompt:"Without a calculator, decide which is larger:",
+    math:"\\log_5 30\\quad\\text{or}\\quad\\log_8 60",
+    ans:"\\log_5 30\\ \\text{is larger}",
+    work:["$5^2=25<30$, so $\\log_5 30>2$.","$8^2=64>60$, so $\\log_8 60<2$.","Therefore $\\log_5 30>\\log_8 60$."],
+    note:"Compare each logarithm to the same whole number $2$. Computing decimals is not needed; the bases and arguments settle it.",
+    src:"Correll §5.3 Ex. 15(a)"
+  },
+  {
+    t:2,
+    prompt:"Evaluate without a calculator:",
+    math:"\\log_9 27\\qquad\\text{and}\\qquad \\log_4\\!\\left(\\frac{1}{32}\\right)",
+    ans:"\\log_9 27=\\tfrac32,\\qquad \\log_4\\!\\left(\\tfrac1{32}\\right)=-\\tfrac52",
+    work:["Write $27$ as a power of $9$: $27=3^3=(3^2)^{3/2}=9^{3/2}$. So $\\log_9 27=\\frac32$.","Write $\\frac1{32}$ as a power of $4$: $32=2^5=(2^2)^{5/2}=4^{5/2}$, so $\\frac1{32}=4^{-5/2}$.","Thus $\\log_4(1/32)=-\\frac52$."],
+    note:"The answers are exponents, not the arguments. For $\\log_4(1/32)$, the negative exponent is forced by the fraction.",
+    src:"Correll §5.3 Ex. 17"
+  },
+  {
+    t:2,
+    prompt:"Solve for $x$ by converting to exponential form. Give exact and approximate answers.",
+    math:"\\ln x=-2",
+    ans:"x=e^{-2}\\approx0.135",
+    work:["The base of $\\ln$ is $e$, so $\\ln x=-2$ means $e^{-2}=x$.","Exact: $x=e^{-2}$.","$e^{-2}\\approx0.1353$, so $x\\approx0.135$."],
+    note:"A negative logarithm does not mean a negative $x$. The domain of $\\ln x$ is $x>0$, and $e^{-2}$ is positive.",
+    src:"Correll §5.3 Ex. 19(b)"
+  },
+  {
+    t:2,
+    prompt:"Find the domain of",
+    math:"y=\\ln(x^2-25)",
+    ans:"x<-5\\ \\text{or}\\ x>5\\quad(-\\infty,-5)\\cup(5,\\infty)",
+    work:["The argument of a logarithm must be positive: $x^2-25>0$.","Factor: $(x-5)(x+5)>0$.","The product is positive outside the roots $\\pm5$: $x<-5$ or $x>5$.","At $x=\\pm5$ the argument is $0$, which is not allowed, so the endpoints are excluded."],
+    note:"Solving $x^2-25=0$ gives the boundary points; the domain is the outside intervals, not the interval between them. Check $x=0$: $\\ln(-25)$ is undefined.",
+    src:"Correll §5.3 Ex. 21(e)"
+  },
+  {
+    t:2,
+    fig:{
+      xr:[0,12],
+      yr:[-3,5],
+      xticks:[2,4,6,8,10,12],
+      yticks:[-2,1,4],
+      vline:[2],
+      curves:[
+        {
+          f:x=>-Math.log(x-2)/Math.log(3)+1,
+          from:2.05,
+          to:12,
+          color:"#58c4dd"
+        }
+      ]
+    },
+    prompt:"Graph $y=-\\log_3(x-2)+1$. State the domain, range, asymptote, and $x$-intercept.",
+    math:"y=-\\log_3(x-2)+1",
+    ans:"\\text{domain }(2,\\infty);\\ \\text{range }(-\\infty,\\infty);\\ x=2;\\ (5,0)",
+    work:["The argument must be positive: $x-2>0$, so the domain is $(2,\\infty)$.","A logarithm can output any real number, so the range is $(-\\infty,\\infty)$.","As $x\\to2^+$, $\\log_3(x-2)\\to-\\infty$, so $y\\to+\\infty$; the vertical asymptote is $x=2$.","$x$-intercept: $-\\log_3(x-2)+1=0\\Rightarrow \\log_3(x-2)=1\\Rightarrow x-2=3\\Rightarrow x=5$."],
+    note:"The asymptote moves with the inside shift: $x=2$, not $x=0$. The minus sign reflects the usual log graph across the $x$-axis, so it decreases on its domain.",
+    src:"Correll §5.3 Ex. 27"
+  },
+  {
+    t:2,
+    prompt:"Simplify without a calculator:",
+    math:"\\ln e^4,\\qquad \\ln\\!\\left(\\frac1e\\right),\\qquad \\ln\\sqrt e",
+    ans:"4,\\qquad -1,\\qquad \\tfrac12",
+    work:["$\\ln e^4=4$ because $\\ln$ asks for the exponent on $e$.","$\\frac1e=e^{-1}$, so $\\ln(e^{-1})=-1$.","$\\sqrt e=e^{1/2}$, so $\\ln(e^{1/2})=\\frac12$."],
+    note:"$\\ln$ and $e$ undo each other. Write each argument as a power of $e$ first; the answer is the exponent.",
+    src:"Correll §5.3 Ex. 35"
+  },
+  {
+    t:2,
+    prompt:"Write as a single logarithm with coefficient $1$:",
+    math:"p\\log_b A-q\\log_b B+r\\log_b C",
+    ans:"\\log_b\\!\\left(\\frac{A^pC^r}{B^q}\\right)",
+    work:["Bring the coefficients inside as exponents: $\\log_b A^p-\\log_b B^q+\\log_b C^r$.","Combine the subtraction as a quotient: $\\log_b\\!\\left(\\frac{A^p}{B^q}\\right)+\\log_b C^r$.","Combine the addition as a product: $\\log_b\\!\\left(\\frac{A^pC^r}{B^q}\\right)$."],
+    note:"Only the $B^q$ is in the denominator; the $C^r$ is multiplied. Putting all three factors in one fraction reverses the sign of the $C$ term.",
+    src:"Correll §5.4 Ex. 14"
+  },
+  {
+    t:2,
+    prompt:"Expand using sums, differences, and constant multiples of simpler logarithms:",
+    math:"\\log_{10}\\!\\left(\\frac{x^2}{1+x^2}\\right)",
+    ans:"2\\log_{10}x-\\log_{10}(1+x^2)",
+    work:["The quotient law gives $\\log_{10}x^2-\\log_{10}(1+x^2)$.","The power law pulls the $2$ down: $2\\log_{10}x$.","$1+x^2$ does not factor over the reals, so its logarithm stays as one term."],
+    note:"$\\log_{10}(1+x^2)$ is not $\\log_{10}1+\\log_{10}x^2$: the sum is inside the logarithm, so the product law does not apply.",
+    src:"Correll §5.4 Ex. 21(a)"
+  },
+  {
+    t:2,
+    prompt:"Suppose $\\log_b 2=A$, $\\log_b 3=B$, and $\\log_b 5=C$. Evaluate in terms of $A$, $B$, and $C$:",
+    math:"\\log_b 6,\\qquad \\log_b 27,\\qquad \\log_b\\!\\left(\\frac1{27}\\right)",
+    ans:"A+B,\\qquad 3B,\\qquad -3B",
+    work:["$6=2\\cdot3$, so $\\log_b 6=\\log_b2+\\log_b3=A+B$.","$27=3^3$, so $\\log_b27=3\\log_b3=3B$.","$\\frac1{27}=3^{-3}$, so $\\log_b(1/27)=-3\\log_b3=-3B$."],
+    note:"The $C$ value is not used; only $2$ and $3$ appear. For the reciprocal, the power law gives a negative coefficient, not a negative base.",
+    src:"Correll §5.4 Ex. 27"
+  },
+  {
+    t:2,
+    prompt:"Express in terms of base-$10$ logarithms:",
+    math:"\\log_2 5",
+    ans:"\\frac{\\log_{10}5}{\\log_{10}2}",
+    work:["Use the change-of-base formula $\\log_a x=\\frac{\\log_b x}{\\log_b a}$ with $b=10$.","Substitute $a=2$ and $x=5$: $\\log_2 5=\\frac{\\log_{10}5}{\\log_{10}2}$.","Numerically $\\log_{10}5\\approx0.6990$ and $\\log_{10}2\\approx0.3010$, giving about $2.322$."],
+    note:"The larger argument stays on top: $\\log_2 5$ is greater than $2$, so the ratio must be greater than $1$. Flipping the fraction gives its reciprocal, about $0.43$.",
+    src:"Correll §5.4 Ex. 51"
+  },
+  {
+    t:3,
+    prompt:"Find the exact real root and a calculator approximation (three decimals):",
+    math:"5^x=3^{2x-1}",
+    ans:"x=\\frac{\\ln 3}{2\\ln 3-\\ln 5}\\approx1.869",
+    work:["Take natural logs of both sides: $x\\ln5=(2x-1)\\ln3$.","Expand: $x\\ln5=2x\\ln3-\\ln3$.","Collect $x$: $x(2\\ln3-\\ln5)=\\ln3$, so $x=\\frac{\\ln3}{2\\ln3-\\ln5}$.","Numeric: $\\frac{1.0986}{2.1972-1.6094}\\approx1.869$."],
+    note:"Take logs only after the equation is an exponential; do not divide by $3^{2x-1}$. Check: $5^{1.869}\\approx20.25$ and $3^{2(1.869)-1}\\approx20.25$.",
+    src:"Correll §5.5 Ex. 1"
+  },
+  {
+    t:3,
+    prompt:"Find the exact real root and an approximation (three decimals):",
+    math:"\\ln(\\ln x)=1.5",
+    ans:"x=e^{e^{1.5}}\\approx88.384",
+    work:["Exponentiate both sides: $\\ln x=e^{1.5}$.","Exponentiate again: $x=e^{e^{1.5}}$.","$e^{1.5}\\approx4.4817$, and $e^{4.4817}\\approx88.384$."],
+    note:"Work from the outside in. One exponentiation removes one $\\ln$, not both; stopping at $x=e^{1.5}$ leaves an inner $\\ln$ unsolved.",
+    src:"Correll §5.5 Ex. 3"
+  },
+  {
+    t:3,
+    prompt:"Find all real roots, exact and approximate (three decimals):",
+    math:"10^{2x}+3(10^x)-10=0",
+    ans:"x=\\log_{10}2\\approx0.301",
+    work:["Let $u=10^x$. Then $10^{2x}=u^2$, so the equation is $u^2+3u-10=0$.","Factor: $(u+5)(u-2)=0$, giving $u=-5$ or $u=2$.","$10^x>0$ for every real $x$, so $u=-5$ is rejected.","$10^x=2$ gives $x=\\log_{10}2\\approx0.301$."],
+    note:"The substitution creates a quadratic, but only positive $u$ values are allowed. Forgetting to reject $u=-5$ produces a negative root that does not solve the original equation.",
+    src:"Correll §5.5 Ex. 9"
+  },
+  {
+    t:3,
+    prompt:"Find all real roots, exact and approximate (three decimals):",
+    math:"3(2^{2x})-11(2^x)-4=0",
+    ans:"x=2",
+    work:["Let $u=2^x$. Since $2^{2x}=u^2$, the equation becomes $3u^2-11u-4=0$.","Factor: $(3u+1)(u-4)=0$, so $u=-\\frac13$ or $u=4$.","$2^x>0$ rejects $u=-\\frac13$.","$2^x=4$ gives $x=2$."],
+    note:"The negative root $u=-1/3$ is impossible for an exponential. Checking $u>0$ before taking logs saves a wasted logarithm of a negative number.",
+    src:"Correll §5.5 Ex. 10"
+  },
+  {
+    t:3,
+    prompt:"Find all real roots, exact and approximate (three decimals):",
+    math:"e^{2x}-2e^x-3=0",
+    ans:"x=\\ln3\\approx1.099",
+    work:["Let $u=e^x$. Then $u^2-2u-3=0$.","Factor: $(u-3)(u+1)=0$, so $u=3$ or $u=-1$.","$e^x>0$ rejects $u=-1$.","$e^x=3$ gives $x=\\ln3\\approx1.099$."],
+    note:"$e^{2x}=(e^x)^2$, not $e^{x^2}$. The substitution only works because the middle term is $e^x$.",
+    src:"Correll §5.5 Ex. 25(c)"
+  },
+  {
+    t:3,
+    prompt:"Find the exact real root and a calculator approximation (three decimals):",
+    math:"2^{5x}=3^x(5^{x+3})",
+    ans:"x=\\frac{3\\ln5}{5\\ln2-\\ln3-\\ln5}\\approx6.372",
+    work:["Take natural logs: $5x\\ln2=x\\ln3+(x+3)\\ln5$.","Expand the right side: $5x\\ln2=x\\ln3+x\\ln5+3\\ln5$.","Collect $x$: $x(5\\ln2-\\ln3-\\ln5)=3\\ln5$.","$x=\\frac{3\\ln5}{5\\ln2-\\ln3-\\ln5}\\approx6.372$."],
+    note:"The factor $5^{x+3}$ is $5^x\\cdot5^3$, so the $\\ln5$ term distributes to both $x$ and the constant $3$. Keeping $x+3$ grouped in the logarithm works too, but expand carefully.",
+    src:"Correll §5.5 Ex. 29"
+  },
+  {
+    t:3,
+    prompt:"Find all real roots and check for extraneous solutions:",
+    math:"\\log_6 x+\\log_6(x+1)=1",
+    ans:"x=2",
+    work:["The domain requires $x>0$ and $x+1>0$, so $x>0$.","Combine the logs: $\\log_6[x(x+1)]=1$, so $x(x+1)=6$.","$x^2+x-6=0$, which factors as $(x+3)(x-2)=0$.","$x=2$ satisfies $x>0$; $x=-3$ is rejected because $\\log_6(-3)$ is undefined."],
+    note:"Both roots solve the quadratic, but only one solves the original log equation. Always impose the domain $x>0$ before accepting a root.",
+    src:"Correll §5.5 Ex. 31"
+  },
+  {
+    t:3,
+    prompt:"Find all real roots and check for extraneous solutions:",
+    math:"\\log_{10}(2x+4)+\\log_{10}(x-2)=1",
+    ans:"x=3",
+    work:["Domain: $2x+4>0$ and $x-2>0$, so $x>2$.","Combine: $\\log_{10}[(2x+4)(x-2)]=1$, so $(2x+4)(x-2)=10$.","Expand: $2x^2-8=10$, so $2x^2=18$ and $x=\\pm3$.","$x=3$ satisfies $x>2$; $x=-3$ is rejected."],
+    note:"The domain is $x>2$, not just $x>-2$. The factor $x-2$ forces the stricter condition, which rejects the negative root.",
+    src:"Correll §5.5 Ex. 35"
+  },
+  {
+    t:3,
+    prompt:"Solve the inequality:",
+    math:"3(2-0.6^x)\\le 1",
+    ans:"x\\le -1",
+    work:["Distribute and isolate the exponential: $6-3(0.6^x)\\le1$.","$-3(0.6^x)\\le-5$, so $0.6^x\\ge\\frac53$.","Since the base $0.6<1$, the inequality reverses when taking logs: $x\\le\\log_{0.6}\\!\\left(\\frac53\\right)$.","$(0.6)^{-1}=\\frac53$, so $\\log_{0.6}(\\frac53)=-1$ and the solution is $x\\le-1$."],
+    note:"Dividing by $-3$ flips the inequality, and the base $0.6$ is less than $1$, which is a second flip. Test $x=-2$: $3(2-0.6^{-2})\\approx-2.33\\le1$, true.",
+    src:"Correll §5.5 Ex. 51"
+  },
+  {
+    t:3,
+    prompt:"Solve the inequality, exact and approximate:",
+    math:"\\ln(2-5x)\\ge 2",
+    ans:"x\\le\\frac{2-e^2}{5}\\approx-1.078",
+    work:["Domain: $2-5x>0$, so $x<\\frac25$.","Exponentiate: $2-5x\\ge e^2$.","$-5x\\ge e^2-2$, so $x\\le\\frac{2-e^2}{5}$.","Since $\\frac{2-e^2}{5}\\approx-1.078$ is already less than $\\frac25$, the domain adds no further restriction."],
+    note:"The log inequality also requires its argument positive. Here the inequality answer lies inside the domain, but check that before writing the final interval: $(-\\infty,\\frac{2-e^2}{5}]$.",
+    src:"Correll §5.5 Ex. 55"
+  },
+  {
+    t:4,
+    prompt:"You invest $800$ dollars at $6\\%$ interest compounded annually. How much is in the account after $4$ years, assuming no further deposits or withdrawals?",
+    math:"A=800(1.06)^4",
+    ans:"A\\approx1009.98",
+    work:["Use $A=P(1+r)^t$ with $P=800$, $r=0.06$, $t=4$.","$A=800(1.06)^4$.","$(1.06)^4\\approx1.262477$, so $A\\approx1009.98$."],
+    note:"The rate is already a decimal in the formula: $6\\%=0.06$. Using $1.6$ instead of $1.06$ compounds at $60\\%$ per year.",
+    src:"Correll §5.6 Ex. 1"
+  },
+  {
+    t:4,
+    prompt:"A sum of $1000$ dollars is invested at $5.5\\%$ compounded annually. How many years will it take until the sum exceeds $2500$ dollars?",
+    math:"1000(1.055)^t=2500",
+    ans:"18\\ \\text{years}",
+    work:["Divide by $1000$: $(1.055)^t=2.5$.","Take logs: $t=\\frac{\\ln2.5}{\\ln1.055}\\approx17.11$ years.","At $t=17$ the balance is still below $2500$; at $t=18$ it is about $2621.47$.","To exceed $2500$, round up to $18$ years."],
+    note:"The equation gives the exact crossing time $17.11$; the question asks when the balance exceeds $2500$, so $17$ years is not enough. Round up, not to nearest.",
+    src:"Correll §5.6 Ex. 2"
+  },
+  {
+    t:4,
+    prompt:"At what annual interest rate, compounded annually, will $4000$ dollars grow to $6000$ dollars in $5$ years?",
+    math:"4000(1+r)^5=6000",
+    ans:"r\\approx0.0845=8.45\\%",
+    work:["Divide by $4000$: $(1+r)^5=1.5$.","Take the fifth root: $1+r=(1.5)^{1/5}$.","$r=(1.5)^{1/5}-1\\approx0.08447$.","As a percentage, $r\\approx8.45\\%$."],
+    note:"Solving for the base takes a fifth root, not division by $5$. $1.5/5=0.3$ would say the rate is $30\\%$ per year, which overstates it badly.",
+    src:"Correll §5.6 Ex. 3"
+  },
+  {
+    t:4,
+    prompt:"What principal will grow to $10{,}000$ dollars in $10$ years at $7\\%$ compounded annually?",
+    math:"10000=P(1.07)^{10}",
+    ans:"P\\approx5083.49",
+    work:["Solve for $P$: $P=\\frac{10000}{(1.07)^{10}}$.","$(1.07)^{10}\\approx1.967151$.","$P\\approx\\frac{10000}{1.967151}\\approx5083.49$."],
+    note:"The principal is smaller than the final amount because interest has been added for ten years. Dividing by $1.07^{10}$ undoes the growth; multiplying would make it too large.",
+    src:"Correll §5.6 Ex. 4"
+  },
+  {
+    t:4,
+    prompt:"A sum of $3000$ dollars is placed in a savings account at $6\\%$ per annum. How much is in the account after $1$ year if interest is compounded (a) annually, (b) semiannually, (c) daily?",
+    math:"3000\\left(1+\\frac{0.06}{n}\\right)^n",
+    ans:"(a)\\ 3180.00;\\quad (b)\\ 3182.70;\\quad (c)\\ 3185.49",
+    work:["Annually: $n=1$, $A=3000(1.06)^1=3180.00$.","Semiannually: $n=2$, $A=3000(1.03)^2=3182.70$.","Daily: $n=365$, $A=3000\\left(1+\\frac{0.06}{365}\\right)^{365}\\approx3185.49$."],
+    note:"More frequent compounding gives a slightly higher balance, but the differences are small because the nominal rate is the same. Divide the annual rate by $n$ before multiplying time by $n$.",
+    src:"Correll §5.6 Ex. 6"
+  },
+  {
+    t:4,
+    prompt:"Your friend invests $2000$ dollars at $5.25\\%$ per annum compounded semiannually. You invest an equal amount at the same yearly rate, compounded daily. How much larger is your account after $8$ years?",
+    math:"A_y-A_f=\ ?",
+    ans:"A_y-A_f\\approx16.36",
+    work:["Friend: $A_f=2000(1+0.02625)^{16}\\approx3027.48$.","Your account: $A_y=2000(1+0.0525/365)^{2920}\\approx3043.83$.","Difference: $3043.83-3027.48\\approx16.36$."],
+    note:"Both accounts use $8$ years, but the number of compounding periods is $16$ for semiannual and $365\\cdot8=2920$ for daily. Using the same exponent for both is the usual error.",
+    src:"Correll §5.6 Ex. 8"
+  },
+  {
+    t:4,
+    prompt:"What principal should be deposited at $5.5\\%$ per annum compounded semiannually so as to have $6000$ dollars after $10$ years?",
+    math:"6000=P\\left(1+\\frac{0.055}{2}\\right)^{20}",
+    ans:"P\\approx3487.50",
+    work:["Semiannual compounding gives $n=2$ and $nt=20$ periods, with rate $0.055/2=0.0275$ per period.","$P=\\frac{6000}{(1.0275)^{20}}$.","$(1.0275)^{20}\\approx1.720428$, so $P\\approx3487.50$."],
+    note:"The exponent is $2\\cdot10=20$, not $10$. Using $10$ periods treats the semiannual rate as if it were annual.",
+    src:"Correll §5.6 Ex. 11"
+  },
+  {
+    t:4,
+    prompt:"A sum of $800$ dollars is invested at $6\\%$ per annum compounded continuously. How much is in the account after $1$ year, and when will the balance reach $1000$ dollars?",
+    math:"A=800e^{0.06t}",
+    ans:"A(1)\\approx849.47;\\quad t=\\frac{\\ln1.25}{0.06}\\approx3.72\\ \\text{yr}",
+    work:["After $1$ year: $A=800e^{0.06}\\approx800(1.061837)\\approx849.47$.","Set $A=1000$: $800e^{0.06t}=1000$, so $e^{0.06t}=1.25$.","$0.06t=\\ln1.25$, so $t=\\frac{\\ln1.25}{0.06}\\approx3.72$ years."],
+    note:"Continuous compounding uses $e^{rt}$, not $(1+r)^t$. With $r=0.06$, $e^{0.06}\\approx1.06184$ is the effective annual factor.",
+    src:"Correll §5.6 Ex. 12"
+  },
+  {
+    t:4,
+    prompt:"A bank offers $6.5\\%$ per annum compounded continuously. What principal will grow to $5000$ dollars in $10$ years?",
+    math:"5000=Pe^{0.065\\cdot10}",
+    ans:"P\\approx2610.23",
+    work:["Solve for $P$: $P=5000e^{-0.65}$.","$e^{-0.65}\\approx0.522046$.","$P\\approx5000(0.522046)\\approx2610.23$."],
+    note:"For continuous compounding, dividing by $e^{rt}$ means multiplying by $e^{-rt}$. The continuous rate is $0.065$, not $0.65\\%$.",
+    src:"Correll §5.6 Ex. 17"
+  },
+  {
+    t:4,
+    prompt:"You want to invest $10{,}000$ dollars for $5$ years. Account 1 pays $6\\%$ per annum compounded annually; Account 2 pays $5\\%$ per annum compounded continuously. Which is the better investment, and by how much?",
+    math:"A_1=10000(1.06)^5,\\qquad A_2=10000e^{0.05\\cdot5}",
+    ans:"A_1\\approx13{,}382.26,\\ A_2\\approx12{,}840.25;\\ \\text{Account 1 by }542.00",
+    work:["Account 1: $A_1=10000(1.06)^5\\approx13{,}382.26$.","Account 2: $A_2=10000e^{0.25}\\approx12{,}840.25$.","Difference: $13{,}382.26-12{,}840.25\\approx542.00$ in favour of Account 1."],
+    note:"Compare the final amounts, not the nominal rates alone: $6\\%$ annual beats $5\\%$ continuous here. Do not compare $1.06$ with $e^{0.05}$ after different exponents; both are raised for the same $5$ years.",
+    src:"Correll §5.6 Ex. 21"
+  },
+  {
+    t:5,
+    prompt:"At the start of an experiment, $2000$ bacteria are present. Two hours later the population is $3800$, growing exponentially as $N(t)=N_0e^{kt}$.",
+    math:"N(t)=2000e^{kt}",
+    ans:"k\\approx0.321\\ \\text{hr}^{-1};\\quad N(5)\\approx9952;\\quad N=10{,}000\\ \\text{at }t\\approx5.01\\ \\text{hr}",
+    work:["$N(2)=3800$: $2000e^{2k}=3800$, so $e^{2k}=1.9$ and $k=\\frac{\\ln1.9}{2}\\approx0.320927$.","At $t=5$: $N(5)=2000e^{5(0.320927)}\\approx9952$.","Solve $2000e^{kt}=10{,}000$: $e^{kt}=5$, so $t=\\frac{\\ln5}{k}\\approx5.01$ hours."],
+    note:"$k$ is not the growth rate per hour; it is the continuous growth constant. The population grows by a factor of $1.9$ every $2$ hours, so $k=\\ln(1.9)/2$.",
+    src:"Correll §5.7 Ex. 1"
+  },
+  {
+    t:5,
+    prompt:"At the start of an experiment, $2\\times10^4$ bacteria are present. Eight hours later the population is $3\\times10^4$.",
+    math:"N(t)=2\\times10^4e^{kt}",
+    ans:"k\\approx0.0507\\ \\text{hr}^{-1};\\quad N(2)\\approx22{,}134;\\quad \\text{triples in }t\\approx21.68\\ \\text{hr}",
+    work:["$2\\times10^4e^{8k}=3\\times10^4$, so $e^{8k}=1.5$ and $k=\\frac{\\ln1.5}{8}\\approx0.050683$.","At $t=2$: $N(2)=2\\times10^4e^{2k}\\approx22{,}134$.","Triple means $N=6\\times10^4$: $e^{kt}=3$, so $t=\\frac{\\ln3}{k}\\approx21.68$ hours."],
+    note:"Tripling is a factor of $3$, not $1.5$; $1.5$ was the factor over $8$ hours and only determines $k$. Use $N/N_0=3$ for the tripling time.",
+    src:"Correll §5.7 Ex. 2"
+  },
+  {
+    t:5,
+    prompt:"As of 2000, Chad had population $8.0$ million growing at $3.3\\%$/year, and the United Kingdom had $59.8$ million growing at $0.1\\%$/year. Assuming exponential growth, write both laws and find when the populations would be equal.",
+    math:"N_{\\text{Chad}}=8.0e^{0.033t},\\qquad N_{\\text{UK}}=59.8e^{0.001t}",
+    ans:"t\\approx62.9\\ \\text{years after 2000}\\approx2065\\ \\text{(nearest 5 years)}",
+    work:["Let $t=0$ in 2000. The laws are $N_C=8.0e^{0.033t}$ and $N_U=59.8e^{0.001t}$.","Set equal: $8.0e^{0.033t}=59.8e^{0.001t}$, so $e^{0.032t}=\\frac{59.8}{8.0}=7.475$.","$t=\\frac{\\ln7.475}{0.032}\\approx62.86$ years.","Year $2000+62.86\\approx2063$; to the nearest five years, $2065$."],
+    note:"The relative growth rates are close to the growth constants for small percentages; the model uses $k=0.033$ and $0.001$ as given in the textbook. Subtract the rates when dividing, not add them.",
+    src:"Correll §5.7 Ex. 7"
+  },
+  {
+    t:5,
+    prompt:"The population of Guatemala in 2000 was $12.7$ million. Assuming exponential growth, what value of $k$ leads to a population of $20$ million (a) in 2025 and (b) in 2100?",
+    math:"12.7e^{kt}=20",
+    ans:"(a)\\ k\\approx0.01817\\ (1.82\\%/\\text{yr});\\quad (b)\\ k\\approx0.00454\\ (0.454\\%/\\text{yr})",
+    work:["Solve $e^{kt}=\\frac{20}{12.7}$, so $k=\\frac{\\ln(20/12.7)}{t}$.","2025 is $t=25$ years: $k=\\frac{\\ln(1.5748)}{25}\\approx0.01817$, or about $1.82\\%$/year.","2100 is $t=100$ years: $k=\\frac{\\ln(1.5748)}{100}\\approx0.00454$, or about $0.454\\%$/year."],
+    note:"The same ratio $20/12.7$ is spread over different numbers of years, so the longer horizon needs a much smaller continuous rate. The actual year-2000 rate was about $2.9\\%$/year, faster than either projection.",
+    src:"Correll §5.7 Ex. 10"
+  },
+  {
+    t:5,
+    prompt:"Compute the doubling time for each population, to the nearest whole year: (a) United States, $0.6\\%$/year; (b) Cambodia, $2.6\\%$/year.",
+    math:"T_2=\\frac{\\ln2}{r}",
+    ans:"(a)\\approx116\\ \\text{years};\\qquad (b)\\approx27\\ \\text{years}",
+    work:["Use $N=N_0e^{rt}$ and set $N/N_0=2$: $T_2=\\frac{\\ln2}{r}$.","United States: $r=0.006$, $T_2=\\frac{\\ln2}{0.006}\\approx115.52\\approx116$ years.","Cambodia: $r=0.026$, $T_2=\\frac{\\ln2}{0.026}\\approx26.66\\approx27$ years."],
+    note:"Convert the percentage to a decimal before dividing: $0.6\\%=0.006$, not $0.6$. The doubling time does not depend on the starting population.",
+    src:"Correll §5.7 Ex. 13"
+  },
+  {
+    t:5,
+    prompt:"Use the year-2000 data: world population $6.067$ billion at $1.4\\%$/year; less developed regions $4.883$ billion at $1.7\\%$/year. Find each doubling time and the year reached, to the nearest year.",
+    math:"T_2=\\frac{\\ln2}{r}",
+    ans:"\\text{World: }49.5\\ \\text{yr}\\to 2050;\\quad \\text{less developed: }40.8\\ \\text{yr}\\to 2041",
+    work:["World: $T_2=\\frac{\\ln2}{0.014}\\approx49.51$ years, giving $2000+49.51\\approx2049.5$, i.e. $2050$.","Less developed: $T_2=\\frac{\\ln2}{0.017}\\approx40.77$ years, giving $2000+40.77\\approx2040.8$, i.e. $2041$.","Both use the continuous growth model $N=N_0e^{rt}$ with the rate written as a decimal."],
+    note:"The faster-growing group has the shorter doubling time. Round the year after adding to 2000, not before; $49.51$ adds to $2049.51$, which rounds to 2050.",
+    src:"Correll §5.7 Ex. 14"
+  },
+  {
+    t:5,
+    prompt:"In 2000, New York had population $18.976$ million at $0.6\\%$/year, and Arizona had $5.131$ million at $4.0\\%$/year. Assuming exponential growth, when would the two states have equal populations? Round to the nearest five years.",
+    math:"18.976e^{0.006t}=5.131e^{0.04t}",
+    ans:"t\\approx38.5\\ \\text{yr after 2000}\\to 2040\\ \\text{(nearest 5 years)}",
+    work:["Divide: $\\frac{18.976}{5.131}=\\frac{e^{0.04t}}{e^{0.006t}}=e^{0.034t}$.","$\\ln(3.6983)\\approx1.3079=0.034t$, so $t\\approx38.47$ years.","Year $2000+38.47\\approx2038.5$; the nearest multiple of five years is $2040$."],
+    note:"Arizona starts much smaller but grows much faster, so the populations meet once. Subtract the growth constants $0.04-0.006$; adding them makes the meeting time far too short.",
+    src:"Correll §5.7 Ex. 17"
+  },
+  {
+    t:5,
+    prompt:"Use 2000 population data and assume exponential growth to project 2010 populations: Iowa $2.926$ million at $0.54\\%$/year; Arkansas $2.673$ million at $1.37\\%$/year; Nevada $1.998$ million at $6.63\\%$/year. List the 2010 populations from largest to smallest.",
+    math:"N(10)=N_0e^{r\\cdot10}",
+    ans:"\\text{Nevada }3.88,\\ \\text{Iowa }3.09,\\ \\text{Arkansas }3.07\\ \\text{(million)}",
+    work:["Iowa: $2.926e^{0.0054(10)}\\approx3.088$ million.","Arkansas: $2.673e^{0.0137(10)}\\approx3.065$ million.","Nevada: $1.998e^{0.0663(10)}\\approx3.877$ million.","Order: Nevada ($3.88$), Iowa ($3.09$), Arkansas ($3.07$)."],
+    note:"Nevada overtakes both because its $6.63\\%$ rate is much larger. In 2000 the order was Iowa, Arkansas, Nevada; ten years is enough to reverse it.",
+    src:"Correll §5.7 Ex. 18"
+  },
+  {
+    t:5,
+    prompt:"The half-life of plutonium-241 is $13$ years. Starting with a $2$-g sample: (a) how much remains after $5$ years? (b) how long until $90\\%$ has decayed?",
+    math:"N(t)=2e^{kt},\\qquad k=-\\frac{\\ln2}{13}",
+    ans:"(a)\\ \\approx1.532\\ \\text{g};\\qquad (b)\\ \\approx43.19\\ \\text{years}",
+    work:["The decay constant is $k=-\\frac{\\ln2}{13}\\approx-0.053319$.","After $5$ years: $N(5)=2e^{5k}\\approx2e^{-0.2666}\\approx1.532$ g.","$90\\%$ decayed means $10\\%$ remains: $2e^{kt}=0.2$, so $e^{kt}=0.1$ and $t=\\frac{\\ln0.1}{k}\\approx43.19$ years."],
+    note:"$90\\%$ decayed leaves $10\\%$, not $90\\%$. Solving with $0.9$ instead of $0.1$ gives a negative time, which is the signal that the ratio is on the wrong side.",
+    src:"Correll §5.7 Ex. 31"
+  },
+  {
+    t:5,
+    prompt:"The half-life of radium-226 is $1620$ years. Starting with a $2$-g sample: (a) how much remains after $100$ years? (b) how long until $80\\%$ has decayed?",
+    math:"N(t)=2e^{kt},\\qquad k=-\\frac{\\ln2}{1620}",
+    ans:"(a)\\ \\approx1.916\\ \\text{g};\\qquad (b)\\ \\approx3761.5\\ \\text{years}",
+    work:["$k=-\\frac{\\ln2}{1620}\\approx-0.000427884$.","$N(100)=2e^{100k}\\approx2e^{-0.04279}\\approx1.916$ g.","$80\\%$ decayed leaves $20\\%$: $e^{kt}=0.2$, so $t=\\frac{\\ln0.2}{k}\\approx3761.5$ years."],
+    note:"Over $100$ years only a small fraction decays because $100$ is tiny compared with the $1620$-year half-life. The $80\\%$-decayed time is roughly $2.3$ half-lives.",
+    src:"Correll §5.7 Ex. 32"
+  }
+];
+
+
+
+/* ---------------- helpers ---------------- */
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: display, throwOnError: false, strict: false });
+  return span;
+}
+/* text with $...$ inline math */
+function rich(str){
+  const frag = document.createDocumentFragment();
+  str.split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+
+/* ---------------- question figures ---------------- */
+function fmt(v){ return Number.isInteger(v) ? String(v) : String(+v.toFixed(2)); }
+
+/* axes, curves and points from a small spec; curves are clipped to the plot rect */
+let figN = 0;
+function graph(spec){
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 520, H = spec.h || 300, pad = {l:40, r:18, t:14, b:28};
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const id = 'figclip' + (++figN);
+  const defs = mk('defs', {});
+  const cp = mk('clipPath', { id });
+  cp.appendChild(mk('rect', { x:pad.l, y:pad.t, width:pw, height:ph }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mk('g', { 'clip-path':`url(#${id})` });
+
+  (spec.xticks || []).forEach(x => g.appendChild(mk('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mk('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0, axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mk('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mk('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+
+  (spec.vline || []).forEach(v => g.appendChild(mk('line', { class:'dash', x1:X(v), x2:X(v), y1:pad.t, y2:pad.t + ph })));
+  (spec.hline || []).forEach(h => g.appendChild(mk('line', { class:'dash', x1:pad.l, x2:pad.l + pw, y1:Y(h), y2:Y(h) })));
+
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    const n = c.polar ? 360 : 160;
+    for (let i = 0; i <= n; i++){
+      const t = c.from + (c.to - c.from) * i / n;
+      const x = c.polar ? c.f(t) * Math.cos(t) : t;
+      const y = c.polar ? c.f(t) * Math.sin(t) : c.f(t);
+      if (!isFinite(x) || !isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    g.appendChild(mk('path', { class:'cv', d, stroke:c.color || '#58c4dd' }));
+  });
+
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mk('circle', { class:'pt' + (p.open ? ' open' : ''), cx:X(p.x), cy:Y(p.y), r:4.5 }));
+    if (p.label){
+      const t = mk('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle' });
+      t.textContent = p.label; svg.appendChild(t);
+    }
+  });
+  svg.appendChild(g);
+
+  (spec.xticks || []).forEach(x => {
+    const t = mk('text', { class:'tk', x:X(x), y:pad.t + ph + 18, 'text-anchor':'middle' });
+    t.textContent = fmt(x); svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mk('text', { class:'tk', x:pad.l - 9, y:Y(y) + 4, 'text-anchor':'end' });
+    t.textContent = fmt(y); svg.appendChild(t);
+  });
+  return svg;
+}
+
+function dataTable(t){
+  const table = el('table', 'dtable' + (t.small ? ' sm' : ''));
+  const hr = el('tr');
+  t.head.forEach(h => { const th = el('th'); th.append(rich(String(h))); hr.appendChild(th); });
+  table.appendChild(hr);
+  t.rows.forEach(row => {
+    const tr = el('tr');
+    row.forEach(c => { const td = el('td'); td.append(rich(String(c))); tr.appendChild(td); });
+    table.appendChild(tr);
+  });
+  return table;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- titleslide graph ---------------- */
+const TCOL = ['#5cd0b3','#58c4dd','#f4d345','#b07fd0','#fc6255'];
+
+function staircase(active, delay){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 300');
+  svg.setAttribute('width', '100%');
+  const x0 = 46, y0 = 252, w = 66, h = 42;
+  const mk = (tag, attrs)=>{
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  const base = delay || 0;
+
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0} ${y0+6} V18` }));
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0-6} ${y0} H408` }));
+  const yl = mk('text', { x:12, y:28 }); yl.textContent = 'harder'; svg.appendChild(yl);
+  const xl = mk('text', { x:350, y:y0+18 }); xl.textContent = 'later'; svg.appendChild(xl);
+
+  for (let i = 0; i < 5; i++){
+    const x = x0 + w * i, y = y0 - h * i;
+    const on = !active || active === i + 1;
+    const tread = mk('path', { class:'tread', d:`M${x} ${y} H${x+w}`, stroke:TCOL[i] });
+    tread.style.setProperty('--d', (base + 0.3 + i * 0.22).toFixed(2));
+    tread.style.opacity = on ? 1 : .22;
+    svg.appendChild(tread);
+
+    if (i < 4){
+      const up = mk('path', { class:'tread', d:`M${x+w} ${y} V${y-h}`, stroke:TCOL[i], 'stroke-width':1.8 });
+      up.style.setProperty('--d', (base + 0.41 + i * 0.22).toFixed(2));
+      up.style.opacity = on ? .5 : .12;
+      svg.appendChild(up);
+    }
+    const lab = mk('text', { class:'t', x:x + 5, y:y - 7 });
+    lab.textContent = i + 1;
+    lab.style.fill = TCOL[i];
+    lab.style.opacity = 0;
+    lab.style.animation = 'in .5s var(--ease) forwards';
+    lab.style.animationDelay = (base + 0.62 + i * 0.22).toFixed(2) + 's';
+    svg.appendChild(lab);
+  }
+  const stop = active ? active - 1 : 4;
+  const dot = mk('circle', { cx:x0 + w * stop + (active ? w / 2 : w - 9), cy:y0 - h * stop - (active ? 6 : 5), r:4.5, fill:TCOL[stop] });
+  dot.style.opacity = 0;
+  dot.style.animation = 'pop .5s var(--ease) forwards';
+  dot.style.animationDelay = (base + 1.5 + (active ? 0 : .3)) + 's';
+  svg.appendChild(dot);
+  return svg;
+}
+
+QS.forEach(q=>{ q.tierColor = TIERS.find(t=>t.n === q.t).color; });
+
+/* ---------------- slide builders ---------------- */
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s); slides.push(s); return s;
+}
+
+/* title */
+(function(){
+  const s = baseSlide('title');
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05); eb.textContent = 'AP Precalculus — Exponential & Logarithmic · Correll';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .15);
+  const em = el('em'); em.textContent = 'rule by rule';
+  h.append(document.createTextNode('Exponentials and logs, '), em);
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .3);
+  sub.appendChild(rich('Fifty questions drawn from Chapter 5 of the Correll textbook, ten per set: exponential functions, logarithms and their laws, equations and inequalities, compound interest, and growth and decay. Every answer carries worked steps and a section citation.'));
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> shows the answer and the working';
+  left.append(eb, h, sub, hint);
+  const right = el('div'); right.appendChild(staircase(0, 0));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+})();
+
+/* how it works */
+(function(){
+  const s = baseSlide('hiw');
+  const left = el('div');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'Practice, not a test.';
+  const list = el('div', 'rule-list');
+  const rules = [
+    ['var(--t2)', 'Bring a calculator when a decimal is asked for.', 'Exact answers stay exact where the exercise asks for them. Logs, continuous growth, and interest questions expect a decimal approximation.'],
+    ['var(--t3)', 'Answer, then read the working.', 'Press A for the answer and the steps underneath it. Read the steps even when you were right — that is the half that transfers.'],
+    ['var(--t4)', 'Skip anything.', 'A blank is data. Each question is tagged with the Correll section and exercise it came from, so a miss turns into a page to reread.']
+  ];
+  rules.forEach((r, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .15 + i * .12);
+    const dot = el('i'); dot.style.background = r[0];
+    const p = el('p');
+    const strong = el('b'); strong.textContent = r[1] + ' ';
+    p.append(strong, document.createTextNode(r[2]));
+    row.append(dot, p); list.appendChild(row);
+  });
+  left.append(h2, list);
+
+  const right = el('div', 'count in'); right.style.setProperty('--d', .35);
+  right.innerHTML = '<div class="big">50<span>questions</span></div>' +
+    '<div class="fine">ten per set, grouped by topic. Correll Chapter 5, from exponent laws through half-life and continuous compounding.</div>' +
+    '<div class="fine">Every question has a worked solution under the answer; the notes name the trap.</div>';
+  s.append(left, right);
+})();
+
+/* tier card + its questions */
+TIERS.forEach(tier=>{
+  const s = baseSlide('tiercard');
+  const wrap = el('div', 'tier-wrap');
+  const left = el('div');
+  const kick = el('div', 'kicker in'); kick.style.setProperty('--d', .05);
+  kick.style.color = tier.color;
+  const dot = el('i'); dot.style.background = tier.color;
+  kick.append(dot, document.createTextNode('Set ' + tier.n));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = tier.name;
+  const line = el('div', 'line rule'); line.style.background = tier.color; line.style.setProperty('--d', .3);
+  const what = el('div', 'what in'); what.style.setProperty('--d', .36);
+  what.append(rich(tier.what));
+  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46);
+  topics.append(rich(tier.topics));
+  left.append(kick, h2, line, what, topics);
+
+  const right = el('div', 'ladder');
+  right.appendChild(staircase(tier.n, .4));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+
+  QS.filter(q=>q.t === tier.n).forEach(q=>{
+    const qs = baseSlide('q' + ((q.fig || q.table) ? ' wide' : ''));
+    const color = tier.color;
+
+    const chrome = el('div', 'chrome');
+    const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+    const cd = el('i'); cd.style.background = color;
+    chip.append(cd, document.createTextNode('Set ' + tier.n + ' — ' + tier.short));
+    chrome.appendChild(chip);
+    qs.appendChild(chrome);
+
+    const body = el('div', 'body');
+    const grid = el('div', 'qgrid' + ((q.fig || q.table) ? '' : ' solo'));
+    const head = el('div', 'qhead');
+    const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .1);
+    prompt.append(rich(q.prompt));
+    head.appendChild(prompt);
+    if (q.math){
+      const m = el('div', 'math wipe'); m.style.setProperty('--d', .24);
+      m.appendChild(tex(q.math, true));
+      head.appendChild(m);
+    }
+    grid.appendChild(head);
+    if (q.fig || q.table){
+      const fig = el('div', 'fig in'); fig.style.setProperty('--d', .3);
+      fig.appendChild(q.fig ? graph(q.fig) : dataTable(q.table));
+      grid.appendChild(fig);
+    }
+    body.appendChild(grid);
+    const ab = el('div', 'answer-block');
+    const ansRule = el('div', 'ans-rule'); ansRule.style.background = color;
+    ab.appendChild(ansRule);
+    const answer = el('div', 'answer ready' + (q.ans.length > 28 ? ' long' : ''));
+    const lead = el('div', 'lead'); lead.textContent = 'answer';
+    const val = el('div', 'val');
+    val.appendChild(tex(q.ans, false));
+    answer.append(lead, val);
+    const note = el('div', 'note ready');
+    note.appendChild(rich(q.note));
+    ab.append(answer, note);
+    if (q.work){
+      const steps = el('div', 'steps');
+      q.work.forEach((w, i)=>{
+        const row = el('div', 'wstep');
+        const n = el('div', 'n'); n.textContent = i + 1;
+        const tx = el('div', 'tx'); tx.append(rich(w));
+        row.append(n, tx); steps.appendChild(row);
+      });
+      ab.appendChild(steps);
+    }
+    body.appendChild(ab);
+    qs.appendChild(body);
+
+    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+    const rail = el('div', 'rail');
+    QS.forEach((x, k)=>{
+      const btn = el('button');                                  /* click a tick to jump there */
+      btn.type = 'button';
+      btn.title = 'Q' + (k + 1) + ' — tier ' + x.t;
+      if (k && x.t !== QS[k - 1].t) btn.style.marginLeft = '7px'; /* one cluster per tier */
+      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+      const tick = el('i');
+      tick.style.background = x.tierColor;
+      btn.appendChild(tick);
+      rail.appendChild(btn);
+    });
+    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> for the working';
+    const src = el('div', 'src'); src.textContent = q.src || '';
+    const right = el('div', 'foot-right');
+    right.append(hint, src, el('div', 'counter'));
+    foot.append(rail, right);
+    qs.appendChild(foot);
+    q._slide = qs;
+  });
+});
+
+/* scorecard */
+(function(){
+  const s = baseSlide('score');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'What to drill this week';
+  const lede = el('div', 'lede in'); lede.style.setProperty('--d', .12);
+  lede.textContent = 'Read the first set that made you work. That is the one to drill — not the last one you cleared.';
+  const rows = el('div', 'rows');
+  const plan = [
+    ['var(--t1)', 'Set 1 stops you', 'Drill Correll §5.1–5.2. Exponent laws, common bases, and the four graph facts — domain, range, intercept, asymptote — for every transformation of $b^x$ and $e^x$.'],
+    ['var(--t2)', 'Set 2 stops you', 'Drill §5.3–5.4. Convert between log and exponential form, impose the domain, expand and condense with the three log laws, then change base.'],
+    ['var(--t3)', 'Set 3 stops you', 'Drill §5.5. Isolate the exponential, take logs, substitute for a quadratic, and reject roots outside the domain. On inequalities, check the base and the log argument.'],
+    ['var(--t4)', 'Set 4 stops you', 'Drill §5.6. Decide between periodic and continuous compounding, then solve for $P$, $r$, or $t$ — rounding time up when a threshold is asked for.'],
+    ['var(--t5)', 'Set 5 stops you', 'Drill §5.7. Build $N(t)=N_0e^{kt}$ from two points, then use $T_2=\\ln2/k$ for doubling and $k=-\\ln2/h$ for half-life.']
+  ];
+  plan.forEach((p, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .2 + i * .09);
+    const dot = el('i'); dot.style.background = p[0];
+    const name = el('div', 'name', p[1]);
+    const next = el('div', 'next', p[2]);
+    row.append(dot, name, next); rows.appendChild(row);
+  });
+  const close = el('div', 'close in'); close.style.setProperty('--d', .8);
+  close.append(rich('Every question here is tagged with its Correll section and exercise, so the ones you missed are already a reading list.'));
+  s.append(h2, lede, rows, close);
+})();
+
+/* ---------------- chrome: rail + counter ---------------- */
+let railEl, counterEl;
+
+function paintChrome(idx){
+  if (railEl){
+    [...railEl.querySelectorAll('i')].forEach((tick, i)=>{
+      tick.className = i < idx ? 'past' : i === idx ? 'now' : '';
+      tick.style.opacity = i > idx ? .3 : 1;
+    });
+  }
+  if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + QS.length;
+}
+
+/* ---------------- navigation ---------------- */
+let cur = -1;
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0) slides[cur].classList.remove('on');
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;            /* restart the entry animations */
+  s.classList.add('on');
+
+  /* footer rail state */
+  const qPos = QS.findIndex(q=> q._slide === s);
+  railEl = qPos >= 0 ? s.querySelector('.rail') : null;
+  counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
+  if (qPos >= 0) paintChrome(qPos);
+}
+
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  s.classList.add('revealed');
+}
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+});
+/* touch */
+let tx = null;
+stage.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, {passive:true});
+
+const h0 = location.hash.slice(1);
+show(Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1));
+if (/r$/i.test(h0)) reveal();
+</script>
+</body>
+</html>

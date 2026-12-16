@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — Lectures 16–19: Logarithms</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<!--
+  AP Precalculus — Lectures 16–19 mega-deck (Classes 16–19): CED 2.9–2.14.
+  Format for each lecture: one animated 3b1b-style explainer -> one worked example -> three practice questions.
+  Slide map (26 slides):
+    1 Title
+    2 Divider L16 -> 3 Explain 16, 4 Example 16, 5-7 Practice 16.1-16.3
+    8 Divider L17 -> 9 Explain 17, 10 Example 17, 11-13 Practice 17.1-17.3
+    14 Divider L18 -> 15 Explain 18, 16 Example 18, 17-19 Practice 18.1-18.3
+    20 Divider L19 -> 21 Explain 19, 22 Example 19, 23-25 Practice 19.1-19.3
+    26 Closing grammar & homework
+  Sources: CED 2.9-2.14, Barron's Ch. 7, OpenStax §4.3-4.8.
+  Same palette, typography, rail, reveal and time-driven scene vocabulary as the lecture decks.
+-->
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; --t2:#58c4dd; --t3:#f4d345; --t4:#b07fd0; --t5:#fc6255;
+  --ok:#83c167; --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+.slide{position:absolute;inset:0;padding:56px 72px 48px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* motion vocabulary */
+.in{opacity:0;animation:in .58s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(8px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .58s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .68s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* chrome & footer */
+.chrome{position:absolute;inset:40px 72px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+.slide-tag{font-size:16px;letter-spacing:.08em;color:var(--faint)}
+.foot{position:absolute;left:72px;right:72px;bottom:26px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:3px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:11px}
+.rail i{display:block;background:#2f353b;width:5px;height:3px;border-radius:2px;transition:height .3s var(--ease),box-shadow .3s}
+.rail i.past{height:6px}
+.rail i.now{height:11px;box-shadow:0 0 12px -1px currentColor}
+.foot-right{display:flex;align-items:center;gap:22px}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.reveal-hint kbd,.kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+.slide.revealed .reveal-hint{opacity:0}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* title & dividers */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:20px}
+.title h1{font-weight:400;font-size:56px;line-height:1.08;letter-spacing:-.01em}
+.title h1 em{font-style:italic;color:var(--t3)}
+.title .sub{margin-top:22px;font-size:22px;line-height:1.48;color:var(--dim);max-width:570px}
+.title .pact{margin-top:20px;padding:12px 17px;border-left:2px solid var(--t1);background:#ffffff05;font-size:19px;line-height:1.44;color:#cfd6dd;max-width:570px}
+.title .pact b{font-weight:400;color:var(--t1)}
+.title .hint{margin-top:20px;font-size:17px;color:var(--faint)}
+.sec-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;height:100%}
+.sec-kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.sec-kicker i{width:10px;height:10px;border-radius:50%}
+.sec-wrap h2{font-weight:400;font-size:54px;line-height:1.1;margin:18px 0 0;letter-spacing:-.01em}
+.sec-line{height:2px;width:160px;margin:24px 0 20px}
+.sec-what{font-size:22px;line-height:1.48;color:var(--dim);max-width:610px}
+.sec-meta{font-size:17px;color:var(--faint);margin-top:20px;line-height:1.5}
+.sec-meta b{font-weight:400;color:var(--dim)}
+
+/* explain scenes */
+.explain{padding:74px 72px 64px}
+.explain-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:12px}
+.explain-head h2{font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-.01em}
+.explain-head .lede{font-size:18px;color:var(--dim);white-space:nowrap}
+.scene-grid{flex:1;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,.82fr);gap:28px;min-height:0;align-items:stretch}
+.plot-card{display:flex;flex-direction:column;justify-content:space-between;background:#ffffff04;border:1px solid #1f252c;border-radius:6px;padding:12px 18px;min-height:0}
+.plot-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.plot-wrap svg{width:100%;height:100%;max-height:390px;overflow:visible}
+.transport{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid #1d2329}
+.tbtn{background:#15191f;border:1px solid #323942;color:var(--ink);font-family:'CM',serif;font-size:16px;padding:5px 14px;border-radius:4px;cursor:pointer;transition:border-color .2s,background .2s}
+.tbtn:hover{border-color:var(--t2);background:#1b2129}
+.scrub{flex:1;accent-color:var(--t2);cursor:pointer;height:5px}
+.treadout{font-size:16px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.margin-panel{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0}
+.telemetry{background:#ffffff04;border:1px solid #1f252c;border-radius:6px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.tel-row{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;gap:10px;font-variant-numeric:tabular-nums}
+.tel-row span.lbl{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tel-row .val{color:#fff;text-align:right}
+.tel-formula{font-size:19px;color:#dce2e8;padding-top:6px;border-top:1px solid #1d2329;line-height:1.45}
+.info-card{padding:12px 16px;border:1px solid #1f252c;border-left:3px solid var(--t2);border-radius:4px;background:#0f1216}
+.info-card .ih{font-size:19px;color:#fff;margin-bottom:4px}
+.info-card p{font-size:17px;line-height:1.42;color:var(--dim)}
+.info-card p .katex{font-size:1.02em}
+.words-list{display:flex;flex-direction:column;gap:8px}
+.wstep{padding:9px 13px;border:1px solid #1f252c;border-left:3px solid #2e3640;border-radius:4px;background:#0f1216;opacity:.42;transition:opacity .25s,background .25s;cursor:pointer;text-align:left;font-family:'CM',serif;color:var(--ink)}
+.wstep.active{opacity:1;background:#141920}
+.wstep .wt{font-size:19px;line-height:1.28;margin-bottom:3px}
+.wstep .wd{font-size:16px;color:var(--dim);line-height:1.35}
+.limit-box{padding:11px 14px;border:1px solid #222830;border-radius:6px;background:#ffffff04}
+.limit-box .lbl{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:4px}
+.limit-box .eq{font-size:19px;line-height:1.45;color:#fff}
+
+/* examples & practice */
+.q{padding:72px 72px 56px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.q .qgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:34px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.qhead{min-width:0}
+.prompt{font-size:25px;line-height:1.38;color:#dce2e8;max-width:980px}
+.q.has-choices .prompt{font-size:23px;line-height:1.35}
+.math{margin-top:14px;font-size:36px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+.choices{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:21px;color:#cfd6dd}
+.choice{display:flex;align-items:baseline;gap:12px;padding:4px 10px;border-radius:4px;border:1px solid transparent;transition:border-color .3s,background .3s}
+.choice .ck{color:var(--dim);min-width:34px}
+.slide.revealed .choice.correct{border-color:var(--ok);background:#83c16714;color:#fff}
+.slide.revealed .choice.correct .ck{color:var(--ok)}
+.mc-figs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mc-fig-box{border:1px solid #222830;border-radius:6px;padding:8px 12px;background:#ffffff03;transition:border-color .3s,background .3s}
+.mc-fig-box .mflab{font-size:17px;color:var(--dim);margin-bottom:2px}
+.slide.revealed .mc-fig-box.correct{border-color:var(--ok);background:#83c16712}
+.slide.revealed .mc-fig-box.correct .mflab{color:var(--ok)}
+.q .fig{border-left:1px solid #22282e;padding-left:26px;min-width:0}
+.q .fig svg,.title-fig svg,.mc-fig-box svg,.sec-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.gsvg .ax{stroke:#59616a;stroke-width:1.3;fill:none}
+.gsvg .grid{stroke:#ffffff0f;stroke-width:1}
+.gsvg .cv{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.gsvg .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.gsvg .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.gsvg .pt.inf{fill:#ffffff;stroke:#0a0b0d;stroke-width:1.6}
+.gsvg text{font-family:'CM',Georgia,serif;font-size:16px;fill:#8b939c}
+.gsvg text.tk{font-size:16px}
+.gsvg text.lb{font-size:17px;fill:#cfd6dd}
+.dtable{border-collapse:collapse;margin:12px 0 4px;font-size:22px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:7px 15px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:16px;letter-spacing:.08em}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:18px;color:var(--dim)}
+.answer-block{margin-top:18px;display:flex;flex-direction:column;gap:8px;min-height:100px}
+.q.has-choices .answer-block{margin-top:12px;gap:6px;min-height:86px}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:14px;opacity:0}
+.answer .lead{font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none}
+.answer .val{font-size:27px;line-height:1.3;color:#fff;min-width:0}
+.q.has-choices .answer .val{font-size:24px}
+.answer .val.compact{font-size:21px}
+.answer .val .katex{font-size:1em}
+.answer .val .katex-display{margin:0;text-align:left}
+.answer .val .katex-display>.katex{text-align:left}
+.note{font-size:20px;line-height:1.4;color:var(--dim);max-width:980px;opacity:0}
+.q.has-choices .note{font-size:18px}
+.why{display:flex;gap:12px;align-items:baseline;font-size:17px;line-height:1.38;color:var(--faint);max-width:1000px;opacity:0}
+.why i{flex:none;width:16px;height:1px;background:currentColor;transform:translateY(-5px)}
+.why span{min-width:0}
+.slide.revealed .answer.ready{animation:ansIn .48s var(--ease) forwards;animation-delay:.04s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .55s var(--ease) forwards;animation-delay:.28s}
+.slide.revealed .why.ready{animation:in .55s var(--ease) forwards;animation-delay:.46s}
+.close-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.close-quote{font-size:38px;line-height:1.25;max-width:1040px}
+.close-quote em{font-style:italic;color:var(--t3)}
+.hw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.hw-card{padding:15px 17px;border:1px solid #222830;border-top:2px solid var(--t2);border-radius:4px;background:#ffffff04}
+.hw-card .hwt{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.hw-card h4{font-weight:400;font-size:21px;color:#fff;margin-bottom:5px}
+.hw-card p{font-size:17px;line-height:1.42;color:var(--dim)}
+.close-foot{font-size:19px;color:var(--dim);line-height:1.5}
+.close-foot b{font-weight:400;color:var(--t1)}
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready,.slide.revealed .why.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: !!display, throwOnError: false, strict: false });
+  return span;
+}
+function rich(str){
+  const frag = document.createDocumentFragment();
+  String(str).split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+addEventListener('resize', fit); fit();
+
+function mkSvg(tag, attrs){
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+function svgText(attrs, txt){
+  const t = mkSvg('text', attrs);
+  if (txt != null) t.textContent = txt;
+  return t;
+}
+function fillCard(elm, html){
+  elm.innerHTML = html;
+  elm.querySelectorAll('p, .ih').forEach(p => { const t = p.textContent; p.textContent = ''; p.append(rich(t)); });
+}
+function richLines(elm, lines){
+  elm.innerHTML = '';
+  lines.forEach((ln, i) => { if (i) elm.appendChild(el('br'));
+    const s = el('span'); s.append(rich(ln)); elm.appendChild(s); });
+}
+
+let figN = 0;
+function makeGraph(spec){
+  const W = spec.w || 520, H = spec.h || 320;
+  const pad = { l:46, r:20, t:18, b:34 };
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const svg = mkSvg('svg', { class:'gsvg', viewBox:`0 0 ${W} ${H}` });
+  const cid = 'clip' + (++figN);
+  const defs = mkSvg('defs', {});
+  const cp = mkSvg('clipPath', { id:cid });
+  cp.appendChild(mkSvg('rect', { x:pad.l - 2, y:pad.t - 2, width:pw + 4, height:ph + 4 }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mkSvg('g', { 'clip-path':`url(#${cid})` });
+  (spec.xticks || []).forEach(x => g.appendChild(mkSvg('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mkSvg('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0;
+  const axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mkSvg('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mkSvg('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+  (spec.vlines || []).forEach(v => g.appendChild(mkSvg('line', { class:'dash', x1:X(v), x2:X(v), y1:pad.t, y2:pad.t + ph })));
+  const curveEls = [];
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    const N = 180;
+    for (let i = 0; i <= N; i++){
+      const x = c.from + (c.to - c.from) * i / N, y = c.f(x);
+      if (!isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    const p = mkSvg('path', { class:'cv', d, stroke:c.color || '#58c4dd' });
+    if (c.opacity != null) p.setAttribute('opacity', c.opacity);
+    if (c.width != null) p.setAttribute('stroke-width', c.width);
+    if (c.dashed) p.setAttribute('stroke-dasharray', '6 5');
+    g.appendChild(p);
+    curveEls.push(p);
+  });
+  (spec.segs || []).forEach(sg => {
+    const p = mkSvg('line', { x1:X(sg.x1), y1:Y(sg.y1), x2:X(sg.x2), y2:Y(sg.y2),
+      stroke:sg.color || '#f4d345', 'stroke-width':sg.width || 2.2, 'stroke-dasharray':sg.dashed ? '5 4' : '' });
+    g.appendChild(p);
+  });
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mkSvg('circle', { class:'pt' + (p.inf ? ' inf' : ''), cx:X(p.x), cy:Y(p.y), r:p.r || 5 }));
+    if (p.label){
+      const t = mkSvg('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle',
+        'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 });
+      t.textContent = p.label;
+      svg.appendChild(t);
+    }
+  });
+  svg.appendChild(g);
+  (spec.xticks || []).forEach(x => {
+    const t = mkSvg('text', { class:'tk', x:X(x), y:pad.t + ph + 20, 'text-anchor':'middle' });
+    t.textContent = x; svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mkSvg('text', { class:'tk', x:pad.l - 10, y:Y(y) + 5, 'text-anchor':'end' });
+    t.textContent = y; svg.appendChild(t);
+  });
+  svg._curves = curveEls;
+  svg._X = X; svg._Y = Y;
+  return svg;
+}
+
+function addChrome(s, chipColor, chipText, rightText){
+  const chrome = el('div', 'chrome');
+  const chip = el('div', 'chip in'); chip.style.color = chipColor; chip.style.setProperty('--d', .02);
+  chip.append(el('i'), document.createTextNode(chipText));
+  const tag = el('div', 'slide-tag in', rightText || '');
+  tag.style.setProperty('--d', .04);
+  chrome.append(chip, tag);
+  s.appendChild(chrome);
+  s._col = chipColor;
+}
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s);
+  slides.push(s);
+  return s;
+}
+function makeDivider(color, kicker, title, what, meta, graphSpec){
+  const s = baseSlide('');
+  s._col = color;
+  const wrap = el('div', 'sec-wrap');
+  const left = el('div');
+  const kick = el('div', 'sec-kicker in'); kick.style.color = color; kick.style.setProperty('--d', .05);
+  const dot = el('i'); dot.style.background = color;
+  kick.append(dot, document.createTextNode(kicker));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .14); h2.textContent = title;
+  const line = el('div', 'sec-line rule'); line.style.background = color; line.style.setProperty('--d', .26);
+  const w = el('div', 'sec-what in'); w.style.setProperty('--d', .32); w.append(rich(what));
+  const m = el('div', 'sec-meta in'); m.style.setProperty('--d', .42); m.append(rich(meta));
+  left.append(kick, h2, line, w, m);
+  const right = el('div', 'sec-fig in'); right.style.setProperty('--d', .24);
+  right.appendChild(makeGraph(graphSpec));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+}
+
+function buildQuestionSlide(q){
+  const s = baseSlide('q' + (q.choices ? ' has-choices' : ''));
+  addChrome(s, q.color, q.badge, q.rightTag || 'Practice');
+
+  const body = el('div', 'body');
+  const hasRight = !!(q.fig || q.figSvg || q.mcFigs);
+  const grid = el('div', 'qgrid' + (hasRight ? '' : ' solo'));
+  const head = el('div', 'qhead');
+
+  const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .08);
+  prompt.append(rich(q.prompt));
+  head.appendChild(prompt);
+  if (q.math){
+    const m = el('div', 'math wipe'); m.style.setProperty('--d', .18);
+    m.appendChild(tex(q.math, true));
+    head.appendChild(m);
+  }
+  if (q.table){
+    const tbl = el('table', 'dtable in'); tbl.style.setProperty('--d', .18);
+    const hr = el('tr');
+    q.table.head.forEach(h => { const th = el('th'); th.append(rich(h)); hr.appendChild(th); });
+    tbl.appendChild(hr);
+    q.table.rows.forEach(r => {
+      const tr = el('tr');
+      r.forEach(c => { const td = el('td'); td.append(rich(c)); tr.appendChild(td); });
+      tbl.appendChild(tr);
+    });
+    head.appendChild(tbl);
+  }
+  if (q.choices){
+    const cl = el('div', 'choices in'); cl.style.setProperty('--d', .18);
+    q.choices.forEach(ch => {
+      const row = el('div', 'choice' + (ch[2] ? ' correct' : ''));
+      const bodySpan = el('span'); bodySpan.append(rich(ch[1]));
+      row.append(el('span', 'ck', ch[0]), bodySpan);
+      cl.appendChild(row);
+    });
+    head.appendChild(cl);
+  }
+  const ab = el('div', 'answer-block');
+  const rule = el('div', 'ans-rule'); rule.style.background = q.color;
+  const answer = el('div', 'answer ready');
+  answer.append(el('div', 'lead', 'answer'));
+  const val = el('div', 'val' + (q.compactAns ? ' compact' : '')); val.appendChild(tex(q.ans, false));
+  answer.appendChild(val);
+  const note = el('div', 'note ready'); note.append(rich(q.note));
+  const why = el('div', 'why ready');
+  const whyText = el('span'); whyText.append(rich(q.why));
+  why.append(el('i'), whyText);
+  ab.append(rule, answer, note, why);
+  head.appendChild(ab);
+  grid.appendChild(head);
+
+  if (q.fig){
+    const fig = el('div', 'fig in'); fig.style.setProperty('--d', .2);
+    fig.appendChild(makeGraph(q.fig));
+    grid.appendChild(fig);
+  } else if (q.figSvg){
+    const fig = el('div', 'fig in'); fig.style.setProperty('--d', .2);
+    fig.appendChild(q.figSvg());
+    grid.appendChild(fig);
+  } else if (q.mcFigs){
+    const box = el('div', 'mc-figs in'); box.style.setProperty('--d', .2);
+    q.mcFigs.forEach(mf => {
+      const item = el('div', 'mc-fig-box' + (mf.correct ? ' correct' : ''));
+      item.appendChild(el('div', 'mflab', mf.label));
+      item.appendChild(makeGraph({ w:240, h:145, xr:mf.xr || [0,8], yr:mf.yr || [0,6],
+        xticks:mf.xticks || [], yticks:mf.yticks || [],
+        curves:[{ f:mf.f, from:mf.from || 0, to:mf.to || 8, color:mf.color || '#58c4dd', width:2.8 }] }));
+      box.appendChild(item);
+    });
+    grid.appendChild(box);
+  }
+  body.appendChild(grid);
+  s.appendChild(body);
+  return s;
+}
+
+/* one explainer slide shell */
+function sceneSlide(o){
+  const s = baseSlide('explain');
+  s._col = o.color;
+  addChrome(s, o.color, o.badge, o.tag || '');
+  const head = el('div', 'explain-head in'); head.style.setProperty('--d', .05);
+  head.append(el('h2', '', o.title));
+  const lede = el('div', 'lede'); lede.append(rich(o.lede)); head.appendChild(lede);
+  s.appendChild(head);
+  const grid = el('div', 'scene-grid');
+  const card = el('div', 'plot-card');
+  const pwrap = el('div', 'plot-wrap');
+  card.appendChild(pwrap);
+  const margin = el('div', 'margin-panel');
+  grid.append(card, margin);
+  s.appendChild(grid);
+  return { s, card, pwrap, margin };
+}
+function sceneCard(s, card, duration, onFrame){
+  return mountScene(s, card, duration, onFrame);
+}
+
+function mountScene(s, card, duration, onFrame){
+  const trans = el('div', 'transport');
+  const playBtn = el('button', 'tbtn', 'Pause'); playBtn.type = 'button';
+  const resetBtn = el('button', 'tbtn', 'Reset'); resetBtn.type = 'button';
+  const scrub = el('input', 'scrub'); scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0;
+  const tread = el('div', 'treadout', '');
+  trans.append(playBtn, scrub, resetBtn, tread);
+  card.appendChild(trans);
+  const state = { t:0, playing:true, last:null, raf:null };
+  function render(v){
+    state.t = Math.max(0, Math.min(1, v));
+    onFrame(state.t, tread);
+    scrub.value = Math.round(state.t * 1000);
+  }
+  function step(ts){
+    if (!state.playing){ state.last = null; return; }
+    if (state.last != null){
+      const next = state.t + (ts - state.last)/duration;
+      render(next >= 1 ? 0 : next);
+    }
+    state.last = ts; state.raf = requestAnimationFrame(step);
+  }
+  playBtn.addEventListener('click', ()=>{ state.playing = !state.playing; playBtn.textContent = state.playing ? 'Pause' : 'Play'; if (state.playing){ state.last = null; state.raf = requestAnimationFrame(step); } });
+  resetBtn.addEventListener('click', ()=>{ state.playing = false; playBtn.textContent = 'Play'; render(0); });
+  scrub.addEventListener('input', ()=>{ state.playing = false; playBtn.textContent = 'Play'; render(scrub.value/1000); });
+  s._toggle = ()=> playBtn.click();
+  s._enter = ()=>{ render(0); state.playing = true; playBtn.textContent = 'Pause'; state.last = null; if (state.raf) cancelAnimationFrame(state.raf); state.raf = requestAnimationFrame(step); };
+  s._leave = ()=>{ state.playing = false; if (state.raf) cancelAnimationFrame(state.raf); };
+  s._seek = v => { state.playing = false; playBtn.textContent = 'Play'; render(v); };
+  render(0);
+  return { render, state, playBtn, scrub, tread };
+}
+
+function telRow(lbl, val){
+  const row = el('div', 'tel-row');
+  row.append(el('span', 'lbl', lbl), el('span', 'val', val));
+  return row;
+}
+
+function plotPath(f, x0, x1, X, Y, n){
+  n = n || 200;
+  let d = '';
+  for (let i = 0; i <= n; i++){
+    const x = x0 + (x1 - x0) * i / n, y = f(x);
+    if (!isFinite(y)) continue;
+    d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+  }
+  return d;
+}
+
+/* ==================== SLIDE 1: TITLE ==================== */
+(function(){
+  const s = baseSlide('title'); s._col = '#58c4dd';
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05);
+  eb.textContent = 'AP Precalculus · Lectures 16–19 · CED 2.9–2.14';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .14);
+  h.append(document.createTextNode('Logarithms: one idea, '), el('br'), el('em', '', 'four jobs'));
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .26);
+  sub.append(rich('A mega-class across Lectures 16–19: what a logarithm is, its graph and laws, solving equations and inequalities, and modelling data. Each class keeps the format — one animated explainer, one worked example, three practice questions.'));
+  const pact = el('div', 'pact in'); pact.style.setProperty('--d', .38);
+  pact.innerHTML = '<b>Source spine:</b> CED topics 2.9–2.14, Barron’s Ch. 7, OpenStax §4.3–4.8. Every question cites the section it mirrors.';
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd class="kbd">→</kbd> next &nbsp;·&nbsp; <kbd class="kbd">Space</kbd> play / pause animation &nbsp;·&nbsp; <kbd class="kbd">A</kbd> reveal';
+  left.append(eb, h, sub, pact, hint);
+
+  const fig = el('div', 'title-fig in'); fig.style.setProperty('--d', .25);
+  fig.appendChild(makeGraph({
+    w:480, h:360, xr:[-3.2,6.2], yr:[-3.2,6.2],
+    xticks:[-2,0,2,4,6], yticks:[-2,0,2,4,6],
+    curves:[
+      { f:x => Math.pow(2, x), from:-3.1, to:2.6, color:'#58c4dd', width:3 },
+      { f:x => Math.log(x) / Math.log(2), from:0.14, to:6.1, color:'#5cd0b3', width:3 }
+    ],
+    segs:[{ x1:-3.1, y1:-3.1, x2:6.1, y2:6.1, color:'#5a626b', width:1.3, dashed:true }],
+    pts:[
+      { x:0, y:1, label:'(0, 1)', dx:-14, dy:-12, anchor:'end' },
+      { x:1, y:0, label:'(1, 0)', dx:10, dy:20, anchor:'start' }
+    ]
+  }));
+  wrap.append(left, fig);
+  s.appendChild(wrap);
+})();
+
+/* ==================== LECTURE 16 · 2.9–2.10 ==================== */
+makeDivider(
+  'var(--t2)',
+  'Lecture 16 · CED 2.9–2.10',
+  'A logarithm is an exponent, not a new animal',
+  'The expression $\\log_b c$ asks: what exponent on $b$ produces $c$? So $y=\\log_b x$ is the inverse of $y=b^x$ — their graphs reflect in $y=x$, their points swap coordinates, and one undoes the other.',
+  'CED 2.9–2.10 · Barron’s §7.1–7.2 · OpenStax §4.3',
+  {
+    w:460, h:320, xr:[-3.2,6.2], yr:[-3.2,6.2], xticks:[-2,0,2,4,6], yticks:[-2,0,2,4,6],
+    curves:[
+      { f:x => Math.pow(2, x), from:-3.1, to:2.6, color:'#58c4dd', width:3 },
+      { f:x => Math.log(x) / Math.log(2), from:0.14, to:6.1, color:'#5cd0b3', width:3 }
+    ],
+    segs:[{ x1:-3.1, y1:-3.1, x2:6.1, y2:6.1, color:'#5a626b', width:1.3, dashed:true }],
+    pts:[{ x:0, y:1, label:'(0, 1)', dx:-10, dy:-12, anchor:'end' }, { x:1, y:0, label:'(1, 0)', dx:8, dy:20, anchor:'start' }]
+  }
+);
+
+(function(){
+  const sc = sceneSlide({
+    color:'var(--t2)', badge:'Explain 16 — What a Logarithm Is', tag:'CED 2.9–2.10 · Barron’s §7.1–7.2',
+    title:'A logarithm is an exponent — the inverse of an exponential',
+    lede:'$\\log_2 x = y \\iff 2^y = x$'
+  });
+  const W = 460, H = 400, pad = { l:48, r:18, t:18, b:36 };
+  const lo = -3.5, hi = 5.5;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - lo) / (hi - lo) * pw;
+  const Y = y => pad.t + (hi - y) / (hi - lo) * ph;
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  const defs = mkSvg('defs', {});
+  const cp = mkSvg('clipPath', { id:'l16clip' });
+  cp.appendChild(mkSvg('rect', { x:pad.l - 2, y:pad.t - 2, width:pw + 4, height:ph + 4 }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mkSvg('g', { 'clip-path':'url(#l16clip)' });
+  [-3,-2,-1,1,2,3,4,5].forEach(x => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  [-3,-2,-1,1,2,3,4,5].forEach(y => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y(0), y2:Y(0) }));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph }));
+  const diag = mkSvg('line', { x1:X(-3.3), y1:Y(-3.3), x2:X(5.4), y2:Y(5.4), stroke:'#b07fd0', 'stroke-width':1.4, 'stroke-dasharray':'6 5', opacity:0 });
+  g.appendChild(diag);
+  const expPath = mkSvg('path', { d:plotPath(x => Math.pow(2, x), -3.4, 2.45, X, Y), fill:'none', stroke:'#58c4dd', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const logPath = mkSvg('path', { d:plotPath(x => Math.log(x) / Math.log(2), 0.1, 5.35, X, Y), fill:'none', stroke:'#5cd0b3', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  g.append(expPath, logPath);
+  const connector = mkSvg('line', { stroke:'#b07fd0', 'stroke-width':1.6, 'stroke-dasharray':'5 4', opacity:0 });
+  const pDot = mkSvg('circle', { r:6, fill:'#58c4dd', stroke:'#0a0b0d', 'stroke-width':1.4, opacity:0 });
+  const qDot = mkSvg('circle', { r:6, fill:'#5cd0b3', stroke:'#0a0b0d', 'stroke-width':1.4, opacity:0 });
+  g.append(connector, pDot, qDot);
+  svg.appendChild(g);
+  [-3,-2,-1,1,2,3,4,5].forEach(v => {
+    const tx = mkSvg('text', { x:X(v), y:pad.t + ph + 18, 'text-anchor':'middle', fill:'#8b939c', 'font-size':13 }); tx.textContent = v; svg.appendChild(tx);
+    const ty = mkSvg('text', { x:pad.l - 9, y:Y(v) + 4, 'text-anchor':'end', fill:'#8b939c', 'font-size':13 }); ty.textContent = v; svg.appendChild(ty);
+  });
+  svg.appendChild(svgText({ x:X(5.0), y:Y(5.0) - 10, 'text-anchor':'end', fill:'#767e87', 'font-size':14 }, 'y = x'));
+  svg.appendChild(svgText({ x:X(2.3), y:Y(4.4), 'text-anchor':'end', fill:'#58c4dd', 'font-size':15 }, 'y = 2^x'));
+  svg.appendChild(svgText({ x:X(4.8), y:Y(2.5), 'text-anchor':'start', fill:'#5cd0b3', 'font-size':15 }, 'y = log2 x'));
+  const pLab = svgText({ 'text-anchor':'start', fill:'#58c4dd', 'font-size':14, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }, '');
+  const qLab = svgText({ 'text-anchor':'end', fill:'#5cd0b3', 'font-size':14, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }, '');
+  svg.append(pLab, qLab);
+  sc.pwrap.appendChild(svg);
+
+  const tel = el('div', 'telemetry');
+  const rA = telRow('input a', '−2.00');
+  const rE = telRow('2^a', '0.25');
+  const rL = telRow('log2(2^a)', '−2.00');
+  tel.append(rA, rE, rL);
+  const info = el('div', 'info-card'); info.style.borderLeftColor = 'var(--t2)';
+  fillCard(info, '<div class="ih">What the graph promises</div><p>For $y=\\log_b x$: domain $(0,\\infty)$, range $(-\\infty,\\infty)$, vertical asymptote $x=0$, $x$-intercept $(1,0)$. Every point $(a,b^a)$ on the exponential swaps to $(b^a,a)$ on the logarithm.</p>');
+  const box = el('div', 'limit-box');
+  box.innerHTML = '<div class="lbl">Three ways to say log2 32 = 5</div>';
+  const eq = el('div', 'eq');
+  richLines(eq, ['$2^5 = 32$', '“the exponent on 2 that gives 32 is 5”', '“log base 2 of 32 is 5”']);
+  box.appendChild(eq);
+  sc.margin.append(tel, info, box);
+
+  sceneCard(sc.s, sc.card, 12000, (t, tread) => {
+    const expDraw = Math.min(1, t / 0.18);
+    expPath.setAttribute('stroke-dashoffset', 1 - expDraw);
+    const logDraw = Math.max(0, Math.min(1, (t - 0.10) / 0.18));
+    logPath.setAttribute('stroke-dashoffset', 1 - logDraw);
+    diag.setAttribute('opacity', t > 0.12 ? 1 : 0);
+    const pu = Math.max(0, Math.min(1, (t - 0.22) / 0.78));
+    const a = -2.0 + 4.0 * pu;
+    const y = Math.pow(2, a);
+    const on = t > 0.20;
+    pDot.setAttribute('opacity', on ? 1 : 0);
+    qDot.setAttribute('opacity', on ? 1 : 0);
+    connector.setAttribute('opacity', on ? 1 : 0);
+    pDot.setAttribute('cx', X(a)); pDot.setAttribute('cy', Y(y));
+    qDot.setAttribute('cx', X(y)); qDot.setAttribute('cy', Y(a));
+    connector.setAttribute('x1', X(a)); connector.setAttribute('y1', Y(y));
+    connector.setAttribute('x2', X(y)); connector.setAttribute('y2', Y(a));
+    pLab.setAttribute('x', X(a) + 8); pLab.setAttribute('y', Y(y) - 8);
+    pLab.textContent = '(' + a.toFixed(2) + ', ' + y.toFixed(2) + ')';
+    qLab.setAttribute('x', X(y) + 8); qLab.setAttribute('y', Y(a) + 16);
+    qLab.textContent = '(' + y.toFixed(2) + ', ' + a.toFixed(2) + ')';
+    rA.querySelector('.val').textContent = a.toFixed(2);
+    rE.querySelector('.val').textContent = y.toFixed(2);
+    rL.querySelector('.val').textContent = a.toFixed(2);
+    tread.textContent = 'log2(' + y.toFixed(2) + ') = ' + a.toFixed(2);
+  });
+})();
+
+buildQuestionSlide({
+  badge:'Example 16 · Barron’s §7.1', rightTag:'CED 2.9.A.1 · §7.1 Example', color:'var(--t4)',
+  prompt:'Evaluate each logarithm without a calculator.',
+  math:'\\log_2 32,\\qquad \\log_5\\sqrt5,\\qquad \\log_3\\frac1{27},\\qquad \\log 100',
+  ans:'5,\\qquad \\tfrac12,\\qquad -3,\\qquad 2',
+  note:'Write each input as a power of the base: $32=2^5$, $\\sqrt5=5^{1/2}$, $\\frac1{27}=3^{-3}$, and $100=10^2$ (a common logarithm has base 10). The logarithm returns the exponent.',
+  why:'Barron’s §7.1, first worked example; CED 2.9.A.1 defines $\\log_b c=a \\iff b^a=c$.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 16.1 · Evaluate logs', rightTag:'Similar to OpenStax §4.3 exercises', color:'var(--t2)',
+  prompt:'Evaluate without a calculator: $\\log_4 64$, $\\log_2\\frac18$, $\\ln e^5$, and $\\log 0.01$.',
+  ans:'3,\\qquad -3,\\qquad 5,\\qquad -2',
+  note:'Write each input as a power of the base: $64=4^3$, $\\frac18=2^{-3}$, $e^5=e^5$, and $0.01=10^{-2}$. Again, the logarithm is the exponent.',
+  why:'Near-copy of Example 16; OpenStax §4.3 exercises on evaluating logarithms; CED 2.9.A.1–A.2.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 16.2 · Inverse of an exponential', rightTag:'CED 2.10.A.3–A.5 · 2.13.B.1', color:'var(--t1)',
+  prompt:'The function $f(x)=2^{x-3}+1$ is one-to-one. Find $f^{-1}(x)$ and state its domain.',
+  ans:'f^{-1}(x)=3+\\log_2(x-1),\\qquad \\text{domain }(1,\\infty)',
+  note:'Swap $x$ and $y$: $x=2^{y-3}+1$. Isolate the exponential: $x-1=2^{y-3}$. Rewrite in log form: $y-3=\\log_2(x-1)$, so $y=3+\\log_2(x-1)$. The range of $f$ is $(1,\\infty)$, which becomes the domain of $f^{-1}$.',
+  why:'CED 2.10.A.3–A.5 and 2.13.B.1; compare Barron’s §7.2 Example.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 16.3 · Swap the coordinates', rightTag:'CED 2.10.A.5 · Barron’s §7.2', color:'var(--t3)',
+  prompt:'The exponential function $g(x)=b^x$ passes through $(3,64)$. (a) Find $b$. (b) Name the corresponding ordered pair on $y=\\log_b x$. (c) Evaluate $\\log_b 4$ and $b^{\\log_b 16}$.',
+  ans:'b=4;\\qquad (64,3);\\qquad \\log_4 4=1,\\qquad 4^{\\log_4 16}=16',
+  note:'$64=4^3$, so $b=4$. Inverse graphs swap coordinates: $(3,64)$ on the exponential becomes $(64,3)$ on the logarithm. Compositions undo: $\\log_b b=1$ and $b^{\\log_b 16}=16$.',
+  why:'CED 2.10.A.2–A.5; Barron’s §7.2 on inverse points and composition.'
+});
+
+/* ==================== LECTURE 17 · 2.11–2.12 ==================== */
+makeDivider(
+  'var(--t1)',
+  'Lecture 17 · CED 2.11–2.12',
+  'Log graphs, then log laws as bookkeeping',
+  'Every logarithmic parent graph has domain $(0,\\infty)$, range $(-\\infty,\\infty)$, a vertical asymptote at $x=0$, and one intercept at $(1,0)$. The laws are the exponent rules rephrased: products add, powers jump, and every logarithm is a vertical dilation of every other.',
+  'CED 2.11–2.12 · Barron’s §7.3–7.4 · OpenStax §4.4–4.5',
+  {
+    w:460, h:320, xr:[-0.8,8.8], yr:[-4,4.4], xticks:[2,4,6,8], yticks:[-4,-2,2,4],
+    curves:[
+      { f:x => Math.log(x) / Math.log(2), from:0.08, to:8.6, color:'#5cd0b3', width:3 },
+      { f:x => -Math.log(x) / Math.log(2), from:0.08, to:8.6, color:'#b07fd0', width:2.6 }
+    ],
+    vlines:[0],
+    pts:[{ x:1, y:0, label:'(1, 0)', dx:8, dy:22, anchor:'start' }]
+  }
+);
+
+(function(){
+  const sc = sceneSlide({
+    color:'var(--t1)', badge:'Explain 17 — Log Graphs, Then Log Laws', tag:'CED 2.11–2.12 · Barron’s §7.3–7.4',
+    title:'The graph is always monotone; the laws are exponent rules in disguise',
+    lede:'$y=\\log_b x$ · $b=2$, then $b=\\tfrac12$ · $\\log_2(2x)=1+\\log_2 x$'
+  });
+  const W = 680, H = 390, pad = { l:56, r:26, t:22, b:38 };
+  const x0 = -0.6, x1 = 9.0, y0 = -4.4, y1 = 4.4;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  const defs = mkSvg('defs', {});
+  const cp = mkSvg('clipPath', { id:'l17clip' });
+  cp.appendChild(mkSvg('rect', { x:pad.l - 2, y:pad.t - 2, width:pw + 4, height:ph + 4 }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mkSvg('g', { 'clip-path':'url(#l17clip)' });
+  [1,2,3,4,5,6,7,8].forEach(x => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  [-4,-3,-2,-1,1,2,3,4].forEach(y => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y(0), y2:Y(0) }));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph }));
+  g.appendChild(mkSvg('line', { stroke:'#fc6255', 'stroke-width':1.5, 'stroke-dasharray':'6 5', x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph }));
+  const base2 = mkSvg('path', { d:plotPath(x => Math.log(x) / Math.log(2), 0.08, 8.85, X, Y), fill:'none', stroke:'#5cd0b3', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const baseHalf = mkSvg('path', { d:plotPath(x => -Math.log(x) / Math.log(2), 0.08, 8.85, X, Y), fill:'none', stroke:'#b07fd0', 'stroke-width':3, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const shifted = mkSvg('path', { d:plotPath(x => Math.log(2 * x) / Math.log(2), 0.07, 8.85, X, Y), fill:'none', stroke:'#58c4dd', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  g.append(baseHalf, base2, shifted);
+  const arrow = mkSvg('line', { stroke:'#f4d345', 'stroke-width':2.2, 'stroke-dasharray':'5 4', opacity:0 });
+  const parDot = mkSvg('circle', { r:6, fill:'#5cd0b3', stroke:'#0a0b0d', 'stroke-width':1.4, opacity:0 });
+  const shiftDot = mkSvg('circle', { r:6, fill:'#58c4dd', stroke:'#0a0b0d', 'stroke-width':1.4, opacity:0 });
+  const xDot = mkSvg('circle', { cx:X(1), cy:Y(0), r:5.5, fill:'#f4d345', stroke:'#0a0b0d', 'stroke-width':1.4 });
+  g.append(arrow, parDot, shiftDot, xDot);
+  svg.appendChild(g);
+  [2,4,6,8].forEach(v => { const t = mkSvg('text', { x:X(v), y:pad.t + ph + 20, 'text-anchor':'middle', fill:'#8b939c', 'font-size':14 }); t.textContent = v; svg.appendChild(t); });
+  [-4,-2,2,4].forEach(v => { const t = mkSvg('text', { x:pad.l - 10, y:Y(v) + 5, 'text-anchor':'end', fill:'#8b939c', 'font-size':14 }); t.textContent = v; svg.appendChild(t); });
+  svg.appendChild(svgText({ x:X(0) + 8, y:pad.t + 18, fill:'#fc6255', 'font-size':15 }, 'asymptote x = 0'));
+  svg.appendChild(svgText({ x:X(8.7), y:Y(2.35), 'text-anchor':'end', fill:'#5cd0b3', 'font-size':15 }, 'log2 x'));
+  svg.appendChild(svgText({ x:X(8.7), y:Y(-3.8), 'text-anchor':'end', fill:'#b07fd0', 'font-size':15 }, 'log(1/2) x'));
+  const lawLab = svgText({ x:X(8.7), y:Y(4.1), 'text-anchor':'end', fill:'#58c4dd', 'font-size':15, opacity:0 }, 'log2(2x) = 1 + log2 x');
+  svg.appendChild(lawLab);
+  const oneLab = svgText({ 'text-anchor':'middle', fill:'#f4d345', 'font-size':16, 'font-weight':'bold', 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4, opacity:0 }, '+1');
+  svg.appendChild(oneLab);
+  const pa = svgText({ x:X(1.1), y:Y(0) + 24, 'text-anchor':'start', fill:'#f4d345', 'font-size':14, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }, '(1, 0)');
+  svg.appendChild(pa);
+  sc.pwrap.appendChild(svg);
+
+  const tel = el('div', 'telemetry');
+  const rBase = telRow('base b', '2 · increasing');
+  const rShape = telRow('shape', 'concave down');
+  const rLaw = telRow('domain / range', '(0, ∞) · ℝ');
+  tel.append(rBase, rShape, rLaw);
+  const info = el('div', 'info-card'); info.style.borderLeftColor = 'var(--t1)';
+  fillCard(info, '<div class="ih">Key characteristics of y = log_b x</div><p>Domain $(0,\\infty)$; range $(-\\infty,\\infty)$; vertical asymptote $x=0$; $x$-intercept $(1,0)$; no $y$-intercept. Always increasing when $b>1$ and concave down; always decreasing when $0&lt;b&lt;1$ and concave up. No extrema, no inflection point.</p>');
+  const box = el('div', 'limit-box');
+  box.innerHTML = '<div class="lbl">Log laws are bookkeeping</div>';
+  const eq = el('div', 'eq');
+  richLines(eq, ['product: $\\log_b(xy)=\\log_b x+\\log_b y$', 'power: $\\log_b(x^k)=k\\log_b x$', 'change of base: $\\log_b x=\\dfrac{\\ln x}{\\ln b}$']);
+  box.appendChild(eq);
+  sc.margin.append(tel, info, box);
+
+  sceneCard(sc.s, sc.card, 13000, (t, tread) => {
+    const d2 = Math.min(1, t / 0.24);
+    base2.setAttribute('stroke-dashoffset', 1 - d2);
+    const dh = Math.max(0, Math.min(1, (t - 0.28) / 0.20));
+    baseHalf.setAttribute('stroke-dashoffset', 1 - dh);
+    const halfOpacity = t < 0.28 ? 0 : (t < 0.56 ? 1 : 0.18);
+    baseHalf.setAttribute('opacity', halfOpacity);
+    const ds = Math.max(0, Math.min(1, (t - 0.56) / 0.22));
+    shifted.setAttribute('stroke-dashoffset', 1 - ds);
+    const showLaw = t >= 0.56;
+    shifted.setAttribute('opacity', showLaw ? 1 : 0);
+    lawLab.setAttribute('opacity', showLaw ? 1 : 0);
+    const u = Math.max(0, Math.min(1, (t - 0.78) / 0.22));
+    const on = showLaw && t > 0.72;
+    parDot.setAttribute('opacity', on ? 1 : 0);
+    shiftDot.setAttribute('opacity', on ? 1 : 0);
+    arrow.setAttribute('opacity', on ? 1 : 0);
+    oneLab.setAttribute('opacity', on ? 1 : 0);
+    const xp = 0.8 + 7.4 * u;
+    const yp = Math.log(xp) / Math.log(2);
+    const ys = Math.log(2 * xp) / Math.log(2);
+    parDot.setAttribute('cx', X(xp)); parDot.setAttribute('cy', Y(yp));
+    shiftDot.setAttribute('cx', X(xp)); shiftDot.setAttribute('cy', Y(ys));
+    arrow.setAttribute('x1', X(xp)); arrow.setAttribute('x2', X(xp));
+    arrow.setAttribute('y1', Y(yp)); arrow.setAttribute('y2', Y(ys));
+    oneLab.setAttribute('x', X(xp) + 14); oneLab.setAttribute('y', Y((yp + ys) / 2) + 5);
+
+    if (t < 0.28){
+      rBase.querySelector('.val').textContent = '2 · increasing';
+      rShape.querySelector('.val').textContent = 'concave down';
+      rLaw.querySelector('.lbl').textContent = 'domain / range';
+      rLaw.querySelector('.val').textContent = '(0, ∞) · ℝ';
+      tread.textContent = 'b = 2';
+    } else if (t < 0.56){
+      rBase.querySelector('.val').textContent = '1/2 · decreasing';
+      rShape.querySelector('.val').textContent = 'concave up';
+      rLaw.querySelector('.lbl').textContent = 'limits';
+      rLaw.querySelector('.val').textContent = 'x→0+: ∞ · x→∞: −∞';
+      tread.textContent = 'b = 1/2';
+    } else {
+      rBase.querySelector('.val').textContent = 'all logs are dilations';
+      rShape.querySelector('.val').textContent = 'vertical shift = +1';
+      rLaw.querySelector('.lbl').textContent = 'log law';
+      rLaw.querySelector('.val').textContent = 'log2(2x) = 1 + log2 x';
+      tread.textContent = 'log2(2x) = 1 + log2 x';
+    }
+  });
+})();
+
+buildQuestionSlide({
+  badge:'Example 17 · Barron’s §7.3', rightTag:'CED 2.11.A.1–A.4 · §7.3–7.4', color:'var(--t4)',
+  prompt:'For $f(x)=\\log_3(x+2)-1$, give the domain, range, vertical asymptote, $x$-intercept, end behaviour, and whether the graph is increasing or decreasing.',
+  ans:'\\begin{array}{l}\\text{domain }(-2,\\infty),\\quad \\text{range }(-\\infty,\\infty),\\quad \\text{VA }x=-2\\\\ \\text{x-intercept }(1,0);\\quad \\lim_{x\\to-2^+}f(x)=-\\infty,\\quad \\lim_{x\\to\\infty}f(x)=\\infty\\\\ \\text{increasing, concave down}\\end{array}',
+  compactAns:true,
+  note:'$x+2>0$ gives domain $(-2,\\infty)$. The argument is $0$ at $x=-2$, so that is the vertical asymptote. Set $f(x)=0$: $\\log_3(x+2)=1\\Rightarrow x+2=3\\Rightarrow x=1$. Base $3>1$ means increasing and concave down; the $+2$ shifts left and the $-1$ shifts down.',
+  why:'CED 2.11.A.1–A.4; Barron’s §7.3 limits and §7.4 transformation examples.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 17.1 · Base below 1', rightTag:'CED 2.11.A.1–A.4 · Barron’s §7.3', color:'var(--t1)',
+  prompt:'For $g(x)=\\log_{1/3}x$, give the domain, range, vertical asymptote, $x$-intercept, and end behaviour. Is it increasing or decreasing? Concave up or down?',
+  ans:'\\begin{array}{l}\\text{domain }(0,\\infty),\\quad \\text{range }(-\\infty,\\infty),\\quad \\text{VA }x=0,\\quad (1,0)\\\\ \\lim_{x\\to0^+}g(x)=\\infty,\\quad \\lim_{x\\to\\infty}g(x)=-\\infty\\\\ \\text{decreasing, concave up}\\end{array}',
+  compactAns:true,
+  note:'A base between $0$ and $1$ reflects $\\log_3 x$ across the $x$-axis: the intercept and asymptote stay put, but the end behaviour flips and the curve becomes decreasing and concave up.',
+  why:'CED 2.11.A.1–A.4; Barron’s §7.3 Example with $g(x)=\\log_{1/5}x$.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 17.2 · Expand and condense', rightTag:'CED 2.12.A.1–A.4 · Barron’s §7.4', color:'var(--t2)',
+  prompt:'Expand completely: $\\log_2\\!\\left(\\dfrac{8x^3}{y}\\right)$. Then condense: $2\\ln x-\\tfrac12\\ln y+\\ln z$.',
+  ans:'3+3\\log_2 x-\\log_2 y;\\qquad \\ln\\frac{x^2 z}{\\sqrt y}',
+  note:'Expand: $\\log_2 8=3$, the power $3$ comes forward as $3\\log_2 x$, and division subtracts $\\log_2 y$. Condense: powers first, $\\ln x^2-\\ln y^{1/2}+\\ln z$, then products add and quotients subtract.',
+  why:'CED 2.12.A.1–A.2; Barron’s §7.4 worked examples.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 17.3 · Laws and change of base', rightTag:'CED 2.12.A.1–A.4 · Barron’s §7.4', color:'var(--t3)',
+  prompt:'(a) Rewrite $\\log_5(25x)$ as a constant plus a logarithm, and state the transformation of $y=\\log_5 x$. (b) Express $\\log_5 20$ in terms of natural logarithms. (c) Rewrite $y=\\log_3(x^4)$ as a vertical dilation of $y=\\log_3 x$.',
+  ans:'\\begin{array}{l}(a)\\ 2+\\log_5 x;\\text{ vertical shift up }2\\\\ (b)\\ \\dfrac{\\ln 20}{\\ln 5}\\\\ (c)\\ y=4\\log_3 x\\end{array}',
+  compactAns:true,
+  note:'(a) The product law turns the horizontal dilation $\\log_5(5^2x)=\\log_5(25x)$ into a vertical shift: $\\log_5 25+\\log_5 x=2+\\log_5 x$. (b) Change of base: $\\log_b x=\\frac{\\ln x}{\\ln b}$. (c) The power law moves the exponent to the front: a vertical dilation by factor $4$.',
+  why:'CED 2.12.A.1–A.4; Barron’s §7.4 transformation examples and Table 7.7.'
+});
+
+/* ==================== LECTURE 18 · 2.13 ==================== */
+makeDivider(
+  'var(--t5)',
+  'Lecture 18 · CED 2.13',
+  'Exponentiate or log both sides, then check the domain',
+  'Use inverse operations to strip exponents and logarithms. Algebra gives candidates; the domain decides which survive. Inequalities add a domain wall and require an interval answer.',
+  'CED 2.13 · Barron’s §7.5 (primary for inequalities) · OpenStax §4.6',
+  {
+    w:460, h:320, xr:[-1,9], yr:[-3,8], xticks:[0,2,4,6,8], yticks:[-2,0,2,4,6],
+    curves:[{ f:x => Math.log(x) / Math.log(2), from:0.08, to:8.8, color:'#b07fd0', width:3 }],
+    segs:[
+      { x1:0.08, y1:3, x2:8.8, y2:3, color:'#f4d345', width:1.6, dashed:true },
+      { x1:8, y1:-3, x2:8, y2:8, color:'#5cd0b3', width:1.6, dashed:true }
+    ],
+    pts:[{ x:8, y:3, label:'x = 8', dx:8, dy:-10, anchor:'start' }]
+  }
+);
+
+(function(){
+  const sc = sceneSlide({
+    color:'var(--t5)', badge:'Explain 18 — Equations & Inequalities', tag:'CED 2.13 · Barron’s §7.5',
+    title:'Exponentiate or log both sides — then check the domain',
+    lede:'$2^x=6$ · $\\log_{10}x+\\log_{10}(x-3)=1$ · $\\log_2 x<3$'
+  });
+  const W = 680, H = 390, pad = { l:56, r:24, t:22, b:36 };
+  const x0 = -1, x1 = 9.5, y0 = -4, y1 = 8;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  const defs = mkSvg('defs', {});
+  const cp = mkSvg('clipPath', { id:'l18clip' });
+  cp.appendChild(mkSvg('rect', { x:pad.l - 2, y:pad.t - 2, width:pw + 4, height:ph + 4 }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mkSvg('g', { 'clip-path':'url(#l18clip)' });
+  [1,2,3,4,5,6,7,8,9].forEach(x => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  [-3,-2,-1,1,2,3,4,5,6,7].forEach(y => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y(0), y2:Y(0) }));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph }));
+
+  /* phase 1: 2^x = 6 */
+  const g1 = mkSvg('g', {});
+  const line1 = mkSvg('line', { x1:pad.l, x2:pad.l + pw, y1:Y(6), y2:Y(6), stroke:'#f4d345', 'stroke-width':1.6, 'stroke-dasharray':'6 5' });
+  const expPath = mkSvg('path', { d:plotPath(x => Math.pow(2, x), -0.98, 3.0, X, Y), fill:'none', stroke:'#58c4dd', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const drop1 = mkSvg('line', { stroke:'#9aa3ad', 'stroke-width':1.3, 'stroke-dasharray':'4 4' });
+  const hit1 = mkSvg('circle', { r:7, fill:'#f4d345', stroke:'#0a0b0d', 'stroke-width':1.5 });
+  const lab1 = svgText({ fill:'#f4d345', 'font-size':15, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }, 'x = log2 6 ≈ 2.585');
+  g1.append(line1, expPath, drop1, hit1, lab1);
+  g.appendChild(g1);
+
+  /* phase 2: log10 x + log10(x-3) = 1 */
+  const g2 = mkSvg('g', { opacity:0 });
+  const wall2 = mkSvg('line', { x1:X(3), x2:X(3), y1:pad.t, y2:pad.t + ph, stroke:'#fc6255', 'stroke-width':1.8, 'stroke-dasharray':'6 5' });
+  const logEqPath = mkSvg('path', { d:plotPath(x => Math.log10(x * (x - 3)), 3.02, 9.4, X, Y), fill:'none', stroke:'#5cd0b3', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const line2 = mkSvg('line', { x1:pad.l, x2:pad.l + pw, y1:Y(1), y2:Y(1), stroke:'#f4d345', 'stroke-width':1.6, 'stroke-dasharray':'6 5' });
+  const hit2 = mkSvg('circle', { cx:X(5), cy:Y(1), r:7, fill:'#f4d345', stroke:'#0a0b0d', 'stroke-width':1.5 });
+  const lab2 = svgText({ x:X(5) + 12, y:Y(1) - 12, fill:'#f4d345', 'font-size':15, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }, 'x = 5 (accept)');
+  const wallLab = svgText({ x:X(3) + 8, y:pad.t + 20, fill:'#fc6255', 'font-size':15 }, 'domain wall x = 3');
+  g2.append(wall2, logEqPath, line2, hit2, lab2, wallLab);
+  g.appendChild(g2);
+
+  /* phase 3: log2 x < 3 */
+  const g3 = mkSvg('g', { opacity:0 });
+  const shade = mkSvg('rect', { x:X(0), y:pad.t, width:X(8) - X(0), height:ph, fill:'#83c167', opacity:0.09 });
+  const logPath = mkSvg('path', { d:plotPath(x => Math.log(x) / Math.log(2), 0.08, 9.4, X, Y), fill:'none', stroke:'#b07fd0', 'stroke-width':3.1, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const line3 = mkSvg('line', { x1:pad.l, x2:pad.l + pw, y1:Y(3), y2:Y(3), stroke:'#f4d345', 'stroke-width':1.6, 'stroke-dasharray':'6 5' });
+  const wall3 = mkSvg('line', { x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph, stroke:'#fc6255', 'stroke-width':1.8, 'stroke-dasharray':'6 5' });
+  const end3 = mkSvg('line', { x1:X(8), x2:X(8), y1:pad.t, y2:pad.t + ph, stroke:'#5cd0b3', 'stroke-width':1.6, 'stroke-dasharray':'6 5' });
+  const hit3 = mkSvg('circle', { cx:X(8), cy:Y(3), r:7, fill:'#0a0b0d', stroke:'#5cd0b3', 'stroke-width':2 });
+  const lab3 = svgText({ x:X(3.9), y:Y(3.7), 'text-anchor':'middle', fill:'#f4d345', 'font-size':16, 'paint-order':'stroke', stroke:'#0a0b0d', 'stroke-width':4 }, 'solution: 0 < x < 8');
+  const domLab3 = svgText({ x:X(0) + 8, y:pad.t + 20, fill:'#fc6255', 'font-size':15 }, 'x > 0 domain');
+  g3.append(shade, logPath, line3, wall3, end3, hit3, lab3, domLab3);
+  g.appendChild(g3);
+  svg.appendChild(g);
+
+  [0,2,4,6,8].forEach(v => { const t = mkSvg('text', { x:X(v), y:pad.t + ph + 20, 'text-anchor':'middle', fill:'#8b939c', 'font-size':14 }); t.textContent = v; svg.appendChild(t); });
+  [-2,0,2,4,6,8].forEach(v => { const t = mkSvg('text', { x:pad.l - 10, y:Y(v) + 5, 'text-anchor':'end', fill:'#8b939c', 'font-size':14 }); t.textContent = v; svg.appendChild(t); });
+  sc.pwrap.appendChild(svg);
+
+  const tel = el('div', 'telemetry');
+  const rEq = telRow('equation', '2^x = 6');
+  const rMove = telRow('solve', 'x = log2 6 ≈ 2.585');
+  const rCheck = telRow('check', '2^{2.585} ≈ 6 ✓');
+  tel.append(rEq, rMove, rCheck);
+  const info = el('div', 'info-card'); info.style.borderLeftColor = 'var(--t5)';
+  fillCard(info, '<div class="ih">Solve, then check the domain</div><p>Exponential equation: take a logarithm of both sides to bring the exponent down. Log equation: combine logs, rewrite in exponential form, then reject any candidate that makes an argument $\\le 0$. Inequality: keep the domain wall and give an interval; when the base is between $0$ and $1$, the direction flips.</p>');
+  const box = el('div', 'limit-box');
+  box.innerHTML = '<div class="lbl">Required check step</div>';
+  const eq = el('div', 'eq');
+  richLines(eq, ['1. State the domain.', '2. Solve the equation.', '3. Test every candidate in the original.', '4. Inequalities: answer in interval notation.']);
+  box.appendChild(eq);
+  sc.margin.append(tel, info, box);
+
+  sceneCard(sc.s, sc.card, 15000, (t, tread) => {
+    const phase = t * 3;
+    const p1 = t < 0.33, p2 = t >= 0.33 && t < 0.66, p3 = t >= 0.66;
+    g1.setAttribute('opacity', p1 ? 1 : 0);
+    g2.setAttribute('opacity', p2 ? 1 : 0);
+    g3.setAttribute('opacity', p3 ? 1 : 0);
+
+    if (p1){
+      const u = t / 0.33;
+      expPath.setAttribute('stroke-dashoffset', 1 - Math.min(1, u / 0.55));
+      const show = u > 0.55;
+      drop1.setAttribute('opacity', show ? 1 : 0);
+      hit1.setAttribute('opacity', show ? 1 : 0);
+      lab1.setAttribute('opacity', show ? 1 : 0);
+      const xh = Math.log(6) / Math.log(2);
+      drop1.setAttribute('x1', X(xh)); drop1.setAttribute('x2', X(xh));
+      drop1.setAttribute('y1', Y(0)); drop1.setAttribute('y2', Y(6));
+      hit1.setAttribute('cx', X(xh)); hit1.setAttribute('cy', Y(6));
+      lab1.setAttribute('x', X(xh) - 12); lab1.setAttribute('y', Y(6) - 14);
+      lab1.setAttribute('text-anchor', 'end');
+      rEq.querySelector('.lbl').textContent = 'equation';
+      rEq.querySelector('.val').textContent = '2^x = 6';
+      rMove.querySelector('.lbl').textContent = 'solve';
+      rMove.querySelector('.val').textContent = 'x = log2 6 ≈ 2.585';
+      rCheck.querySelector('.lbl').textContent = 'check';
+      rCheck.querySelector('.val').textContent = '2^{2.585} ≈ 6 ✓';
+      tread.textContent = 'exponential equation';
+    } else if (p2){
+      const u = (t - 0.33) / 0.33;
+      logEqPath.setAttribute('stroke-dashoffset', 1 - Math.min(1, u / 0.6));
+      const show = u > 0.55;
+      line2.setAttribute('opacity', show ? 1 : 0);
+      hit2.setAttribute('opacity', show ? 1 : 0);
+      lab2.setAttribute('opacity', show ? 1 : 0);
+      rEq.querySelector('.lbl').textContent = 'equation';
+      rEq.querySelector('.val').textContent = 'log10 x + log10(x−3) = 1';
+      rMove.querySelector('.lbl').textContent = 'solve';
+      rMove.querySelector('.val').textContent = 'x = 5';
+      rCheck.querySelector('.lbl').textContent = 'check';
+      rCheck.querySelector('.val').textContent = 'x > 3 ✓ · x = −2 rejected';
+      tread.textContent = 'log equation + domain';
+    } else {
+      const u = (t - 0.66) / 0.34;
+      logPath.setAttribute('stroke-dashoffset', 1 - Math.min(1, u / 0.55));
+      const show = u > 0.42;
+      shade.setAttribute('opacity', show ? 0.09 : 0);
+      line3.setAttribute('opacity', show ? 1 : 0);
+      end3.setAttribute('opacity', show ? 1 : 0);
+      hit3.setAttribute('opacity', show ? 1 : 0);
+      lab3.setAttribute('opacity', show ? 1 : 0);
+      rEq.querySelector('.lbl').textContent = 'inequality';
+      rEq.querySelector('.val').textContent = 'log2 x < 3';
+      rMove.querySelector('.lbl').textContent = 'domain';
+      rMove.querySelector('.val').textContent = 'x > 0';
+      rCheck.querySelector('.lbl').textContent = 'solution';
+      rCheck.querySelector('.val').textContent = '(0, 8)';
+      tread.textContent = 'log inequality';
+    }
+  });
+})();
+
+buildQuestionSlide({
+  badge:'Example 18 · Barron’s §7.5', rightTag:'CED 2.13.A.1–A.2 · §7.5 Example', color:'var(--t4)',
+  prompt:'Solve $\\log_3 80+\\log_3 x=2+\\log_3(x^2-1)$.',
+  ans:'x=9',
+  note:'Combine: $\\log_3\\!\\left(\\dfrac{80x}{x^2-1}\\right)=2$, so $\\dfrac{80x}{x^2-1}=9$. Then $9x^2-80x-9=0$, giving $(9x+1)(x-9)=0$ and candidates $x=-\\frac19,9$. The domain needs $x>0$ and $x^2-1>0$, so only $x=9$ survives.',
+  why:'Barron’s §7.5 worked example; CED 2.13.A.1–A.2 requires examining candidates for extraneous solutions.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 18.1 · Exponential equation', rightTag:'CED 2.13.A.1–A.2 · Barron’s §7.5', color:'var(--t5)',
+  prompt:'Solve $2^{3x}=6$. Give the exact answer and an approximation to three decimal places.',
+  ans:'x=\\frac{\\log_2 6}{3}=\\frac{\\ln 6}{3\\ln 2}\\approx 0.862',
+  note:'Take a logarithm of both sides: $3x=\\log_2 6$ (or $3x\\ln2=\\ln6$). Divide by $3$. There is no domain restriction because $2^{3x}$ is always positive and $6>0$.',
+  why:'Barron’s §7.5 worked example $2^{3x}=6$; CED 2.13.A.1–A.2.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 18.2 · Log equation with a rejected root', rightTag:'CED 2.13.A.2 · Barron’s §7.5', color:'var(--t2)',
+  prompt:'Solve $\\log_6 x+\\log_6(x+1)=1$.',
+  ans:'x=2',
+  note:'Combine: $\\log_6[x(x+1)]=1\\Rightarrow x^2+x=6\\Rightarrow (x+3)(x-2)=0$. Candidates $x=-3$ and $x=2$. Reject $x=-3$ because $\\log_6(-3)$ is undefined; only $x=2$ is in the domain.',
+  why:'Similar to Barron’s §7.5 log-equation examples; CED 2.13.A.1–A.2.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 18.3 · Two inequalities', rightTag:'CED 2.13.A.1–A.2 · Barron’s §7.5', color:'var(--t3)',
+  prompt:'Solve each inequality. (a) $2^x>35$. (b) $\\log_2(2x+3)>\\log_2(3x)$.',
+  ans:'(a)\\ x>\\log_2 35\\approx 5.129;\\qquad (b)\\ 0<x<3',
+  note:'(a) $2^x=35$ gives $x=\\log_2 35\\approx5.129$; base $2>1$ keeps the direction, so $x>\\log_2 35$. (b) Domain: $2x+3>0$ and $3x>0$, so $x>0$. Compare arguments: $2x+3>3x\\Rightarrow x<3$. Intersect: $0<x<3$.',
+  why:'CED 2.13.A.1–A.2; Barron’s §7.5 exponential and logarithmic inequality examples.'
+});
+
+/* ==================== LECTURE 19 · 2.14 ==================== */
+makeDivider(
+  'var(--t3)',
+  'Lecture 19 · CED 2.14',
+  'Logarithmic context and data modelling',
+  'A logarithmic model grows quickly at first and then keeps increasing while flattening. Equal multiplicative changes in the input produce equal additive changes in the output.',
+  'CED 2.14 · Barron’s §7.6 · OpenStax §4.7–4.8',
+  {
+    w:460, h:320, xr:[0.4,4.6], yr:[0,7], xticks:[1,2,3,4], yticks:[2,4,6],
+    curves:[{ f:x => 2 * Math.log(x) + 3, from:0.55, to:4.4, color:'#5cd0b3', width:3 }],
+    pts:[
+      { x:1, y:3, label:'(1, 3)', dx:0, dy:-12 },
+      { x:2, y:4.4, label:'(2, 4.4)', dx:0, dy:-12 },
+      { x:3, y:5.2, label:'(3, 5.2)', dx:0, dy:-12 },
+      { x:4, y:5.8, label:'(4, 5.8)', dx:-8, dy:-12, anchor:'end' }
+    ]
+  }
+);
+
+(function(){
+  const sc = sceneSlide({
+    color:'var(--t3)', badge:'Explain 19 — Logarithmic Modelling', tag:'CED 2.14 · Barron’s §7.6',
+    title:'Rapid at first, then flattening — a proportional x gives an additive y',
+    lede:'$x=1,2,3,4$ · $y=3,4.4,5.2,5.8$'
+  });
+  const W = 680, H = 390, pad = { l:54, r:26, t:22, b:38 };
+  const x0 = 0, x1 = 5.2, y0 = 0, y1 = 8;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const svg = mkSvg('svg', { viewBox:`0 0 ${W} ${H}` });
+  const defs = mkSvg('defs', {});
+  const cp = mkSvg('clipPath', { id:'l19clip' });
+  cp.appendChild(mkSvg('rect', { x:pad.l - 2, y:pad.t - 2, width:pw + 4, height:ph + 4 }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mkSvg('g', { 'clip-path':'url(#l19clip)' });
+  [1,2,3,4].forEach(x => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  [2,4,6].forEach(y => g.appendChild(mkSvg('line', { stroke:'#ffffff0f', 'stroke-width':1, x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:pad.l, x2:pad.l + pw, y1:Y(0), y2:Y(0) }));
+  g.appendChild(mkSvg('line', { stroke:'#59616a', 'stroke-width':1.3, x1:X(0), x2:X(0), y1:pad.t, y2:pad.t + ph }));
+  const lnPath = mkSvg('path', { d:plotPath(x => Math.log(x), 0.15, 4.8, X, Y), fill:'none', stroke:'#767e87', 'stroke-width':2.4, 'stroke-dasharray':'5 4', pathLength:1, 'stroke-dashoffset':1 });
+  const shiftPath = mkSvg('path', { d:plotPath(x => Math.log(x) + 3, 0.15, 4.8, X, Y), fill:'none', stroke:'#58c4dd', 'stroke-width':3, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  const fitPath = mkSvg('path', { fill:'none', stroke:'#5cd0b3', 'stroke-width':3.3, 'stroke-linecap':'round', pathLength:1, 'stroke-dasharray':1, 'stroke-dashoffset':1 });
+  g.append(lnPath, shiftPath, fitPath);
+  const data = [[1,3],[2,4.4],[3,5.2],[4,5.8]];
+  const dots = data.map(d => {
+    const c = mkSvg('circle', { cx:X(d[0]), cy:Y(d[1]), r:6, fill:'#f4d345', stroke:'#0a0b0d', 'stroke-width':1.5, opacity:0 });
+    g.appendChild(c); return c;
+  });
+  const slideDot = mkSvg('circle', { r:6, fill:'#5cd0b3', stroke:'#0a0b0d', 'stroke-width':1.5, opacity:0 });
+  g.appendChild(slideDot);
+  svg.appendChild(g);
+  [1,2,3,4].forEach(v => { const t = mkSvg('text', { x:X(v), y:pad.t + ph + 20, 'text-anchor':'middle', fill:'#8b939c', 'font-size':14 }); t.textContent = v; svg.appendChild(t); });
+  [2,4,6].forEach(v => { const t = mkSvg('text', { x:pad.l - 10, y:Y(v) + 5, 'text-anchor':'end', fill:'#8b939c', 'font-size':14 }); t.textContent = v; svg.appendChild(t); });
+  svg.appendChild(svgText({ x:X(4.8), y:Y(1.6), 'text-anchor':'end', fill:'#767e87', 'font-size':14 }, 'ln x'));
+  svg.appendChild(svgText({ x:X(4.8), y:Y(4.2), 'text-anchor':'end', fill:'#58c4dd', 'font-size':14 }, 'ln x + 3'));
+  const fitLab = svgText({ x:X(4.8), y:Y(6.8), 'text-anchor':'end', fill:'#5cd0b3', 'font-size':15, opacity:0 }, 'y ≈ 2 ln x + 3');
+  svg.appendChild(fitLab);
+  const noteLab = svgText({ x:X(0.35), y:Y(7.4), fill:'#f4d345', 'font-size':15, opacity:0 }, 'doubling x adds 2 ln 2 ≈ 1.39');
+  svg.appendChild(noteLab);
+  sc.pwrap.appendChild(svg);
+
+  const tel = el('div', 'telemetry');
+  const rData = telRow('data', '4 points');
+  const rShift = telRow('shift k (from x = 1)', '—');
+  const rStretch = telRow('stretch a (from x = 2)', '—');
+  const rModel = telRow('model', '—');
+  tel.append(rData, rShift, rStretch, rModel);
+  const info = el('div', 'info-card'); info.style.borderLeftColor = 'var(--t3)';
+  fillCard(info, '<div class="ih">When a log model fits</div><p>Equal multiplicative changes in $x$ produce equal additive changes in $y$. The graph rises quickly at first, then keeps rising but flattens (concave down, unbounded) — the inverse of exponential growth. Build it from the shift of the real zero $(1,0)\\to(1,k)$ and one more point.</p>');
+  const box = el('div', 'limit-box');
+  box.innerHTML = '<div class="lbl">Construction</div>';
+  const eq = el('div', 'eq');
+  richLines(eq, ['$(1,3)$: $k=3$', '$a=1.4/\\ln 2\\approx 2.02$', 'model: $y\\approx 2\\ln x+3$']);
+  box.appendChild(eq);
+  sc.margin.append(tel, info, box);
+
+  const A = 1.4 / Math.log(2);
+  sceneCard(sc.s, sc.card, 14000, (t, tread) => {
+    const p1 = t < 0.30, p2 = t >= 0.30 && t < 0.60, p3 = t >= 0.60;
+    const u1 = Math.min(1, t / 0.30);
+    dots.forEach((c, i) => c.setAttribute('opacity', u1 > (i + 0.5) / 5 ? 1 : 0));
+    const dln = Math.min(1, t / 0.22);
+    lnPath.setAttribute('stroke-dashoffset', 1 - dln);
+    lnPath.setAttribute('opacity', p3 ? 0.35 : 1);
+    const dshift = Math.max(0, Math.min(1, (t - 0.30) / 0.20));
+    shiftPath.setAttribute('stroke-dashoffset', 1 - dshift);
+    shiftPath.setAttribute('opacity', p3 ? 0.28 : (t >= 0.30 ? 1 : 0));
+    if (p3){
+      const u = (t - 0.60) / 0.40;
+      const a = 1 + (A - 1) * Math.min(1, u / 0.38);
+      fitPath.setAttribute('d', plotPath(x => a * Math.log(x) + 3, 0.18, 4.9, X, Y));
+      fitPath.setAttribute('stroke-dashoffset', 1 - Math.min(1, u / 0.38));
+      fitPath.setAttribute('opacity', 1);
+      const showLab = u > 0.38;
+      fitLab.setAttribute('opacity', showLab ? 1 : 0);
+      noteLab.setAttribute('opacity', showLab ? 1 : 0);
+      slideDot.setAttribute('opacity', showLab ? 1 : 0);
+      const xp = 1.0 + 3.2 * Math.max(0, Math.min(1, (u - 0.38) / 0.62));
+      slideDot.setAttribute('cx', X(xp));
+      slideDot.setAttribute('cy', Y(Math.min(8, A * Math.log(xp) + 3)));
+      rShift.querySelector('.val').textContent = '3';
+      rStretch.querySelector('.val').textContent = '1.4 / ln 2 ≈ 2.02';
+      rModel.querySelector('.val').textContent = 'y ≈ 2 ln x + 3';
+      tread.textContent = 'fit: y = 2 ln x + 3';
+    } else if (p2){
+      fitPath.setAttribute('opacity', 0);
+      fitLab.setAttribute('opacity', 0);
+      noteLab.setAttribute('opacity', 0);
+      slideDot.setAttribute('opacity', 0);
+      rShift.querySelector('.val').textContent = '3  (ln 1 + 3 = 3)';
+      rStretch.querySelector('.val').textContent = '—';
+      rModel.querySelector('.val').textContent = 'y = ln x + 3';
+      tread.textContent = 'shift up 3';
+    } else {
+      shiftPath.setAttribute('opacity', 0);
+      fitPath.setAttribute('opacity', 0);
+      fitLab.setAttribute('opacity', 0);
+      noteLab.setAttribute('opacity', 0);
+      slideDot.setAttribute('opacity', 0);
+      rShift.querySelector('.val').textContent = '—';
+      rStretch.querySelector('.val').textContent = '—';
+      rModel.querySelector('.val').textContent = 'parent ln x';
+      tread.textContent = 'plot the points';
+    }
+  });
+})();
+
+buildQuestionSlide({
+  badge:'Example 19 · Barron’s §7.6', rightTag:'CED 2.14.A.1–A.2 · Table 7.10', color:'var(--t4)',
+  prompt:'The table relates earthquake magnitude $x$ to ground motion $y$. Model the data with (a) an exponential function and (b) a logarithmic function.',
+  table:{ head:['Magnitude $x$','3','4','5','6'], rows:[['Ground motion $y$','1,000','10,000','100,000','1,000,000']] },
+  ans:'(a)\\ y=10^x;\\qquad (b)\\ x=\\log y',
+  note:'The $y$-values are powers of $10$: $1{,}000=10^3$, and each step of $1$ in magnitude multiplies ground motion by $10$, so $y=10^x$. Solving the same relation for $x$ gives the logarithmic model $x=\\log y$ (common log, base $10$).',
+  why:'Barron’s §7.6, first worked example (Table 7.10); CED 2.14.A.1–A.2.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 19.1 · Construct from a table', rightTag:'CED 2.14.A.1–A.2 · Barron’s §7.6', color:'var(--t3)',
+  prompt:'A logarithmic model has the form $y=a\\log_2 x+k$. The table gives $x=1,2,4,8$ and $y=5,8,11,14$. (a) Explain why a logarithmic model fits. (b) Find $a$ and $k$. (c) Predict $y$ when $x=16$.',
+  ans:'y=3\\log_2 x+5;\\qquad y(16)=17',
+  note:'Each time $x$ doubles, $y$ rises by $3$: $8-5=11-8=14-11=3$. Equal multiplicative input changes producing equal additive output changes is the logarithmic pattern, so $a=3$. Since $y(1)=5$ and $\\log_2 1=0$, $k=5$. Then $y(16)=3\\log_2 16+5=3(4)+5=17$.',
+  why:'CED 2.14.A.1–A.2; similar to Barron’s §7.6 two-point construction.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 19.2 · Interpolation vs extrapolation', rightTag:'CED 2.14.A.4–A.6 · Barron’s §7.6', color:'var(--t1)',
+  prompt:'A logarithmic regression for data on $0.5\\le x\\le 3.8$ gives $y=3.075+3.904\\ln x$. Evaluate $y(3)$ and $y(5)$, and classify each as interpolation or extrapolation.',
+  ans:'y(3)\\approx 7.364\\ \\text{(interpolation)},\\qquad y(5)\\approx 9.358\\ \\text{(extrapolation)}',
+  note:'$3$ lies inside the data domain $[0.5,3.8]$, so $y(3)$ is interpolation and is considered reasonable. $5$ lies outside the data domain, so $y(5)$ is extrapolation — the formula gives a number, but the data does not support trusting it.',
+  why:'Barron’s §7.6 regression example (Table 7.12 and Figure 7.18); CED 2.14.A.4–A.6.'
+});
+
+buildQuestionSlide({
+  badge:'Practice 19.3 · Multiplicative input, additive output', rightTag:'CED 2.14.A.1–A.2', color:'var(--t2)',
+  prompt:'A data set shows that each doubling of $x$ adds $4.5$ to $y$, and $y=6$ when $x=2$. (a) Is the data better modelled by an exponential or a logarithmic function? (b) Find a model $y=a\\log_2 x+k$. (c) Evaluate $y(8)$.',
+  ans:'\\text{logarithmic};\\qquad y=4.5\\log_2 x+1.5;\\qquad y(8)=15',
+  note:'Output adds a constant when input multiplies by $2$, so the model is logarithmic with $a=4.5$. Use $y(2)=6$: $4.5\\log_2 2+k=6\\Rightarrow 4.5+k=6\\Rightarrow k=1.5$. Then $y(8)=4.5\\log_2 8+1.5=4.5(3)+1.5=15$.',
+  why:'CED 2.14.A.1–A.2; compare OpenStax §4.7–4.8 logarithmic modelling items.'
+});
+
+/* ==================== CLOSING ==================== */
+(function(){
+  const s = baseSlide(''); s._col = '#5cd0b3';
+  addChrome(s, 'var(--t1)', 'Closing — Lectures 16–19', 'Homework · self-mark before next Tuesday');
+  const wrap = el('div', 'close-wrap');
+  const quote = el('div', 'close-quote in'); quote.style.setProperty('--d', .06);
+  quote.append(rich('A logarithm is an exponent, its graph is the exponential reflected, its laws are exponent bookkeeping — and its models turn repeated multiplication into equal additions.'));
+  const hw = el('div', 'hw-grid in'); hw.style.setProperty('--d', .2);
+  const items = [
+    ['Lecture 16 · 2.9–2.10', 'Inverse of exponential', 'OpenStax §4.3 exercises; Barron’s §7.1–7.2 and selected Ch. 7 MC. Write-out: $\\log_2 32$ in words three ways.'],
+    ['Lecture 17 · 2.11–2.12', 'Log graphs and laws', 'OpenStax §4.4–4.5 exercises; Barron’s §7.3–7.4 and selected Ch. 7 MC.'],
+    ['Lecture 18 · 2.13', 'Equations and inequalities', 'OpenStax §4.6, eight to ten equation items; Barron’s §7.5 (primary for inequalities and domain checks) and selected Ch. 7 MC. Require the check step every time.'],
+    ['Lecture 19 · 2.14', 'Log context and models', 'Barron’s §7.6 and selected Ch. 7 MC; OpenStax §4.7–4.8 selected log-modelling items (skip logistic growth). Write-out: when data calls for a logarithmic model rather than exponential.']
+  ];
+  items.forEach((it, i) => {
+    const c = el('div', 'hw-card');
+    c.style.borderTopColor = ['var(--t2)', 'var(--t1)', 'var(--t5)', 'var(--t3)'][i];
+    c.append(el('div', 'hwt', it[0]), el('h4', '', it[1]));
+    const p = el('p'); p.append(rich(it[2])); c.appendChild(p); hw.appendChild(c);
+  });
+  const foot = el('div', 'close-foot in'); foot.style.setProperty('--d', .34);
+  foot.innerHTML = 'Self-mark before next Tuesday. Each lecture opens with an 8-minute check (no notes) — <b>80%+</b> banks the topic. Next: Lecture 20 — semi-log plots (<b>2.15</b>).';
+  wrap.append(quote, hw, foot);
+  s.appendChild(wrap);
+})();
+
+
+/* ==================== SHARED FOOTER RAIL + NAVIGATION ==================== */
+slides.forEach(s => s.querySelectorAll('.lbl').forEach(n => {
+  const txt = n.textContent;
+  if (txt.includes('$')){ n.textContent = ''; n.append(rich(txt)); }
+}));
+const CLUSTER_STARTS = new Set();
+slides.forEach((s, idx) => {
+  if (s._cluster) CLUSTER_STARTS.add(idx);
+});
+slides.forEach((s, idx) => {
+  const foot = el('div', 'foot');
+  const rail = el('div', 'rail');
+  slides.forEach((_, k) => {
+    const btn = el('button'); btn.type = 'button';
+    btn.title = 'Slide ' + (k + 1);
+    if (CLUSTER_STARTS.has(k)) btn.style.marginLeft = '9px';
+    btn.addEventListener('click', () => show(k));
+    const tick = el('i');
+    tick.style.background = slides[k]._col || '#58c4dd';
+    tick.className = k < idx ? 'past' : k === idx ? 'now' : '';
+    tick.style.opacity = k > idx ? 0.3 : 1;
+    btn.appendChild(tick);
+    rail.appendChild(btn);
+  });
+  const right = el('div', 'foot-right');
+  const hint = el('div', 'reveal-hint');
+  if (s.classList.contains('q')) hint.innerHTML = 'press <kbd class="kbd">A</kbd> to reveal';
+  else if (s._toggle) hint.innerHTML = '<kbd class="kbd">Space</kbd> play / pause';
+  else hint.innerHTML = '<kbd class="kbd">→</kbd> next';
+  const counter = el('div', 'counter', (idx + 1) + ' / ' + slides.length);
+  right.append(hint, counter);
+  foot.append(rail, right);
+  s.appendChild(foot);
+});
+
+const STORAGE_KEY = 'ap_precalc_lecture_16_19_slide';
+let cur = -1;
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0){
+    const prevSlide = slides[cur];
+    if (prevSlide._leave) prevSlide._leave();
+    prevSlide.classList.remove('on');
+  }
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;
+  s.classList.add('on');
+  if (s._enter) s._enter();
+  try { localStorage.setItem(STORAGE_KEY, String(i)); } catch(e){}
+}
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  if (s.classList.contains('q')) s.classList.add('revealed');
+}
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === ' '){
+    e.preventDefault();
+    const s = slides[cur];
+    if (s && s._toggle) s._toggle();
+    else next();
+  }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+  else if (k === 'End'){ show(slides.length - 1); }
+});
+let tx = null;
+stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+stage.addEventListener('touchend', e => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, { passive:true });
+
+const h0 = location.hash.slice(1);
+let startIdx = 0;
+if (h0){
+  startIdx = Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1);
+} else {
+  try {
+    const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+    if (!isNaN(saved) && saved >= 0 && saved < slides.length) startIdx = saved;
+  } catch(e){}
+}
+show(startIdx);
+if (/r$/i.test(h0) || /r/i.test(h0.replace(/t=[\d.]+/i, ''))) reveal();
+const tm = /t=([\d.]+)/i.exec(h0);
+if (tm && slides[startIdx]._seek) slides[startIdx]._seek(parseFloat(tm[1]));
+</script>
+</body>
+</html>

@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Precalculus — Trigonometry Practice (Correll)</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:'CM';src:url('vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:block}
+
+:root{
+  --bg:#0a0b0d; --ink:#ececec; --dim:#9aa3ad; --faint:#767e87;
+  --t1:#5cd0b3; --t2:#58c4dd; --t3:#f4d345; --t4:#b07fd0; --t5:#fc6255;
+  --ok:#83c167;
+  --ease:cubic-bezier(.16,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'CM',Georgia,serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;top:50%;left:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--k,1));
+  background:var(--bg);overflow:hidden;transform-origin:center center}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 40%,#000000cc 100%)}
+
+.slide{position:absolute;inset:0;padding:64px 76px;display:none;flex-direction:column;z-index:2}
+.slide.on{display:flex}
+
+/* ---------- motion vocabulary ---------- */
+.in{opacity:0;animation:in .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes in{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.wipe{clip-path:inset(-14% 100% -14% 0);animation:wipe .62s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes wipe{to{clip-path:inset(-14% -2% -14% 0)}}
+.rule{transform:scaleX(0);transform-origin:left center;animation:rule .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+@keyframes rule{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- chrome ---------- */
+.chrome{position:absolute;inset:56px 76px auto;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.chip{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.qnum{font-size:16px;letter-spacing:.1em;color:var(--faint);font-variant-numeric:tabular-nums}
+.qnum b{color:var(--ink);font-weight:400}
+
+.foot{position:absolute;left:76px;right:76px;bottom:36px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.rail{display:flex;align-items:flex-end;gap:3px;height:22px}
+.rail button{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;height:22px}
+.rail button:focus{outline:none}
+.rail button:focus-visible i{box-shadow:0 0 0 2px #ececec}
+.rail button:hover i{height:10px}
+.rail i{display:block;background:#2f353b;width:8px;height:3px;border-radius:2px;transition:height .35s var(--ease),box-shadow .35s}
+.rail i.past{height:6px}
+.rail i.now{height:10px;box-shadow:0 0 12px -1px currentColor}
+.counter{font-size:16px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- title ---------- */
+.title-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;height:100%}
+.eyebrow{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);margin-bottom:26px}
+h1{font-weight:400;font-size:66px;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--t3)}
+.sub{margin-top:28px;font-size:24px;line-height:1.5;color:var(--dim);max-width:520px}
+.hint{margin-top:38px;font-size:17px;color:var(--faint)}
+.hint kbd{font-family:'CM',serif;border:1px solid #3a4149;border-radius:4px;padding:1px 7px;color:var(--dim);font-size:16px}
+
+svg .axis{stroke:#59616a;stroke-width:1.4;fill:none}
+svg .tread{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:140;stroke-dashoffset:140;animation:draw .55s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1s)}
+svg text{font-family:'CM',Georgia,serif;font-size:11px;fill:#8b939c;letter-spacing:.06em}
+svg text.t{font-size:12px;letter-spacing:0}
+
+/* ---------- how it works ---------- */
+.slide.on.hiw{display:grid;grid-template-columns:1fr 340px;gap:64px;align-items:center;height:100%}
+.hiw h2{font-weight:400;font-size:40px;margin-bottom:34px}
+.rule-list>div{display:flex;gap:18px;align-items:baseline;padding:15px 0;border-top:1px solid #22282e}
+.rule-list>div:last-child{border-bottom:1px solid #22282e}
+.rule-list p{font-size:23px;line-height:1.45;color:#cfd6dd}
+.rule-list b{font-weight:400;color:#fff}
+.rule-list i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-4px)}
+.count{text-align:left}
+.count .big{font-size:74px;line-height:1;color:var(--t3)}
+.count .big span{font-size:26px;color:var(--dim);display:block;margin-top:14px;letter-spacing:.02em}
+.count .fine{font-size:18px;line-height:1.5;color:var(--dim);margin-top:26px;max-width:300px}
+
+/* ---------- tier card ---------- */
+.tier-wrap{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;height:100%}
+.tiercard .kicker{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:12px}
+.tiercard .kicker i{width:10px;height:10px;border-radius:50%}
+.tiercard h2{font-weight:400;font-size:56px;margin:20px 0 0;letter-spacing:-.01em}
+.tiercard .line{height:2px;width:180px;margin:30px 0 26px}
+.tiercard .what{font-size:23px;line-height:1.5;color:var(--dim);max-width:640px}
+.tiercard .topics{font-size:18px;color:var(--faint);margin-top:26px;line-height:1.6}
+.tier-wrap .ladder{opacity:.95}
+
+/* ---------- question ---------- */
+.q{padding:88px 76px 34px;flex-direction:column}
+.q .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.prompt{font-size:27px;line-height:1.42;color:#cfd6dd;max-width:1000px}
+.math{margin-top:20px;font-size:46px;line-height:1.3}
+.math .katex-display{margin:0;text-align:left}
+.math .katex-display>.katex{text-align:left}
+.math .katex-display{margin:0}
+.answer-block{margin-top:26px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.ans-rule{width:64px;height:2px;opacity:.28;transition:opacity .4s var(--ease)}
+.slide.revealed .ans-rule{opacity:1}
+.answer{display:flex;align-items:baseline;gap:16px;opacity:0}
+.answer .lead{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);flex:none;transform:translateY(-2px)}
+.answer .val{font-size:38px;color:#fff}
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:4px;opacity:0}
+.slide.revealed .steps{animation:in .6s var(--ease) forwards;animation-delay:.46s}
+.wstep{display:flex;gap:14px;align-items:baseline;font-size:18px;line-height:1.4;color:#c3cbd3;max-width:1090px}
+.wstep .n{flex:none;width:16px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transform:translateY(-1px)}
+.wstep .tx .katex{font-size:1.04em}
+.src{font-size:13px;color:var(--faint);letter-spacing:.02em;white-space:nowrap;line-height:1.3}
+.answer .val .katex{font-size:1em}
+.note{font-size:19px;line-height:1.45;color:var(--dim);max-width:940px;opacity:0;padding-left:1px}
+.note b{font-weight:400;color:#c3cbd3}
+
+/* ---------- figures, tables, rubric ---------- */
+.q .qgrid{display:grid;grid-template-columns:1.16fr .84fr;gap:44px;align-items:center}
+.q .qgrid.solo{grid-template-columns:1fr}
+.q .fig{border-left:1px solid #22282e;padding-left:30px}
+.q .qgrid.solo .fig{border-left:0;padding-left:0;max-width:720px;margin:8px auto 0}
+.q .fig svg{display:block;width:100%;height:auto}
+.fig .ax{stroke:#4a5158;stroke-width:1.2;fill:none}
+.fig .grid{stroke:#ffffff0f;stroke-width:1}
+.fig .cv{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .dash{stroke:#5a626b;stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+.fig .pt{fill:#f4d345;stroke:#0a0b0d;stroke-width:1.4}
+.fig .pt.open{fill:#0a0b0d;stroke:#f4d345;stroke-width:2}
+.fig text{font-family:'CM',Georgia,serif;font-size:14px;fill:#8b939c}
+.fig text.tk{font-size:13px}
+.fig text.lb{font-size:15px;fill:#cfd6dd}
+.dtable{border-collapse:collapse;margin:0 auto;font-size:23px;font-variant-numeric:tabular-nums}
+.dtable th,.dtable td{padding:7px 14px;text-align:center;border-bottom:1px solid #22282e;color:#cfd6dd;font-weight:400}
+.dtable th{color:var(--faint);font-size:16px;letter-spacing:.08em}
+.dtable.sm{font-size:15px}
+.dtable.sm th,.dtable.sm td{padding:5px 6px}
+.dtable.sm td:first-child,.dtable.sm th:first-child{padding-right:10px}
+.dtable td:first-child,.dtable th:first-child{text-align:right;padding-right:20px}
+.q.wide .answer-block{margin-top:18px}
+.q.wide .wstep{font-size:17px}
+.q.wide .note{font-size:18px}
+.q .answer.long .val{font-size:30px}
+.reveal-hint{font-size:16px;color:var(--faint);transition:opacity .3s}
+.foot-right{display:flex;align-items:center;gap:20px;flex:none}
+.slide.revealed .reveal-hint{opacity:0}
+.slide.revealed .answer.ready{animation:ansIn .5s var(--ease) forwards;animation-delay:.05s}
+@keyframes ansIn{from{opacity:0;clip-path:inset(-14% 100% -14% 0)}to{opacity:1;clip-path:inset(-14% -2% -14% 0)}}
+.slide.revealed .note.ready{animation:in .6s var(--ease) forwards;animation-delay:.34s}
+.slide.revealed .val .katex{opacity:1}
+
+/* ---------- scorecard ---------- */
+.score{justify-content:center}
+.score h2{font-weight:400;font-size:44px;margin-bottom:8px}
+.score .lede{font-size:20px;color:var(--dim);margin-bottom:30px}
+.rows>div{display:grid;grid-template-columns:26px 210px 1fr;gap:20px;align-items:baseline;padding:12px 0;border-top:1px solid #22282e}
+.rows>div:last-child{border-bottom:1px solid #22282e}
+.rows i{width:9px;height:9px;border-radius:50%;transform:translateY(-3px)}
+.rows .name{font-size:20px;color:#e6ebef}
+.rows .next{font-size:19px;color:var(--dim);line-height:1.4}
+.close{font-size:20px;color:#cfd6dd;margin-top:26px}
+
+@media (prefers-reduced-motion:reduce){
+  .in,.wipe,.rule{opacity:1;animation:none;clip-path:none;transform:none}
+  svg .tread{stroke-dashoffset:0;animation:none}
+  .slide.revealed .answer.ready,.slide.revealed .note.ready{opacity:1;animation:none;clip-path:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+/* ---------------- content ---------------- */
+const TIERS = [
+  {
+    n:1,
+    color:"var(--t1)",
+    short:"Triangles",
+    name:"Right triangles and their ratios",
+    what:"Every ratio here comes from a right triangle: opposite over hypotenuse, an inverse function that recovers the angle, and an application that names the sides in words.",
+    topics:"Correll 6.1–6.3, 7.5, 10.1 · right-triangle definitions, inverse trig in triangles, elevation, area and perimeter applications"
+  },
+  {
+    n:2,
+    color:"var(--t2)",
+    short:"Radians & graphs",
+    name:"Radians, graphs and motion",
+    what:"Arc length and angular speed are radian questions first. Then read amplitude, period and phase shift off a transformed sinusoid, and use the same four numbers to describe a mass on a spring.",
+    topics:"Correll 7.1, 8.2–8.4 · radian measure, sectors, angular and linear speed, sinusoidal transformations, simple harmonic motion"
+  },
+  {
+    n:3,
+    color:"var(--t3)",
+    short:"Identities",
+    name:"Identities and reciprocal graphs",
+    what:"Write everything in sine and cosine, factor, and let the Pythagorean identity do the work. The same set tests sum, difference and double-angle formulas and the asymptotes of tan and sec.",
+    topics:"Correll 6.4, 7.4, 8.5, 9.1–9.3 · simplifying and proving identities, addition and double-angle formulas, product-to-sum, tangent and reciprocal graphs"
+  },
+  {
+    n:4,
+    color:"var(--t4)",
+    short:"Equations",
+    name:"Equations and inverse trig",
+    what:"Isolate the trig function, find every angle its period allows, and reject anything the interval excludes. The inverse questions turn on the restricted ranges, not on a calculator.",
+    topics:"Correll 9.4–9.5 · general solutions, multiple-angle equations, quadratic equations in one trig function, arcsin, arccos, arctan"
+  },
+  {
+    n:5,
+    color:"var(--t5)",
+    short:"Laws & vectors",
+    name:"Laws, vectors and parametrics",
+    what:"Two angles and a side, two sides and an included angle, or the ambiguous case: the law of sines and cosines decides which. Vectors add components and dot products; parametric equations replace t with the curve.",
+    topics:"Correll 10.2–10.5 · law of sines and cosines, ambiguous case, vector components and dot product, parametric equations"
+  }
+];
+
+const QS = [
+  {
+    t:1,
+    prompt:"In right triangle $ABC$, $\\angle C=90^\\circ$, $AC=3$, and $BC=2$. Find $\\cos A$, $\\sin A$, and $\\tan A$.",
+    math:"\\cos A=\\ ?\\qquad \\sin A=\\ ?\\qquad \\tan A=\\ ?",
+    ans:"\\cos A=\\tfrac{3\\sqrt{13}}{13},\\quad \\sin A=\\tfrac{2\\sqrt{13}}{13},\\quad \\tan A=\\tfrac23",
+    work:["The hypotenuse is not given: $AB=\\sqrt{3^2+2^2}=\\sqrt{13}$.","For angle $A$, side $AC=3$ is adjacent and $BC=2$ is opposite.","$\\cos A=\\dfrac{3}{\\sqrt{13}}$ and $\\sin A=\\dfrac{2}{\\sqrt{13}}$; rationalising gives the first two answers.","$\\tan A=\\dfrac{\\text{opposite}}{\\text{adjacent}}=\\dfrac{2}{3}$."],
+    note:"$\\sqrt{13}$ belongs on the hypotenuse, not on a leg. The tangent uses the two legs directly, so no radical survives.",
+    src:"Correll §6.1 Ex. 5"
+  },
+  {
+    t:1,
+    prompt:"An $18$-ft ladder leans against a building and makes a $60^\\circ$ angle with the ground. How high does it reach, and how far is its foot from the wall?",
+    math:"h=\\ ?\\qquad d=\\ ?",
+    ans:"h=9\\sqrt3\\approx15.59\\ \\text{ft},\\quad d=9\\ \\text{ft}",
+    work:["The ladder is the hypotenuse of a right triangle; the wall height is opposite the $60^\\circ$ angle.","$h=18\\sin60^\\circ=18\\cdot\\frac{\\sqrt3}{2}=9\\sqrt3\\approx15.59$ ft.","The distance along the ground is adjacent: $d=18\\cos60^\\circ=18\\cdot\\frac12=9$ ft."],
+    note:"Choose sine for the side opposite the given angle and cosine for the side adjacent. Swapping them gives $9$ and $15.59$ in the wrong places.",
+    src:"Correll §10.1 Ex. 7"
+  },
+  {
+    t:1,
+    prompt:"From a point level with and $1000$ ft from the base of the Washington Monument, the angle of elevation to the top is $29.05^\\circ$. Find the height to the nearest half foot.",
+    math:"h=1000\\tan(29.05^\\circ)",
+    ans:"555.5\\ \\text{ft}",
+    work:["The horizontal distance is adjacent to the angle; the monument is opposite.","$\\tan(29.05^\\circ)=\\dfrac{h}{1000}$, so $h=1000\\tan(29.05^\\circ)\\approx555.45$ ft.","Rounded to the nearest half foot: $555.5$ ft."],
+    note:"The $1000$ ft is the adjacent side, not the hypotenuse. Using $\\sin$ instead of $\\tan$ treats it as the line of sight and understates the height.",
+    src:"Correll §10.1 Ex. 8"
+  },
+  {
+    t:1,
+    prompt:"To measure the distance $AB$ across a lake, a surveyor uses a right triangle with $AC=400$ m, $\\angle C=90^\\circ$, and $\\angle CAB=40^\\circ$. Find $AB$ to the nearest metre.",
+    math:"AB=\\frac{400}{\\cos 40^\\circ}",
+    ans:"522\\ \\text{m}",
+    work:["$AC$ is the leg adjacent to the $40^\\circ$ angle and $AB$ is the hypotenuse.","$\\cos40^\\circ=\\dfrac{400}{AB}$, so $AB=\\dfrac{400}{\\cos40^\\circ}$.","$AB\\approx522.16$ m, which rounds to $522$ m."],
+    note:"Solving for the hypotenuse means dividing by $\\cos40^\\circ$, not multiplying. The result must be longer than the $400$ m leg, which is a quick check.",
+    src:"Correll §10.1 Ex. 12"
+  },
+  {
+    t:1,
+    prompt:"A flat lot is a right triangle with one acute angle $41.4^\\circ$ and hypotenuse $58.5$ m. Find the length of fencing needed around the perimeter, to one decimal place.",
+    math:"P=58.5+58.5\\sin41.4^\\circ+58.5\\cos41.4^\\circ",
+    ans:"141.1\\ \\text{m}",
+    work:["The two legs are $58.5\\sin41.4^\\circ$ and $58.5\\cos41.4^\\circ$.","Numerically the legs are about $38.69$ m and $43.88$ m.","Add all three sides: $58.5+38.69+43.88\\approx141.07$ m, or $141.1$ m to one decimal place."],
+    note:"The hypotenuse is a side of the lot, so it goes into the perimeter too. A fence around only the two legs is missing $58.5$ m.",
+    src:"Correll §10.1 Ex. 13"
+  },
+  {
+    t:1,
+    prompt:"A roof rafter is $43.0$ ft long and makes a $39.4^\\circ$ angle with the horizontal. Find the rise $h$ and the area of the triangular gable, both to one decimal place.",
+    math:"h=43\\sin39.4^\\circ,\\qquad A_{\\text{gable}}=\\ ?",
+    ans:"h\\approx27.3\\ \\text{ft},\\quad A\\approx906.9\\ \\text{ft}^2",
+    work:["The rise is the opposite side of the rafter triangle: $h=43\\sin39.4^\\circ\\approx27.29$ ft.","The gable's base is twice the horizontal run: $b=2(43\\cos39.4^\\circ)\\approx66.44$ ft.","Area $=\\tfrac12 bh=\\tfrac12(66.44)(27.29)\\approx906.9$ ft$^2$."],
+    note:"The base is twice $43\\cos39.4^\\circ$ only if both rafters are the same length and angle — the symmetric gable in the figure. One half-span is not the whole base.",
+    src:"Correll §10.1 Ex. 15"
+  },
+  {
+    t:1,
+    prompt:"Find the area of a triangle with sides $6$ cm and $4$ cm meeting at a $70^\\circ$ angle. Round to two decimal places.",
+    math:"A=\\tfrac12 ab\\sin C",
+    ans:"11.28\\ \\text{cm}^2",
+    work:["Two sides and the included angle are given, so the area formula is $A=\\tfrac12 ab\\sin C$.","Substitute $a=6$, $b=4$, $C=70^\\circ$: $A=\\tfrac12(6)(4)\\sin70^\\circ=12\\sin70^\\circ$.","$A\\approx11.2763$, so $11.28$ cm$^2$."],
+    note:"The angle must lie between the two given sides. Using $\\cos$ instead of $\\sin$ computes a projection, not an area, and gives a value outside the possible range.",
+    src:"Correll §10.1 Ex. 18"
+  },
+  {
+    t:1,
+    prompt:"When Earth and Mercury line up so that $\\angle EMS=90^\\circ$, the angle at Earth is $\\angle SEM=21.16^\\circ$. If Earth is $93$ million miles from the Sun, estimate the distance from Mercury to the Sun to the nearest million miles.",
+    math:"MS=93\\sin(21.16^\\circ)\\ \\text{million mi}",
+    ans:"34\\ \\text{million miles}",
+    work:["In right triangle $EMS$, the hypotenuse is $ES=93$ million miles.","$MS$ is opposite the $21.16^\\circ$ angle, so $MS=93\\sin(21.16^\\circ)$.","$MS\\approx33.57$ million miles, which rounds to $34$ million miles."],
+    note:"The right angle at $M$ makes $ES$ the hypotenuse. Treating $MS$ as adjacent and using cosine puts the answer at about $87$ million miles, larger than the hypotenuse.",
+    src:"Correll §10.1 Ex. 11"
+  },
+  {
+    t:1,
+    prompt:"In a right triangle the side opposite $\\theta$ is $5$ and the hypotenuse is $13$. Use an inverse trigonometric function to find $\\theta$ in degrees, to one decimal place.",
+    math:"\\theta=\\sin^{-1}\\!\\left(\\frac{5}{13}\\right)",
+    ans:"\\theta\\approx22.6^\\circ",
+    work:["With opposite $5$ and hypotenuse $13$, $\\sin\\theta=\\frac{5}{13}$.","$\\theta=\\sin^{-1}(5/13)\\approx22.6199^\\circ$.","Check with cosine: the adjacent leg is $12$, and $\\cos^{-1}(12/13)$ gives the same angle; $\\tan^{-1}(5/12)$ does too."],
+    note:"The inverse sine returns an acute angle because the triangle is a right triangle. Rounding $\\frac{5}{13}$ to $0.38$ before taking the inverse gives a slightly different last digit.",
+    src:"Correll §10.1 Ex. 9"
+  },
+  {
+    t:1,
+    prompt:"An isosceles triangle has sides $AC=BC=8$ and base $AB=4$. Find all three angles in radians (two decimals) and degrees (one decimal).",
+    math:"AC=BC=8,\\qquad AB=4",
+    ans:"A=B\\approx1.32\\ \\text{rad}=75.5^\\circ,\\quad C\\approx0.51\\ \\text{rad}=29.0^\\circ",
+    work:["Drop the altitude from $C$ to $AB$. It bisects the base, so each half is $2$.","In the right triangle, $\\cos A=\\frac{2}{8}=\\frac14$, so $A=\\cos^{-1}(0.25)\\approx1.318$ rad $\\approx75.5^\\circ$.","The base angles are equal: $B=A\\approx75.5^\\circ$.","$C=\\pi-2A\\approx0.505$ rad $\\approx29.0^\\circ$."],
+    note:"The altitude splits the $4$ base into two $2$'s. Using $4$ as the adjacent side doubles the cosine and produces an impossible angle for this triangle.",
+    src:"Correll §10.1 Ex. 10"
+  },
+  {
+    t:2,
+    prompt:"A sector of a circle of radius $1$ cm has area $\\frac{\\pi}{5}$ cm$^2$. Find the radian measure of its central angle.",
+    math:"A=\\tfrac12 r^2\\theta,\\qquad r=1,\\quad A=\\frac{\\pi}{5}",
+    ans:"\\theta=\\frac{2\\pi}{5}\\ \\text{rad}",
+    work:["Start with $A=\\tfrac12 r^2\\theta$.","Substitute $A=\\frac{\\pi}{5}$ and $r=1$: $\\frac{\\pi}{5}=\\frac12\\theta$.","Multiply by $2$: $\\theta=\\frac{2\\pi}{5}$ radians."],
+    note:"The formula is already in radians, so no degree conversion appears. A common slip is multiplying by $\\pi/180$ out of habit.",
+    src:"Correll §7.1 Ex. 25"
+  },
+  {
+    t:2,
+    prompt:"A sector has radius $5$ in. and central angle $30^\\circ$. Find its perimeter and area, to two decimal places.",
+    math:"r=5\\ \\text{in.},\\qquad \\theta=30^\\circ=\\frac{\\pi}{6}",
+    ans:"P\\approx12.62\\ \\text{in.},\\quad A\\approx6.54\\ \\text{in.}^2",
+    work:["Convert the angle first: $30^\\circ\\cdot\\frac{\\pi}{180^\\circ}=\\frac{\\pi}{6}$.","Arc length $s=r\\theta=5\\cdot\\frac{\\pi}{6}=\\frac{5\\pi}{6}\\approx2.62$ in.","Perimeter includes the two radii: $P=2r+s=10+\\frac{5\\pi}{6}\\approx12.62$ in.","Area $=\\tfrac12 r^2\\theta=\\tfrac12(25)\\frac{\\pi}{6}=\\frac{25\\pi}{12}\\approx6.54$ in$^2$."],
+    note:"Perimeter is arc plus two radii, not just the arc. The area formula uses the radian angle; keeping $30$ gives a value off by a factor of $180/\\pi$.",
+    src:"Correll §7.1 Ex. 27"
+  },
+  {
+    t:2,
+    prompt:"A wheel of radius $45$ cm turns at $500$ rpm. Find its angular speed in rad/s and the linear speed of a point on the rim and halfway to the centre, in cm/s.",
+    math:"r=45\\ \\text{cm},\\qquad 500\\ \\text{rpm}",
+    ans:"\\omega=\\tfrac{50\\pi}{3}\\ \\text{rad/s},\\quad v_{\\text{rim}}=750\\pi,\\quad v_{\\text{half}}=375\\pi\\ \\text{cm/s}",
+    work:["Convert the rotation rate: $500\\ \\text{rev/min}\\cdot\\frac{2\\pi\\ \\text{rad}}{1\\ \\text{rev}}\\cdot\\frac{1\\ \\text{min}}{60\\ \\text{s}}=\\frac{50\\pi}{3}\\approx52.36$ rad/s.","At the rim, $v=r\\omega=45\\cdot\\frac{50\\pi}{3}=750\\pi\\approx2356.19$ cm/s.","Halfway out, the radius is $22.5$ cm, so $v=22.5\\cdot\\frac{50\\pi}{3}=375\\pi\\approx1178.10$ cm/s.","The two linear speeds are in the ratio $2:1$ because the angular speed is the same."],
+    note:"$v=r\\omega$ needs $\\omega$ in radians per second. Left in rpm, the rim speed comes out too small by a factor of $2\\pi\\cdot60$.",
+    src:"Correll §7.1 Ex. 33"
+  },
+  {
+    t:2,
+    prompt:"A belt drives two wheels of radii $6$ cm and $10$ cm. The larger wheel turns at $100$ rpm. Find the smaller wheel's angular speed in rad/min and in rpm.",
+    math:"r=6\\ \\text{cm},\\quad R=10\\ \\text{cm},\\quad \\omega_R=100\\ \\text{rpm}",
+    ans:"\\omega_r=\\tfrac{1000\\pi}{3}\\approx1047\\ \\text{rad/min}\\ (167\\ \\text{rpm})",
+    work:["Convert the larger wheel: $\\omega_R=100\\cdot2\\pi=200\\pi$ rad/min.","Rim speed of the larger wheel: $v=R\\omega_R=10(200\\pi)=2000\\pi$ cm/min.","The belt gives the smaller wheel the same rim speed: $r\\omega_r=2000\\pi$, so $\\omega_r=\\frac{2000\\pi}{6}=\\frac{1000\\pi}{3}$ rad/min.","In rpm: $\\frac{\\omega_r}{2\\pi}=\\frac{500}{3}\\approx166.7$ rpm."],
+    note:"The wheels share linear speed, not angular speed. The smaller wheel must turn faster: multiply $100$ rpm by $10/6$, not $6/10$.",
+    src:"Correll §7.1 Ex. 41"
+  },
+  {
+    t:2,
+    prompt:"Washington, D.C. is at latitude $38^\\circ54'$ N. Taking Earth's radius as $3960$ mi, find the distance from the city to the equator to the nearest $10$ miles.",
+    math:"s=r\\theta,\\qquad r=3960\\ \\text{mi},\\quad \\theta=38^\\circ54'",
+    ans:"s\\approx2690\\ \\text{mi}",
+    work:["Convert minutes: $54'=54/60=0.9^\\circ$, so the latitude is $38.9^\\circ$.","In radians: $\\theta=38.9^\\circ\\cdot\\frac{\\pi}{180^\\circ}\\approx0.67893$.","$s=r\\theta=3960(0.67893)\\approx2688.6$ mi.","To the nearest $10$ miles: $2690$ mi."],
+    note:"Arc length needs radians. Multiplying $3960$ by $38.9$ gives about $154{,}000$, which is degrees times miles — a unit mismatch.",
+    src:"Correll §7.1 Ex. 47"
+  },
+  {
+    t:2,
+    fig:{
+      xr:[0,4.3],
+      yr:[-1.8,1.8],
+      xticks:[],
+      yticks:[],
+      curves:[
+        {
+          f:x=>1.5*Math.sin(1.5*x),
+          from:0,
+          to:4.18879,
+          color:"#58c4dd"
+        }
+      ],
+      pts:[
+        {
+          x:1.0472,
+          y:1.5,
+          label:"(π/3, 1.5)",
+          dx:0,
+          dy:-14
+        }
+      ]
+    },
+    prompt:"The graph has the form $y=A\\sin Bx$ or $y=A\\cos Bx$ with $B>0$. Find $A$ and $B$, and write the equation.",
+    math:"y=A\\sin Bx\\ \\text{or}\\ y=A\\cos Bx",
+    ans:"A=1.5,\\qquad B=\\tfrac32,\\qquad y=1.5\\sin\\left(\\tfrac32x\\right)",
+    work:["The graph starts at the origin and rises, so it is a sine: $y=A\\sin Bx$ with $A>0$.","The maximum is $1.5$, so $A=1.5$.","The first maximum occurs a quarter of the way through a period: $\\frac14\\cdot\\frac{2\\pi}{B}=\\frac{\\pi}{3}$.","Solve: $\\frac{\\pi}{2B}=\\frac{\\pi}{3}\\Rightarrow B=\\frac32$. The equation is $y=1.5\\sin\\left(\\frac32x\\right)$."],
+    note:"The marked point is a maximum, not an x-intercept. Reading it as a full period gives $B=6$ instead of $\\frac32$.",
+    src:"Correll §8.3 Ex. 41"
+  },
+  {
+    t:2,
+    prompt:"For $f(x)=3\\sin\\left(\\frac12 x+\\frac{\\pi}{6}\\right)$, state the amplitude, the period, and the phase shift.",
+    math:"f(x)=3\\sin\\left(\\tfrac12 x+\\tfrac{\\pi}{6}\\right)",
+    ans:"A=3,\\qquad T=4\\pi,\\qquad \\tfrac{\\pi}{3}\\ \\text{left}",
+    work:["Write it as $A\\sin(Bx+C)$: $A=3$, $B=\\frac12$, $C=\\frac{\\pi}{6}$.","Amplitude is $|A|=3$.","Period is $\\frac{2\\pi}{|B|}=\\frac{2\\pi}{1/2}=4\\pi$.","Phase shift is $-\\frac{C}{B}=-\\frac{\\pi/6}{1/2}=-\\frac{\\pi}{3}$, i.e. $\\frac{\\pi}{3}$ to the left."],
+    note:"The shift is $-\\frac{C}{B}$, not $-C$. Factoring the $B$ out first makes it visible: $3\\sin\\left(\\frac12(x+\\frac{\\pi}{3})\\right)$.",
+    src:"Correll §8.3 Ex. 24"
+  },
+  {
+    t:2,
+    prompt:"For $y=\\cos\\left(2x-\\frac{\\pi}{3}\\right)+1$, state the amplitude, period, phase shift, and vertical shift. What are the maximum and minimum values?",
+    math:"y=\\cos\\left(2x-\\tfrac{\\pi}{3}\\right)+1",
+    ans:"A=1,\\ T=\\pi,\\ \\tfrac{\\pi}{6}\\ \\text{right},\\ \\text{up }1;\\ \\max 2,\\ \\min 0",
+    work:["$A=1$, $B=2$, $C=-\\frac{\\pi}{3}$, vertical shift $+1$.","Period $=\\frac{2\\pi}{2}=\\pi$.","Phase shift $=-\\frac{C}{B}=-\\frac{-\\pi/3}{2}=\\frac{\\pi}{6}$, to the right.","Cosine ranges from $-1$ to $1$; shifting up by $1$ gives $0$ to $2$."],
+    note:"The minus sign inside the cosine already points right; combined with dividing by $B=2$, the shift is $\\pi/6$, not $\\pi/3$.",
+    src:"Correll §8.3 Ex. 29"
+  },
+  {
+    t:2,
+    fig:{
+      xr:[0,8.3],
+      yr:[-4.8,4.8],
+      xticks:[0,2,4,6,8],
+      yticks:[-4,4],
+      curves:[
+        {
+          f:x=>4*Math.cos(Math.PI*x/2),
+          from:0,
+          to:8,
+          color:"#58c4dd"
+        }
+      ]
+    },
+    prompt:"A mass on a spring moves so that its position is $s(t)=4\\cos\\left(\\frac{\\pi t}{2}\\right)$ cm, $t$ seconds. Find the amplitude, period and frequency, and give all times in $[0,8]$ when the mass passes through the origin.",
+    math:"s(t)=4\\cos\\left(\\tfrac{\\pi t}{2}\\right)",
+    ans:"A=4\\ \\text{cm},\\quad T=4\\ \\text{s},\\quad f=\\tfrac14\\ \\text{Hz};\\quad t=1,3,5,7",
+    work:["Amplitude is $4$ cm; period $=\\frac{2\\pi}{\\pi/2}=4$ s; frequency $=\\frac1T=\\frac14$ Hz.","The origin means $s=0$: $\\cos\\left(\\frac{\\pi t}{2}\\right)=0$.","$\\frac{\\pi t}{2}=\\frac{\\pi}{2}+k\\pi$, so $t=1+2k$.","In $[0,8]$: $t=1,3,5,7$ s."],
+    note:"Cosine is zero at quarter-period intervals, not at the ends of the period. The endpoints $t=0,4,8$ are the farthest points, where $s=\\pm4$.",
+    src:"Correll §8.4 Ex. 1"
+  },
+  {
+    t:2,
+    prompt:"A mass moves with $s(t)=-3\\cos\\left(\\frac{\\pi t}{3}\\right)$ ft, $0\\le t\\le12$ s. State the period and give the intervals when the mass is moving upward and downward.",
+    math:"s(t)=-3\\cos\\left(\\tfrac{\\pi t}{3}\\right)",
+    ans:"T=6\\ \\text{s};\\ \\text{up }(0,3)\\cup(6,9),\\ \\text{down }(3,6)\\cup(9,12)",
+    work:["Period $=\\frac{2\\pi}{\\pi/3}=6$ s.","Velocity is $s'(t)=\\pi\\sin\\left(\\frac{\\pi t}{3}\\right)$.","Moving upward means $s'>0$: $\\sin\\left(\\frac{\\pi t}{3}\\right)>0$ on $(0,3)$ and $(6,9)$ within $[0,12]$.","Downward means $s'<0$: $(3,6)$ and $(9,12)$."],
+    note:"The minus sign flips the starting position, not the direction pattern: at $t=0$ the mass is at $s=-3$, the bottom, so it immediately moves upward.",
+    src:"Correll §8.4 Ex. 3"
+  },
+  {
+    t:3,
+    prompt:"Simplify:",
+    math:"\\frac{\\sin^2 A-\\cos^2 A}{\\sin A-\\cos A}",
+    ans:"\\sin A+\\cos A",
+    work:["Factor the numerator as a difference of squares: $\\sin^2A-\\cos^2A=(\\sin A-\\cos A)(\\sin A+\\cos A)$.","Cancel the common factor $\\sin A-\\cos A$.","The simplified expression is $\\sin A+\\cos A$, valid wherever $\\sin A\\ne\\cos A$."],
+    note:"The denominator is not zero everywhere, so the cancellation carries a domain restriction. On an identity question that restriction is understood from the original expression.",
+    src:"Correll §7.4 Ex. 19"
+  },
+  {
+    t:3,
+    prompt:"Simplify, writing the answer as a single trigonometric function:",
+    math:"\\sin^2 u\\cos u\\csc^3u\\sec u",
+    ans:"\\csc u",
+    work:["Replace $\\csc^3u=\\frac{1}{\\sin^3u}$ and $\\sec u=\\frac{1}{\\cos u}$.","The product is $\\frac{\\sin^2u\\cos u}{\\sin^3u\\cos u}$.","Cancel $\\sin^2u$ and $\\cos u$: $\\frac{1}{\\sin u}=\\csc u$."],
+    note:"Converting everything to sine and cosine first is the reliable move. Trying to pair reciprocal functions in your head often leaves an extra power of sine behind.",
+    src:"Correll §7.4 Ex. 21"
+  },
+  {
+    t:3,
+    prompt:"Simplify:",
+    math:"\\sec A\\csc A-\\tan A-\\cot A",
+    ans:"0",
+    work:["Write all four functions in sine and cosine: $\\frac{1}{\\sin A\\cos A}-\\frac{\\sin A}{\\cos A}-\\frac{\\cos A}{\\sin A}$.","Put the last two over $\\sin A\\cos A$: $\\frac{\\sin^2A+\\cos^2A}{\\sin A\\cos A}=\\frac{1}{\\sin A\\cos A}$.","Subtracting gives $\\frac{1}{\\sin A\\cos A}-\\frac{1}{\\sin A\\cos A}=0$."],
+    note:"The two middle terms combine to exactly the first term because $\\sin^2A+\\cos^2A=1$. This is an identity, not an equation to solve for $A$.",
+    src:"Correll §7.4 Ex. 29"
+  },
+  {
+    t:3,
+    prompt:"Prove the identity:",
+    math:"(1-\\sin u)(\\sec u+\\tan u)=\\cos u",
+    ans:"\\text{identity}",
+    work:["Rewrite the second factor: $\\sec u+\\tan u=\\frac{1}{\\cos u}+\\frac{\\sin u}{\\cos u}=\\frac{1+\\sin u}{\\cos u}$.","Multiply: $(1-\\sin u)(1+\\sin u)=1-\\sin^2u=\\cos^2u$.","The left side becomes $\\frac{\\cos^2u}{\\cos u}=\\cos u$."],
+    note:"Multiply the conjugate factors rather than expanding into four terms; the Pythagorean identity appears immediately.",
+    src:"Correll §6.4 Ex. 23"
+  },
+  {
+    t:3,
+    prompt:"Simplify using an addition formula:",
+    math:"\\sin 3u\\cos u-\\cos 3u\\sin u",
+    ans:"\\sin 2u",
+    work:["The pattern is $\\sin(\\alpha-\\beta)=\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$.","Take $\\alpha=3u$ and $\\beta=u$.","$\\sin(3u-u)=\\sin 2u$."],
+    note:"The subtraction is in the angle, not in the sine: $\\sin3u\\cos u-\\cos3u\\sin u$ collapses to one sine of $3u-u$.",
+    src:"Correll §9.1 Ex. 3"
+  },
+  {
+    t:3,
+    prompt:"Given $\\tan s=2$ and $\\tan t=3$, compute $\\tan(s+t)$ and $\\tan(s-t)$ exactly.",
+    math:"\\tan(s+t)=\\ ?\\qquad \\tan(s-t)=\\ ?",
+    ans:"\\tan(s+t)=-1,\\qquad \\tan(s-t)=-\\tfrac17",
+    work:["$\\tan(s+t)=\\frac{\\tan s+\\tan t}{1-\\tan s\\tan t}=\\frac{2+3}{1-6}=\\frac{5}{-5}=-1$.","For the difference, use $\\frac{\\tan s-\\tan t}{1+\\tan s\\tan t}=\\frac{2-3}{1+6}=-\\frac17$.","Numerators and denominators are both signed: the first denominator is $1-6=-5$, not $1+6$."],
+    note:"The plus formula has a minus in its denominator and the minus formula has a plus. Writing both denominators as plus is the standard way to lose a sign.",
+    src:"Correll §9.1 Ex. 37"
+  },
+  {
+    t:3,
+    prompt:"Given $\\cos w=\\frac{7}{25}$ with $0^\\circ<w<90^\\circ$, find $\\sin 2w$, $\\cos 2w$, and $\\tan 2w$.",
+    math:"\\cos w=\\tfrac{7}{25},\\qquad 0^\\circ<w<90^\\circ",
+    ans:"\\sin 2w=\\tfrac{336}{625},\\quad \\cos 2w=-\\tfrac{527}{625},\\quad \\tan 2w=-\\tfrac{336}{527}",
+    work:["The reference triangle is $7$-$24$-$25$; in Quadrant I, $\\sin w=\\frac{24}{25}$.","$\\sin2w=2\\sin w\\cos w=2\\cdot\\frac{24}{25}\\cdot\\frac{7}{25}=\\frac{336}{625}$.","$\\cos2w=2\\cos^2w-1=2\\cdot\\frac{49}{625}-1=-\\frac{527}{625}$.","$\\tan2w=\\frac{\\sin2w}{\\cos2w}=\\frac{336}{-527}=-\\frac{336}{527}$."],
+    note:"Since $w$ is acute and $\\cos w$ is small, $2w$ can be obtuse. The negative cosine is expected; taking the positive square root for $\\cos2w$ would be wrong.",
+    src:"Correll §9.2 Ex. 1"
+  },
+  {
+    t:3,
+    prompt:"Use a product-to-sum formula to rewrite the expression as a sum or difference:",
+    math:"\\sin(2x+y)\\sin(2x-y)",
+    ans:"\\tfrac12\\bigl[\\cos(2y)-\\cos(4x)\\bigr]",
+    work:["Use $\\sin A\\sin B=\\tfrac12[\\cos(A-B)-\\cos(A+B)]$.","Here $A-B=(2x+y)-(2x-y)=2y$.","And $A+B=(2x+y)+(2x-y)=4x$.","So the expression is $\\tfrac12[\\cos(2y)-\\cos(4x)]$."],
+    note:"The order matters: cosine of the difference minus cosine of the sum. Swapping them produces $\\tfrac12[\\cos4x-\\cos2y]$, the negative of the right answer.",
+    src:"Correll §9.3 Ex. 19"
+  },
+  {
+    t:3,
+    prompt:"For $y=\\tan\\left(x+\\frac{\\pi}{4}\\right)$, state the period, the asymptotes, and the $x$-intercepts.",
+    math:"y=\\tan\\left(x+\\tfrac{\\pi}{4}\\right)",
+    ans:"T=\\pi;\\ x=\\tfrac{\\pi}{4}+k\\pi\\ \\text{(asymptotes)};\\ x=-\\tfrac{\\pi}{4}+k\\pi\\ \\text{(zeros)}",
+    work:["Tangent has period $\\pi$; the shift does not change it.","Asymptotes occur where $x+\\frac{\\pi}{4}=\\frac{\\pi}{2}+k\\pi$, so $x=\\frac{\\pi}{4}+k\\pi$.","Zeros occur where $x+\\frac{\\pi}{4}=k\\pi$, so $x=-\\frac{\\pi}{4}+k\\pi$.","The curve is the ordinary tangent graph shifted $\\frac{\\pi}{4}$ to the left."],
+    note:"The asymptote and zero conditions differ by $\\frac{\\pi}{2}$, not $\\pi$. Solve inside the parentheses first, then subtract the shift.",
+    src:"Correll §8.5 Ex. 1"
+  },
+  {
+    t:3,
+    prompt:"For $y=-2\\sec x$, state the period, the asymptotes in $[0,2\\pi]$, and the range.",
+    math:"y=-2\\sec x",
+    ans:"T=2\\pi,\\quad x=\\tfrac{\\pi}{2},\\ \\tfrac{3\\pi}{2},\\quad (-\\infty,-2]\\cup[2,\\infty)",
+    work:["Secant has the same period as cosine: $2\\pi$.","Asymptotes occur where $\\cos x=0$: $x=\\frac{\\pi}{2}$ and $x=\\frac{3\\pi}{2}$ in $[0,2\\pi]$.","$\\sec x$ satisfies $|\\sec x|\\ge1$, so $|-2\\sec x|\\ge2$.","Range: $(-\\infty,-2]\\cup[2,\\infty)$; the factor $-2$ reflects the graph across the $x$-axis but does not change the range."],
+    note:"The negative sign flips the branches but the range is symmetric, so $(-\\infty,-2]\\cup[2,\\infty)$ is unchanged. The asymptotes never move when only the amplitude changes.",
+    src:"Correll §8.5 Ex. 28"
+  },
+  {
+    t:4,
+    prompt:"Find all real solutions in radians:",
+    math:"2\\cos^2u+\\cos u=0",
+    ans:"u=\\tfrac{\\pi}{2}+k\\pi,\\quad u=\\tfrac{2\\pi}{3}+2k\\pi,\\quad u=\\tfrac{4\\pi}{3}+2k\\pi",
+    work:["Factor: $\\cos u\\,(2\\cos u+1)=0$.","$\\cos u=0$ gives $u=\\frac{\\pi}{2}+k\\pi$.","$2\\cos u+1=0$ gives $\\cos u=-\\frac12$: $u=\\frac{2\\pi}{3}+2k\\pi$ or $u=\\frac{4\\pi}{3}+2k\\pi$."],
+    note:"$\\cos u=0$ repeats every $\\pi$, while the two cosine values repeat every $2\\pi$. Do not write a single $2k\\pi$ for the whole solution set.",
+    src:"Correll §9.4 Ex. 15"
+  },
+  {
+    t:4,
+    prompt:"Find all real solutions in radians:",
+    math:"2\\cos^2x-\\sin x-1=0",
+    ans:"x=\\tfrac{\\pi}{6}+2k\\pi,\\quad x=\\tfrac{5\\pi}{6}+2k\\pi,\\quad x=\\tfrac{3\\pi}{2}+2k\\pi",
+    work:["Replace $\\cos^2x$ with $1-\\sin^2x$: $2(1-\\sin^2x)-\\sin x-1=0$.","Simplify: $2\\sin^2x+\\sin x-1=0$.","Factor: $(2\\sin x-1)(\\sin x+1)=0$.","$\\sin x=\\frac12$ gives $x=\\frac{\\pi}{6}+2k\\pi$ and $\\frac{5\\pi}{6}+2k\\pi$; $\\sin x=-1$ gives $x=\\frac{3\\pi}{2}+2k\\pi$."],
+    note:"The equation is quadratic in $\\sin x$, not in $\\cos x$. Mixing the two functions without replacing one leaves an equation that does not factor.",
+    src:"Correll §9.4 Ex. 19"
+  },
+  {
+    t:4,
+    prompt:"Use a calculator to find all solutions in $(0,2\\pi)$, rounded to two decimal places:",
+    math:"\\cos x=0.184",
+    ans:"x\\approx1.39,\\ 4.90",
+    work:["The reference angle is $\\cos^{-1}(0.184)\\approx1.3857$ rad.","Cosine is positive in Quadrants I and IV.","Quadrant I: $x\\approx1.39$; Quadrant IV: $x=2\\pi-1.3857\\approx4.8974\\approx4.90$."],
+    note:"The calculator returns only the Quadrant I angle. The second solution comes from symmetry about the $x$-axis, not from a second run of the calculator.",
+    src:"Correll §9.4 Ex. 25"
+  },
+  {
+    t:4,
+    prompt:"Solve in $[0,2\\pi)$, rounded to two decimal places:",
+    math:"\\tan^2x+\\tan x-12=0",
+    ans:"x\\approx1.25,\\ 1.82,\\ 4.39,\\ 4.96",
+    work:["Let $u=\\tan x$: $u^2+u-12=(u+4)(u-3)=0$.","$\\tan x=3$: $x=\\tan^{-1}3\\approx1.2490$ in Quadrant I, and $1.2490+\\pi\\approx4.3906$ in Quadrant III.","$\\tan x=-4$: the reference angle is $\\tan^{-1}4\\approx1.3258$; solutions in QII and QIV are $\\pi-1.3258\\approx1.8158$ and $2\\pi-1.3258\\approx4.9574$.","Rounded: $x\\approx1.25,1.82,4.39,4.96$."],
+    note:"Tangent has period $\\pi$, so each value produces two solutions in $[0,2\\pi)$. Forgetting the second branch loses half the answer.",
+    src:"Correll §9.4 Ex. 35"
+  },
+  {
+    t:4,
+    prompt:"Find all solutions in $0^\\circ\\le\\theta<360^\\circ$:",
+    math:"\\cos 3\\theta=1",
+    ans:"\\theta=0^\\circ,\\ 120^\\circ,\\ 240^\\circ",
+    work:["Solve for the whole angle: $3\\theta=0^\\circ+360^\\circ k$.","Divide by $3$: $\\theta=120^\\circ k$.","With $0^\\circ\\le\\theta<360^\\circ$, $k=0,1,2$ gives $0^\\circ,120^\\circ,240^\\circ$."],
+    note:"You need all values of $3\\theta$ that fit the original interval, so $3\\theta$ runs up to $1080^\\circ$. Stopping at $360^\\circ$ loses two solutions.",
+    src:"Correll §9.4 Ex. 45"
+  },
+  {
+    t:4,
+    prompt:"Find all solutions in $0^\\circ\\le\\theta<360^\\circ$:",
+    math:"\\sin\\left(\\frac{\\theta}{2}\\right)=\\frac12",
+    ans:"\\theta=60^\\circ,\\ 300^\\circ",
+    work:["Let $\\phi=\\frac{\\theta}{2}$; since $0\\le\\theta<360^\\circ$, we have $0\\le\\phi<180^\\circ$.","In that interval, $\\sin\\phi=\\frac12$ gives $\\phi=30^\\circ$ or $150^\\circ$.","Double each: $\\theta=60^\\circ$ or $300^\\circ$."],
+    note:"The half-angle halves the range of the inner angle; checking on the full circle would give extra values outside $0^\\circ\\le\\theta<360^\\circ$.",
+    src:"Correll §9.4 Ex. 48"
+  },
+  {
+    t:4,
+    prompt:"Find all solutions in $0^\\circ\\le\\theta<360^\\circ$:",
+    math:"\\sin 2\\theta=\\sqrt3\\cos 2\\theta",
+    ans:"\\theta=30^\\circ,\\ 120^\\circ,\\ 210^\\circ,\\ 300^\\circ",
+    work:["Divide both sides by $\\cos2\\theta$ (it is not zero when the equation holds): $\\tan2\\theta=\\sqrt3$.","$2\\theta=60^\\circ+180^\\circ k$.","$0\\le\\theta<360^\\circ$ means $0\\le2\\theta<720^\\circ$, so $k=0,1,2,3$.","$\\theta=30^\\circ,120^\\circ,210^\\circ,300^\\circ$."],
+    note:"Tangent repeats every $180^\\circ$, so the four solutions come in steps of $90^\\circ$ in $\\theta$. Dividing $60^\\circ$ by $2$ gives only the first.",
+    src:"Correll §9.4 Ex. 51"
+  },
+  {
+    t:4,
+    prompt:"Evaluate without a calculator:",
+    math:"\\arccos(\\cos 2\\pi)",
+    ans:"0",
+    work:["Work inside out: $\\cos2\\pi=1$.","So the expression is $\\arccos(1)$, the angle in $[0,\\pi]$ whose cosine is $1$.","That angle is $0$, not $2\\pi$."],
+    note:"Arccosine is restricted to $[0,\\pi]$. Even though $2\\pi$ has cosine $1$, it lies outside the range the inverse is allowed to return.",
+    src:"Correll §9.5 Ex. 19"
+  },
+  {
+    t:4,
+    prompt:"Evaluate without a calculator:",
+    math:"\\tan\\left(\\sin^{-1}\\frac45\\right)",
+    ans:"\\frac43",
+    work:["Let $\\theta=\\sin^{-1}\\frac45$; then $\\sin\\theta=\\frac45$ and $\\theta\\in[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$.","Draw a right triangle with opposite $4$ and hypotenuse $5$; the adjacent side is $3$.","$\\tan\\theta=\\frac{\\text{opposite}}{\\text{adjacent}}=\\frac43$."],
+    note:"The range of arcsine keeps the angle in Quadrants I or IV, where cosine is positive, so the adjacent side is $+3$ rather than $-3$.",
+    src:"Correll §9.5 Ex. 24"
+  },
+  {
+    t:4,
+    prompt:"Show that for $-1\\le x\\le1$:",
+    math:"\\cos\\left(\\sin^{-1}x\\right)=\\sqrt{1-x^2}",
+    ans:"\\text{identity on }[-1,1]",
+    work:["Let $\\theta=\\sin^{-1}x$. Then $\\sin\\theta=x$ and $\\theta\\in[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$.","On that interval $\\cos\\theta\\ge0$, so $\\cos\\theta=+\\sqrt{1-\\sin^2\\theta}$.","Substitute $\\sin\\theta=x$: $\\cos(\\sin^{-1}x)=\\sqrt{1-x^2}$."],
+    note:"The nonnegative square root is forced by the restricted range of arcsine. Without that range condition the answer would need $\\pm$.",
+    src:"Correll §9.5 Ex. 40"
+  },
+  {
+    t:5,
+    prompt:"In $\\triangle ABC$, $\\angle A=60^\\circ$, $\\angle B=45^\\circ$, and $BC=12$ cm. Find $AC$ exactly.",
+    math:"BC=a=12,\\qquad AC=b=\\ ?",
+    ans:"b=4\\sqrt6\\ \\text{cm}\\approx9.80\\ \\text{cm}",
+    work:["Side $a=BC=12$ is opposite $A=60^\\circ$; side $b=AC$ is opposite $B=45^\\circ$.","Law of sines: $\\frac{b}{\\sin45^\\circ}=\\frac{12}{\\sin60^\\circ}$.","$b=\\frac{12\\sin45^\\circ}{\\sin60^\\circ}=\\frac{12(\\sqrt2/2)}{\\sqrt3/2}=\\frac{12\\sqrt2}{\\sqrt3}=4\\sqrt6$."],
+    note:"Pair each side with its opposite angle. Using $\\sin60^\\circ$ under the unknown side reverses the ratio and gives $a$ instead of $b$.",
+    src:"Correll §10.2 Ex. 1"
+  },
+  {
+    t:5,
+    prompt:"In $\\triangle ABC$, $\\angle A=36^\\circ$, $\\angle B=50^\\circ$, and $b=12.61$ cm. Find $a$ and $c$, to one decimal place.",
+    math:"A=36^\\circ,\\quad B=50^\\circ,\\quad b=12.61\\ \\text{cm}",
+    ans:"a\\approx9.7\\ \\text{cm},\\qquad c\\approx16.4\\ \\text{cm}",
+    work:["The third angle is $C=180^\\circ-36^\\circ-50^\\circ=94^\\circ$.","$\\frac{a}{\\sin36^\\circ}=\\frac{12.61}{\\sin50^\\circ}$, so $a=\\frac{12.61\\sin36^\\circ}{\\sin50^\\circ}\\approx9.676$ cm.","$\\frac{c}{\\sin94^\\circ}=\\frac{12.61}{\\sin50^\\circ}$, so $c=\\frac{12.61\\sin94^\\circ}{\\sin50^\\circ}\\approx16.421$ cm.","To one decimal place: $a\\approx9.7$ cm, $c\\approx16.4$ cm."],
+    note:"$c$ is opposite the largest angle $94^\\circ$, so it must be the longest side. If your $c$ is not larger than $12.61$, the angle pairing is wrong.",
+    src:"Correll §10.2 Ex. 5"
+  },
+  {
+    t:5,
+    prompt:"In $\\triangle ABC$, $b=1$, $a=\\sqrt2$, and $\\angle B=30^\\circ$. Show that two triangles fit the data, and find $c$ and the area for each.",
+    math:"a=\\sqrt2,\\quad b=1,\\quad B=30^\\circ",
+    ans:"\\begin{array}{l}A=45^\\circ:\\ c\\approx1.93,\\ \\text{area}\\approx0.68\\\\A=135^\\circ:\\ c\\approx0.52,\\ \\text{area}\\approx0.18\\end{array}",
+    work:["Law of sines: $\\frac{\\sin A}{a}=\\frac{\\sin B}{b}$ gives $\\sin A=\\frac{a\\sin B}{b}=\\frac{\\sqrt2\\cdot(1/2)}{1}=\\frac{\\sqrt2}{2}$.","So $A=45^\\circ$ or $A=135^\\circ$; both fit because $a>b$, giving the ambiguous case.","Case $A=45^\\circ$: $C=105^\\circ$, $c=\\frac{b\\sin C}{\\sin B}=2\\sin105^\\circ=\\frac{\\sqrt6+\\sqrt2}{2}\\approx1.93$. Area $=\\frac12 ab\\sin C=\\frac12(\\sqrt2)(1)\\sin105^\\circ\\approx0.683$.","Case $A=135^\\circ$: $C=15^\\circ$, $c=2\\sin15^\\circ=\\frac{\\sqrt6-\\sqrt2}{2}\\approx0.52$. Area $=\\frac12(\\sqrt2)\\sin15^\\circ\\approx0.183$."],
+    note:"Sides $a>b$ means angle $A$ can be acute or obtuse, so both $45^\\circ$ and $135^\\circ$ survive. Check the supplement every time before discarding it.",
+    src:"Correll §10.2 Ex. 13"
+  },
+  {
+    t:5,
+    prompt:"In parallelogram $ABCD$, $AB=6$ in., $AD=4$ in., and $\\angle A=40^\\circ$. Find the lengths of both diagonals, to two decimal places.",
+    math:"AB=6,\\quad AD=4,\\quad \\angle DAB=40^\\circ",
+    ans:"AC\\approx9.42\\ \\text{in.},\\qquad BD\\approx3.90\\ \\text{in.}",
+    work:["Triangle $ABD$ has sides $6$ and $4$ around the $40^\\circ$ angle: $BD^2=6^2+4^2-2(6)(4)\\cos40^\\circ\\approx15.23$, so $BD\\approx3.90$ in.","Adjacent angles in a parallelogram are supplementary, so $\\angle ABC=140^\\circ$.","In $\\triangle ABC$: $AC^2=6^2+4^2-2(6)(4)\\cos140^\\circ\\approx88.77$, so $AC\\approx9.42$ in.","The longer diagonal is opposite the $140^\\circ$ angle, and indeed $9.42>3.90$."],
+    note:"The two diagonals use supplementary angles, not the same $40^\\circ$. Using $\\cos40^\\circ$ for both makes the diagonals equal, which would be a rectangle.",
+    src:"Correll §10.2 Ex. 34"
+  },
+  {
+    t:5,
+    prompt:"Two points $P$ and $Q$ lie on opposite sides of a river. From $P$ to a point $R$ on the same side is $300$ ft. Angles $\\angle PRQ=20^\\circ$ and $\\angle RPQ=120^\\circ$. Find $PQ$ to the nearest foot.",
+    math:"PR=300,\\quad \\angle PRQ=20^\\circ,\\quad \\angle RPQ=120^\\circ",
+    ans:"PQ\\approx160\\ \\text{ft}",
+    work:["The third angle is $\\angle PQR=180^\\circ-120^\\circ-20^\\circ=40^\\circ$.","$PQ$ is opposite the $20^\\circ$ angle; $PR=300$ is opposite $40^\\circ$.","$\\frac{PQ}{\\sin20^\\circ}=\\frac{300}{\\sin40^\\circ}$, so $PQ=\\frac{300\\sin20^\\circ}{\\sin40^\\circ}\\approx159.6$ ft.","To the nearest foot: $160$ ft."],
+    note:"The $300$ ft side is opposite the $40^\\circ$ angle, not the $20^\\circ$ angle. Putting it opposite $20^\\circ$ inflates the answer to about $564$ ft.",
+    src:"Correll §10.2 Ex. 17"
+  },
+  {
+    t:5,
+    prompt:"For $P(-5,1)$ and $Q(3,-4)$, write $\\overrightarrow{PQ}$ in component form and find its magnitude.",
+    math:"\\overrightarrow{PQ}=\\langle\\ ?\\ ,\\ ?\\ \\rangle,\\qquad |\\overrightarrow{PQ}|=\\ ?",
+    ans:"\\langle 8,-5\\rangle,\\qquad |\\overrightarrow{PQ}|=\\sqrt{89}\\approx9.43",
+    work:["Subtract the initial point from the terminal point: $\\overrightarrow{PQ}=\\langle 3-(-5),\\,-4-1\\rangle=\\langle8,-5\\rangle$.","Magnitude is $\\sqrt{8^2+(-5)^2}=\\sqrt{64+25}=\\sqrt{89}$.","$\\sqrt{89}\\approx9.43$."],
+    note:"Order matters: $\\overrightarrow{QP}=\\langle-8,5\\rangle$. The magnitude is the same, but the component signs flip.",
+    src:"Correll §10.4 Ex. 11"
+  },
+  {
+    t:5,
+    prompt:"For $\\mathbf A=\\langle4,1\\rangle$ and $\\mathbf B=\\langle2,6\\rangle$, find $\\cos\\theta$ and the angle $\\theta$ between them, in degrees (one decimal) and radians (two decimals).",
+    math:"\\mathbf A=\\langle4,1\\rangle,\\qquad \\mathbf B=\\langle2,6\\rangle",
+    ans:"\\cos\\theta=\\frac{7}{\\sqrt{170}}\\approx0.537,\\quad \\theta\\approx57.5^\\circ\\approx1.00\\ \\text{rad}",
+    work:["Dot product: $\\mathbf A\\cdot\\mathbf B=4(2)+1(6)=14$.","$|\\mathbf A|=\\sqrt{16+1}=\\sqrt{17}$, $|\\mathbf B|=\\sqrt{4+36}=\\sqrt{40}$.","$\\cos\\theta=\\frac{14}{\\sqrt{17}\\sqrt{40}}=\\frac{14}{2\\sqrt{170}}=\\frac{7}{\\sqrt{170}}\\approx0.5369$.","$\\theta=\\cos^{-1}(0.5369)\\approx57.53^\\circ\\approx1.004$ rad."],
+    note:"The denominator is the product of both lengths, not the sum. Dropping a radical from $|\\mathbf B|$ makes $\\cos\\theta$ artificially large.",
+    src:"Correll §10.4 Ex. 65"
+  },
+  {
+    t:5,
+    prompt:"A force of magnitude $14$ N points $75^\\circ$ counterclockwise from the positive $x$-axis. Find its horizontal and vertical components, to two decimal places.",
+    math:"F_x=14\\cos75^\\circ,\\qquad F_y=14\\sin75^\\circ",
+    ans:"F_x\\approx3.62\\ \\text{N},\\qquad F_y\\approx13.52\\ \\text{N}",
+    work:["For a vector of magnitude $F$ at angle $\\theta$, components are $\\langle F\\cos\\theta, F\\sin\\theta\\rangle$.","$F_x=14\\cos75^\\circ\\approx14(0.258819)\\approx3.6235$ N.","$F_y=14\\sin75^\\circ\\approx14(0.965926)\\approx13.5230$ N.","Rounded: $F_x\\approx3.62$ N, $F_y\\approx13.52$ N."],
+    note:"Use cosine for the horizontal component and sine for the vertical, with the angle measured from the positive $x$-axis. Swapping them makes the force mostly horizontal.",
+    src:"Correll §10.3 Ex. 41"
+  },
+  {
+    t:5,
+    prompt:"A ball is thrown from $5$ ft with initial speed $100$ ft/s at $70^\\circ$ to the horizontal. Its path is $x=(100\\cos70^\\circ)t$, $y=5+(100\\sin70^\\circ)t-16t^2$. Find the time in flight (to two decimals) and the horizontal distance travelled (nearest foot).",
+    math:"y=5+(100\\sin70^\\circ)t-16t^2",
+    ans:"t\\approx5.93\\ \\text{s},\\qquad x\\approx203\\ \\text{ft}",
+    work:["The ball lands when $y=0$: $-16t^2+(100\\sin70^\\circ)t+5=0$.","$100\\sin70^\\circ\\approx93.969$. The positive root is $t=\\frac{93.969+\\sqrt{93.969^2+4(16)(5)}}{32}\\approx5.9258$ s.","Horizontal distance: $x=100\\cos70^\\circ\\cdot5.9258\\approx202.67$ ft.","Rounded: $t\\approx5.93$ s, horizontal distance $\\approx203$ ft."],
+    note:"The ball starts $5$ ft above the ground, so the constant term in $y$ is $5$, not $0$. Setting $y=0$ with no initial height shortens the flight.",
+    src:"Correll §10.5 Ex. 20"
+  },
+  {
+    t:5,
+    prompt:"Eliminate the parameter $t$ from $x=2\\sin t$, $y=3\\cos t$, $0\\le t\\le2\\pi$. Identify the curve and state its direction as $t$ increases.",
+    math:"x=2\\sin t,\\qquad y=3\\cos t",
+    ans:"\\frac{x^2}{4}+\\frac{y^2}{9}=1;\\ \\text{ellipse, clockwise}",
+    work:["Isolate the trigonometric functions: $\\sin t=\\frac{x}{2}$ and $\\cos t=\\frac{y}{3}$.","Use $\\sin^2t+\\cos^2t=1$: $\\frac{x^2}{4}+\\frac{y^2}{9}=1$.","This is an ellipse centred at the origin with $x$-radius $2$ and $y$-radius $3$.","At $t=0$, $(x,y)=(0,3)$; at $t=\\frac{\\pi}{2}$, $(2,0)$. Moving from top to right is clockwise."],
+    note:"The curve is not a circle: the denominators are $4$ and $9$. And the direction comes from checking two values of $t$, not from the shape alone.",
+    src:"Correll §10.5 Ex. 13"
+  }
+];
+
+
+
+/* ---------------- helpers ---------------- */
+const stage = document.getElementById('stage');
+const slides = [];
+
+function tex(s, display){
+  const span = document.createElement('span');
+  katex.render(s, span, { displayMode: display, throwOnError: false, strict: false });
+  return span;
+}
+/* text with $...$ inline math */
+function rich(str){
+  const frag = document.createDocumentFragment();
+  str.split(/\$(.+?)\$/g).forEach((part, i)=>{
+    if (i % 2) frag.appendChild(tex(part, false));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function fit(){
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.documentElement.style.setProperty('--k', k);
+}
+
+/* ---------------- question figures ---------------- */
+function fmt(v){ return Number.isInteger(v) ? String(v) : String(+v.toFixed(2)); }
+
+/* axes, curves and points from a small spec; curves are clipped to the plot rect */
+let figN = 0;
+function graph(spec){
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 520, H = spec.h || 300, pad = {l:40, r:18, t:14, b:28};
+  const [x0, x1] = spec.xr, [y0, y1] = spec.yr;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (y1 - y) / (y1 - y0) * ph;
+  const mk = (t, a)=>{ const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const id = 'figclip' + (++figN);
+  const defs = mk('defs', {});
+  const cp = mk('clipPath', { id });
+  cp.appendChild(mk('rect', { x:pad.l, y:pad.t, width:pw, height:ph }));
+  defs.appendChild(cp); svg.appendChild(defs);
+  const g = mk('g', { 'clip-path':`url(#${id})` });
+
+  (spec.xticks || []).forEach(x => g.appendChild(mk('line', { class:'grid', x1:X(x), x2:X(x), y1:pad.t, y2:pad.t + ph })));
+  (spec.yticks || []).forEach(y => g.appendChild(mk('line', { class:'grid', x1:pad.l, x2:pad.l + pw, y1:Y(y), y2:Y(y) })));
+
+  const axX = (x0 <= 0 && 0 <= x1) ? 0 : x0, axY = (y0 <= 0 && 0 <= y1) ? 0 : y0;
+  g.appendChild(mk('line', { class:'ax', x1:pad.l, x2:pad.l + pw, y1:Y(axY), y2:Y(axY) }));
+  g.appendChild(mk('line', { class:'ax', x1:X(axX), x2:X(axX), y1:pad.t, y2:pad.t + ph }));
+
+  (spec.vline || []).forEach(v => g.appendChild(mk('line', { class:'dash', x1:X(v), x2:X(v), y1:pad.t, y2:pad.t + ph })));
+  (spec.hline || []).forEach(h => g.appendChild(mk('line', { class:'dash', x1:pad.l, x2:pad.l + pw, y1:Y(h), y2:Y(h) })));
+
+  (spec.curves || []).forEach(c => {
+    let d = '';
+    const n = c.polar ? 360 : 160;
+    for (let i = 0; i <= n; i++){
+      const t = c.from + (c.to - c.from) * i / n;
+      const x = c.polar ? c.f(t) * Math.cos(t) : t;
+      const y = c.polar ? c.f(t) * Math.sin(t) : c.f(t);
+      if (!isFinite(x) || !isFinite(y)) continue;
+      d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+    }
+    g.appendChild(mk('path', { class:'cv', d, stroke:c.color || '#58c4dd' }));
+  });
+
+  (spec.pts || []).forEach(p => {
+    g.appendChild(mk('circle', { class:'pt' + (p.open ? ' open' : ''), cx:X(p.x), cy:Y(p.y), r:4.5 }));
+    if (p.label){
+      const t = mk('text', { class:'lb', x:X(p.x) + (p.dx || 0), y:Y(p.y) + (p.dy || -12), 'text-anchor':p.anchor || 'middle' });
+      t.textContent = p.label; svg.appendChild(t);
+    }
+  });
+  svg.appendChild(g);
+
+  (spec.xticks || []).forEach(x => {
+    const t = mk('text', { class:'tk', x:X(x), y:pad.t + ph + 18, 'text-anchor':'middle' });
+    t.textContent = fmt(x); svg.appendChild(t);
+  });
+  (spec.yticks || []).forEach(y => {
+    const t = mk('text', { class:'tk', x:pad.l - 9, y:Y(y) + 4, 'text-anchor':'end' });
+    t.textContent = fmt(y); svg.appendChild(t);
+  });
+  return svg;
+}
+
+function dataTable(t){
+  const table = el('table', 'dtable' + (t.small ? ' sm' : ''));
+  const hr = el('tr');
+  t.head.forEach(h => { const th = el('th'); th.append(rich(String(h))); hr.appendChild(th); });
+  table.appendChild(hr);
+  t.rows.forEach(row => {
+    const tr = el('tr');
+    row.forEach(c => { const td = el('td'); td.append(rich(String(c))); tr.appendChild(td); });
+    table.appendChild(tr);
+  });
+  return table;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- titleslide graph ---------------- */
+const TCOL = ['#5cd0b3','#58c4dd','#f4d345','#b07fd0','#fc6255'];
+
+function staircase(active, delay){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 420 300');
+  svg.setAttribute('width', '100%');
+  const x0 = 46, y0 = 252, w = 66, h = 42;
+  const mk = (tag, attrs)=>{
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  const base = delay || 0;
+
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0} ${y0+6} V18` }));
+  svg.appendChild(mk('path', { class:'axis', d:`M${x0-6} ${y0} H408` }));
+  const yl = mk('text', { x:12, y:28 }); yl.textContent = 'harder'; svg.appendChild(yl);
+  const xl = mk('text', { x:350, y:y0+18 }); xl.textContent = 'later'; svg.appendChild(xl);
+
+  for (let i = 0; i < 5; i++){
+    const x = x0 + w * i, y = y0 - h * i;
+    const on = !active || active === i + 1;
+    const tread = mk('path', { class:'tread', d:`M${x} ${y} H${x+w}`, stroke:TCOL[i] });
+    tread.style.setProperty('--d', (base + 0.3 + i * 0.22).toFixed(2));
+    tread.style.opacity = on ? 1 : .22;
+    svg.appendChild(tread);
+
+    if (i < 4){
+      const up = mk('path', { class:'tread', d:`M${x+w} ${y} V${y-h}`, stroke:TCOL[i], 'stroke-width':1.8 });
+      up.style.setProperty('--d', (base + 0.41 + i * 0.22).toFixed(2));
+      up.style.opacity = on ? .5 : .12;
+      svg.appendChild(up);
+    }
+    const lab = mk('text', { class:'t', x:x + 5, y:y - 7 });
+    lab.textContent = i + 1;
+    lab.style.fill = TCOL[i];
+    lab.style.opacity = 0;
+    lab.style.animation = 'in .5s var(--ease) forwards';
+    lab.style.animationDelay = (base + 0.62 + i * 0.22).toFixed(2) + 's';
+    svg.appendChild(lab);
+  }
+  const stop = active ? active - 1 : 4;
+  const dot = mk('circle', { cx:x0 + w * stop + (active ? w / 2 : w - 9), cy:y0 - h * stop - (active ? 6 : 5), r:4.5, fill:TCOL[stop] });
+  dot.style.opacity = 0;
+  dot.style.animation = 'pop .5s var(--ease) forwards';
+  dot.style.animationDelay = (base + 1.5 + (active ? 0 : .3)) + 's';
+  svg.appendChild(dot);
+  return svg;
+}
+
+QS.forEach(q=>{ q.tierColor = TIERS.find(t=>t.n === q.t).color; });
+
+/* ---------------- slide builders ---------------- */
+function baseSlide(cls){
+  const s = el('div', 'slide ' + (cls || ''));
+  stage.appendChild(s); slides.push(s); return s;
+}
+
+/* title */
+(function(){
+  const s = baseSlide('title');
+  const wrap = el('div', 'title-wrap');
+  const left = el('div');
+  const eb = el('div', 'eyebrow in'); eb.style.setProperty('--d', .05); eb.textContent = 'AP Precalculus — Trigonometry · Correll';
+  const h = el('h1', 'in'); h.style.setProperty('--d', .15);
+  const em = el('em'); em.textContent = 'beyond';
+  h.append(document.createTextNode('Trigonometry, '), em, document.createTextNode(' the unit circle'));
+  const sub = el('div', 'sub in'); sub.style.setProperty('--d', .3);
+  sub.appendChild(rich('Fifty questions drawn from Chapters 6–10 of the Correll textbook, ten per set. Exact-value drills and polar coordinates are left out; law of sines and cosines, vectors and parametric curves are in. Every answer carries worked steps and a section citation.'));
+  const hint = el('div', 'hint in'); hint.style.setProperty('--d', .5);
+  hint.innerHTML = '<kbd>→</kbd> to begin &nbsp;·&nbsp; <kbd>A</kbd> shows the answer and the working';
+  left.append(eb, h, sub, hint);
+  const right = el('div'); right.appendChild(staircase(0, 0));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+})();
+
+/* how it works */
+(function(){
+  const s = baseSlide('hiw');
+  const left = el('div');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'Practice, not a test.';
+  const list = el('div', 'rule-list');
+  const rules = [
+    ['var(--t2)', 'Bring a calculator when a decimal is asked for.', 'Exact radicals stay exact where the exercise asks for them. The applications and multiple-angle equations are the places a decimal answer is expected.'],
+    ['var(--t3)', 'Answer, then read the working.', 'Press A for the answer and the steps underneath it. Read the steps even when you were right — that is the half that transfers.'],
+    ['var(--t4)', 'Skip anything.', 'A blank is data. Each question is tagged with the Correll section and exercise it came from, so a miss turns into a page to reread.']
+  ];
+  rules.forEach((r, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .15 + i * .12);
+    const dot = el('i'); dot.style.background = r[0];
+    const p = el('p');
+    const strong = el('b'); strong.textContent = r[1] + ' ';
+    p.append(strong, document.createTextNode(r[2]));
+    row.append(dot, p); list.appendChild(row);
+  });
+  left.append(h2, list);
+
+  const right = el('div', 'count in'); right.style.setProperty('--d', .35);
+  right.innerHTML = '<div class="big">50<span>questions</span></div>' +
+    '<div class="fine">ten per set, grouped by topic. Correll Chapters 6–10, without the standalone exact-value drills or the polar sections.</div>' +
+    '<div class="fine">Every question has a worked solution under the answer; the notes name the trap.</div>';
+  s.append(left, right);
+})();
+
+/* tier card + its questions */
+TIERS.forEach(tier=>{
+  const s = baseSlide('tiercard');
+  const wrap = el('div', 'tier-wrap');
+  const left = el('div');
+  const kick = el('div', 'kicker in'); kick.style.setProperty('--d', .05);
+  kick.style.color = tier.color;
+  const dot = el('i'); dot.style.background = tier.color;
+  kick.append(dot, document.createTextNode('Set ' + tier.n));
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .16); h2.textContent = tier.name;
+  const line = el('div', 'line rule'); line.style.background = tier.color; line.style.setProperty('--d', .3);
+  const what = el('div', 'what in'); what.style.setProperty('--d', .36);
+  what.append(rich(tier.what));
+  const topics = el('div', 'topics in'); topics.style.setProperty('--d', .46);
+  topics.append(rich(tier.topics));
+  left.append(kick, h2, line, what, topics);
+
+  const right = el('div', 'ladder');
+  right.appendChild(staircase(tier.n, .4));
+  wrap.append(left, right);
+  s.appendChild(wrap);
+
+  QS.filter(q=>q.t === tier.n).forEach(q=>{
+    const qs = baseSlide('q' + ((q.fig || q.table) ? ' wide' : ''));
+    const color = tier.color;
+
+    const chrome = el('div', 'chrome');
+    const chip = el('div', 'chip in'); chip.style.color = color; chip.style.setProperty('--d', .02);
+    const cd = el('i'); cd.style.background = color;
+    chip.append(cd, document.createTextNode('Set ' + tier.n + ' — ' + tier.short));
+    chrome.appendChild(chip);
+    qs.appendChild(chrome);
+
+    const body = el('div', 'body');
+    const grid = el('div', 'qgrid' + ((q.fig || q.table) ? '' : ' solo'));
+    const head = el('div', 'qhead');
+    const prompt = el('div', 'prompt in'); prompt.style.setProperty('--d', .1);
+    prompt.append(rich(q.prompt));
+    head.appendChild(prompt);
+    if (q.math){
+      const m = el('div', 'math wipe'); m.style.setProperty('--d', .24);
+      m.appendChild(tex(q.math, true));
+      head.appendChild(m);
+    }
+    grid.appendChild(head);
+    if (q.fig || q.table){
+      const fig = el('div', 'fig in'); fig.style.setProperty('--d', .3);
+      fig.appendChild(q.fig ? graph(q.fig) : dataTable(q.table));
+      grid.appendChild(fig);
+    }
+    body.appendChild(grid);
+    const ab = el('div', 'answer-block');
+    const ansRule = el('div', 'ans-rule'); ansRule.style.background = color;
+    ab.appendChild(ansRule);
+    const answer = el('div', 'answer ready' + (q.ans.length > 28 ? ' long' : ''));
+    const lead = el('div', 'lead'); lead.textContent = 'answer';
+    const val = el('div', 'val');
+    val.appendChild(tex(q.ans, false));
+    answer.append(lead, val);
+    const note = el('div', 'note ready');
+    note.appendChild(rich(q.note));
+    ab.append(answer, note);
+    if (q.work){
+      const steps = el('div', 'steps');
+      q.work.forEach((w, i)=>{
+        const row = el('div', 'wstep');
+        const n = el('div', 'n'); n.textContent = i + 1;
+        const tx = el('div', 'tx'); tx.append(rich(w));
+        row.append(n, tx); steps.appendChild(row);
+      });
+      ab.appendChild(steps);
+    }
+    body.appendChild(ab);
+    qs.appendChild(body);
+
+    const foot = el('div', 'foot in'); foot.style.setProperty('--d', .4);
+    const rail = el('div', 'rail');
+    QS.forEach((x, k)=>{
+      const btn = el('button');                                  /* click a tick to jump there */
+      btn.type = 'button';
+      btn.title = 'Q' + (k + 1) + ' — tier ' + x.t;
+      if (k && x.t !== QS[k - 1].t) btn.style.marginLeft = '7px'; /* one cluster per tier */
+      btn.addEventListener('click', ()=> show(slides.indexOf(x._slide)));
+      const tick = el('i');
+      tick.style.background = x.tierColor;
+      btn.appendChild(tick);
+      rail.appendChild(btn);
+    });
+    const hint = el('div', 'reveal-hint'); hint.innerHTML = 'press <kbd>A</kbd> for the working';
+    const src = el('div', 'src'); src.textContent = q.src || '';
+    const right = el('div', 'foot-right');
+    right.append(hint, src, el('div', 'counter'));
+    foot.append(rail, right);
+    qs.appendChild(foot);
+    q._slide = qs;
+  });
+});
+
+/* scorecard */
+(function(){
+  const s = baseSlide('score');
+  const h2 = el('h2', 'in'); h2.style.setProperty('--d', .05); h2.textContent = 'What to drill this week';
+  const lede = el('div', 'lede in'); lede.style.setProperty('--d', .12);
+  lede.textContent = 'Read the first set that made you work. That is the one to drill — not the last one you cleared.';
+  const rows = el('div', 'rows');
+  const plan = [
+    ['var(--t1)', 'Set 1 stops you', 'Drill Correll §6.1–6.3 and §10.1. Draw the triangle, name the sides relative to the angle, then choose sine, cosine or tangent — and give inverse trig its proper range.'],
+    ['var(--t2)', 'Set 2 stops you', 'Drill §7.1 and §8.2–8.4. Radians for every arc-length and speed formula, then amplitude, period, phase shift and the motion intervals.'],
+    ['var(--t3)', 'Set 3 stops you', 'Drill §6.4, §7.4, §8.5 and §9.1–9.3. Convert identities to sine and cosine, then separate sum/difference, double-angle and product-to-sum.'],
+    ['var(--t4)', 'Set 4 stops you', 'Drill §9.4–9.5. Factor first, find every angle a period allows, and check the restricted range before trusting an inverse.'],
+    ['var(--t5)', 'Set 5 stops you', 'Drill §10.2–10.5. Pair sides with opposite angles in the law of sines, use the included angle in the law of cosines, then keep vectors and parametric curves straight.']
+  ];
+  plan.forEach((p, i)=>{
+    const row = el('div', 'in'); row.style.setProperty('--d', .2 + i * .09);
+    const dot = el('i'); dot.style.background = p[0];
+    const name = el('div', 'name', p[1]);
+    const next = el('div', 'next', p[2]);
+    row.append(dot, name, next); rows.appendChild(row);
+  });
+  const close = el('div', 'close in'); close.style.setProperty('--d', .8);
+  close.append(rich('Every question here is tagged with its Correll section and exercise, so the ones you missed are already a reading list.'));
+  s.append(h2, lede, rows, close);
+})();
+
+/* ---------------- chrome: rail + counter ---------------- */
+let railEl, counterEl;
+
+function paintChrome(idx){
+  if (railEl){
+    [...railEl.querySelectorAll('i')].forEach((tick, i)=>{
+      tick.className = i < idx ? 'past' : i === idx ? 'now' : '';
+      tick.style.opacity = i > idx ? .3 : 1;
+    });
+  }
+  if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + QS.length;
+}
+
+/* ---------------- navigation ---------------- */
+let cur = -1;
+function show(i){
+  if (i < 0 || i >= slides.length) return;
+  if (cur >= 0) slides[cur].classList.remove('on');
+  cur = i;
+  const s = slides[i];
+  s.classList.remove('revealed');
+  s.classList.remove('on');
+  void s.offsetWidth;            /* restart the entry animations */
+  s.classList.add('on');
+
+  /* footer rail state */
+  const qPos = QS.findIndex(q=> q._slide === s);
+  railEl = qPos >= 0 ? s.querySelector('.rail') : null;
+  counterEl = qPos >= 0 ? s.querySelector('.counter') : null;
+  if (qPos >= 0) paintChrome(qPos);
+}
+
+function next(){ show(cur + 1); }
+function prev(){ show(cur - 1); }
+function reveal(){
+  const s = slides[cur]; if (!s) return;
+  s.classList.add('revealed');
+}
+addEventListener('keydown', e=>{
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'j'){ e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'k'){ e.preventDefault(); prev(); }
+  else if (k === 'a' || k === 'A'){ e.preventDefault(); reveal(); }
+  else if (k === 'f' || k === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'Home'){ show(0); }
+});
+/* touch */
+let tx = null;
+stage.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  tx = null;
+}, {passive:true});
+
+const h0 = location.hash.slice(1);
+show(Math.min(Math.max(0, (parseInt(h0, 10) || 1) - 1), slides.length - 1));
+if (/r$/i.test(h0)) reveal();
+</script>
+</body>
+</html>

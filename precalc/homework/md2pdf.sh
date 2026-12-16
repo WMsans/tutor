@@ -3,7 +3,7 @@
 # md2pdf.sh — render a markdown homework packet to PDF, one section per page.
 #
 # Usage:
-#   ./md2pdf.sh lecture-01-homework.md [output.pdf]
+#   ./md2pdf.sh lecture-01/lecture-01-homework.md [output.pdf]
 #
 # Converts Obsidian-style image links `![[file.png]]` to standard images,
 # rasterises SVG figures (XeLaTeX cannot embed SVG), starts each H1/H2 section

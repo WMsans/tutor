@@ -46,9 +46,9 @@ Write both end behaviours in limit notation. Name the leading term first.
 
 Use the graphs below. Determine the least possible degree of each polynomial function shown.
 
-![Graphs 31–36](figures/lecture-02-graphs-31-36.png){height=3.7in}
+![Graphs 31–36](../figures/lecture-02-graphs-31-36.png){height=3.7in}
 
-![Graphs 37–38](figures/lecture-02-graphs-37-38.png){height=1.7in}
+![Graphs 37–38](../figures/lecture-02-graphs-37-38.png){height=1.7in}
 
 1. Graph 31: $\underline{\qquad\qquad}$
 2. Graph 32: $\underline{\qquad\qquad}$
@@ -65,9 +65,9 @@ Use the graphs below. Determine the least possible degree of each polynomial fun
 
 Use the graphs below. For each graph, say whether it is the graph of a polynomial function. If it is, give the number of turning points and the least possible degree. Do graphs 39, 41, 42, 44 and 45. Skip 40 and 43, the flat-inflection cases, which belong with the multiplicity work in Class 4.
 
-![Graphs 39–44](figures/lecture-02-graphs-39-44.png){height=3.7in}
+![Graphs 39–44](../figures/lecture-02-graphs-39-44.png){height=3.7in}
 
-![Graph 45](figures/lecture-02-graph-45.png){height=1.9in}
+![Graph 45](../figures/lecture-02-graph-45.png){height=1.9in}
 
 1. Graph 39: polynomial? $\underline{\qquad}$ If yes: turning points $\underline{\qquad}$, least degree $\underline{\qquad}$.
 2. Graph 41: polynomial? $\underline{\qquad}$ If yes: turning points $\underline{\qquad}$, least degree $\underline{\qquad}$.
@@ -121,7 +121,7 @@ These are from Classes 1 and 2. Write every step.
 
 1. Use the graph of the function shown below.
 
-   ![Graph of a function](figures/lecture-02-graph.png){height=4.0in}
+   ![Graph of a function](../figures/lecture-02-graph.png){height=4.0in}
 
    State the intervals on which the function is increasing and the intervals on which it is decreasing. Then state whether the rate of change is increasing or decreasing on each of those intervals.
 

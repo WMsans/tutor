@@ -17,13 +17,13 @@ Use the graph of the function shown below.
 1. Identify the intervals where the function is increasing and the intervals where it is decreasing.
 2. State whether the rate of change is increasing or decreasing on each of those intervals.
 
-![Graph of a function](figures/barrons-fig-1.15.png){height=4.2in}
+![Graph of a function](../figures/barrons-fig-1.15.png){height=4.2in}
 
 <!-- pagebreak -->
 
 Exercises 18 to 21 below. Do the same two things for each graph. Skip 16 and 17, which ask for average rates of change and belong to Class 2.
 
-![Exercises 18–23](figures/openstax-1.3-ex18-23.png){height=5.1in}
+![Exercises 18–23](../figures/openstax-1.3-ex18-23.png){height=5.1in}
 
 <!-- pagebreak -->
 
@@ -46,7 +46,7 @@ Exercises 22 to 25 below. The figure below is used for 24 and 25.
 - **24.** Assuming the complete graph is shown, estimate the intervals where the function is increasing or decreasing. Then state whether the rate of change is increasing or decreasing on each interval.
 - **25.** Assuming the complete graph is shown, estimate the absolute maximum and the absolute minimum. Give both coordinates.
 
-![Graph (Exercises 24–25)](figures/openstax-1.3-ex24-25.png){height=2.9in}
+![Graph (Exercises 24–25)](../figures/openstax-1.3-ex24-25.png){height=2.9in}
 
 <!-- pagebreak -->
 
@@ -66,7 +66,7 @@ No calculator. Read all four choices before you choose.
 
 **1.**
 
-![Graph of y = W(t)](figures/ced-q2-graph-w.png){height=2.6in}
+![Graph of y = W(t)](../figures/ced-q2-graph-w.png){height=2.6in}
 
 The depth of water, in feet, at a certain place in a lake is modeled by a function $W$. The graph of $y = W(t)$ is shown for $0 \le t \le 30$, where $t$ is the number of days since the first day of a month. What are all intervals of $t$ on which the depth of water is increasing at a decreasing rate?
 
@@ -92,7 +92,7 @@ Given the table of values below, which of the following best describes the behav
 
 Use the graph of $h(x)$ below to determine the intervals where $h(x)$ is increasing and where $h(x)$ is decreasing.
 
-![Graph of y = h(x)](figures/barrons-pt1-q24.png){height=2.9in}
+![Graph of y = h(x)](../figures/barrons-pt1-q24.png){height=2.9in}
 
 - (A) Increasing: $(-1, 1)$; decreasing: $(-\infty, -1) \cup (1, \infty)$
 - (B) Increasing: $(-1, 0) \cup (1, \infty)$; decreasing: $(-\infty, -1) \cup (0, 1)$

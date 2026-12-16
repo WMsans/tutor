@@ -50,23 +50,23 @@ For the following exercises, find all complex solutions (real and non-real).
 
 For the following exercises, use the graphs to write the formula for a polynomial function of least degree.
 
-![Graphs 48 and 49](figures/openstax-3.4-ex48-49.png){height=3.0in}
+![Graphs 48 and 49](../figures/openstax-3.4-ex48-49.png){height=3.0in}
 
 1. Graph 48: $\underline{\qquad\qquad\qquad}$
 2. Graph 49: $\underline{\qquad\qquad\qquad}$
 
-![Graphs 50 and 51](figures/openstax-3.4-ex50-51.png){height=3.0in}
+![Graphs 50 and 51](../figures/openstax-3.4-ex50-51.png){height=3.0in}
 
 3. Graph 50: $\underline{\qquad\qquad\qquad}$
 4. Graph 51: $\underline{\qquad\qquad\qquad}$
 
-![Graph 52](figures/openstax-3.4-ex52.png){height=2.9in}
+![Graph 52](../figures/openstax-3.4-ex52.png){height=2.9in}
 
 5. Graph 52: $\underline{\qquad\qquad\qquad}$
 
 For the following exercises, use the graph to identify zeros and multiplicity.
 
-![Graphs 53 and 54](figures/openstax-3.4-ex53-54.png){height=3.0in}
+![Graphs 53 and 54](../figures/openstax-3.4-ex53-54.png){height=3.0in}
 
 6. Graph 53: zeros $\underline{\qquad\qquad}$, multiplicity $\underline{\qquad\qquad}$
 7. Graph 54: zeros $\underline{\qquad\qquad}$, multiplicity $\underline{\qquad\qquad}$
@@ -133,7 +133,7 @@ No calculator. Read all four choices before you choose.
 
 **4.** Based on the accompanying graph of the polynomial function $y = h(x)$, which statement must be true?
 
-![Graph of y = h(x)](figures/barrons-3-mc4.svg){height=2.6in}
+![Graph of y = h(x)](../figures/barrons-3-mc4.svg){height=2.6in}
 
 - (A) The degree of the function $h$ is even.
 - (B) The leading coefficient of the function $h$ is negative.
@@ -156,7 +156,7 @@ No calculator. Read all four choices before you choose.
 
 **7.** Which of the following is a possible polynomial function for the graph shown below?
 
-![Graph of a polynomial](figures/barrons-3-mc8.svg){height=2.6in}
+![Graph of a polynomial](../figures/barrons-3-mc8.svg){height=2.6in}
 
 - (A) $f(x) = (x - 5)^2(x + 1)^4(x + 3)$
 - (B) $h(x) = (x - 5)(x + 1)^3(x + 3)^2$
@@ -165,7 +165,7 @@ No calculator. Read all four choices before you choose.
 
 **8.** Which of the following statements must be true about the function that is represented by the graph shown below?
 
-![Graph of a polynomial](figures/barrons-3-mc9.svg){height=2.6in}
+![Graph of a polynomial](../figures/barrons-3-mc9.svg){height=2.6in}
 
 - (A) $\lim_{x \to -\infty} f(x) = -\infty$ and $\lim_{x \to \infty} f(x) = -\infty$
 - (B) $f(-x) = f(x)$
